@@ -11,7 +11,7 @@
 <style>pre code.hljs{background:transparent;padding:0}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Developer Guide &mdash; ai_assistant</title>
-<meta name="description" content="Developer guide for ai_assistant: architecture, the 575-file module layout, 99 feature flags, the public API surface, and how to extend the crate.">
+<meta name="description" content="Developer guide for ai_assistant: architecture, the 580-file module layout, 99 feature flags, the public API surface, and how to extend the crate.">
 <style>
 /* ── Theme Variables ──────────────────────────────────────── */
 :root {
@@ -304,7 +304,7 @@ footer {
     <h2 class="section-title">Architecture Overview</h2>
     <div class="prose">
       <p>
-        ai_assistant is a <strong>single Rust crate</strong> (568K LOC, 579 source files) organized as a modular
+        ai_assistant is a <strong>single Rust crate</strong> (568K LOC, 580 source files) organized as a modular
         library with feature-flag-based compilation. The central type is <code>AiAssistant</code>, which provides
         a unified interface to all subsystems.
       </p>
@@ -425,7 +425,7 @@ footer {
 
     <div class="info-box">
       <strong>Full module list:</strong> See the <a href="feature_matrix.html">Feature Matrix</a> for the complete list
-      of 579 source files with their feature gates and test counts.
+      of 580 source files with their feature gates and test counts.
     </div>
   </div>
 </section>
@@ -1310,7 +1310,7 @@ session.add_agent("fixer", fixer);</pre>
 
     <div class="info-box success">
       <strong>Audit results:</strong> 5 Critical + 12 High + 14 Medium findings &mdash; all resolved.
-      Zero <code>unsafe</code> except volatile zeroization. Zero hardcoded secrets across 579 files.
+      Zero <code>unsafe</code> except volatile zeroization. Zero hardcoded secrets across 580 files.
     </div>
   </div>
 </section>
