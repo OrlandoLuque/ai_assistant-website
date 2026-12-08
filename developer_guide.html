@@ -1673,15 +1673,15 @@ pub trait LlmProvider {
   <div class="container">
     <h2 class="section-title">Testing</h2>
     <div class="prose">
-      <p><strong>9,239 library tests pass under the CI feature set</strong> (<code>FEATURES_STD</code>) and 7,889 under the other one (<code>FEATURES_NETWORK</code>). Those two <em>overlap</em> &mdash; both include <code>full</code> &mdash; so they are not additive, and no single total is quoted here for that reason. <code>src/</code> declares 10,332 <code>#[test]</code> attributes, so <em>at most</em> 1,093 tests sit behind features that set does not compile &mdash; at most and not exactly, because the other set compiles some of them and because an attribute count is an upper bound on what any one command builds. All four figures re-measured together on 2026-12-04 at 0.2.470: updating one number inside a dated sentence and leaving the rest is how the date stops meaning anything. That has now gone wrong twice on this very paragraph &mdash; the earlier subtraction said 1,585 where the two figures it named gave 1,574, and this time the table directly below said 7,821 for <code>FEATURES_NETWORK</code> while the sentence said 7,834, four lines apart and neither of them current.</p>
+      <p><strong>9,249 library tests pass under the CI feature set</strong> (<code>FEATURES_STD</code>) and 7,899 under the other one (<code>FEATURES_NETWORK</code>). Those two <em>overlap</em> &mdash; both include <code>full</code> &mdash; so they are not additive, and no single total is quoted here for that reason. <code>src/</code> declares 10,344 <code>#[test]</code> attributes, so <em>at most</em> 1,095 tests sit behind features that set does not compile &mdash; at most and not exactly, because the other set compiles some of them and because an attribute count is an upper bound on what any one command builds. All four figures re-measured together on 2026-12-08 at 0.2.478: updating one number inside a dated sentence and leaving the rest is how the date stops meaning anything. That has now gone wrong twice on this very paragraph &mdash; the earlier subtraction said 1,585 where the two figures it named gave 1,574, and this time the table directly below said 7,821 for <code>FEATURES_NETWORK</code> while the sentence said 7,834, four lines apart and neither of them current.</p>
     </div>
 
     <div style="overflow-x: auto;">
     <table class="doc-table">
       <thead><tr><th>Category</th><th>Count</th><th>Command</th></tr></thead>
       <tbody>
-        <tr><td>Unit tests (<code>FEATURES_STD</code>)</td><td>9,239</td><td><code>cargo test --features "full,autonomous,..." --lib</code></td></tr>
-        <tr><td>Unit tests (<code>FEATURES_NETWORK</code>)</td><td>7,889</td><td><code>cargo test --features "full,distributed-network,p2p,..." --lib</code></td></tr>
+        <tr><td>Unit tests (<code>FEATURES_STD</code>)</td><td>9,249</td><td><code>cargo test --features "full,autonomous,..." --lib</code></td></tr>
+        <tr><td>Unit tests (<code>FEATURES_NETWORK</code>)</td><td>7,899</td><td><code>cargo test --features "full,distributed-network,p2p,..." --lib</code></td></tr>
         <tr><td>Integration tests</td><td>38</td><td><code>cargo test --features full --test '*'</code></td></tr>
         <tr><td>Test harness (CLI, regression gate)</td><td>609</td><td><code>cargo run --bin ai_test_harness -- --all</code></td></tr>
         <tr><td>Distributed networking</td><td>115</td><td><code>cargo test --features "full,distributed-network" --lib</code></td></tr>
@@ -1691,7 +1691,7 @@ pub trait LlmProvider {
       </tbody>
     </table>
     </div>
-    <p class="dim small">The two <code>FEATURES_*</code> rows and the benchmark row were re-measured on 2026-12-04 at 0.2.470 (the benchmark row counts <code>bench_function</code> calls in the file its own command names: 44 of the 49 in <code>benches/</code>, the other 5 being <code>vision_benchmarks.rs</code>). The remaining five rows carry an earlier measurement and were not re-run here, because each needs its own build. Saying which is which is the point: a table that mixes fresh and stale figures silently is the defect this page has now caught in itself twice.</p>
+    <p class="dim small">The two <code>FEATURES_*</code> rows were re-measured on 2026-12-08 at 0.2.478, and the benchmark row on 2026-12-04 at 0.2.470 (it counts <code>bench_function</code> calls in the file its own command names: 44 of the 49 in <code>benches/</code>, the other 5 being <code>vision_benchmarks.rs</code>). The remaining five rows carry an earlier measurement and were not re-run here, because each needs its own build. Saying which is which is the point: a table that mixes fresh and stale figures silently is the defect this page has now caught in itself twice.</p>
 
     <h3 class="sub-title">Injecting Your Own HTTP Client</h3>
     <div class="prose">
