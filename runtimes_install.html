@@ -373,8 +373,8 @@ llama_cpp = "http://localhost:8080"</pre>
 
 let config = LlamaServerConfig::builder()
     .binary_path("/usr/local/bin/llama-server")
-    .model_path("/models/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf")
-    .mmproj("/models/Qwen2.5-VL-7B-Instruct-mmproj-f16.gguf")
+    .model_path("/models/Qwen_Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf")
+    .mmproj("/models/mmproj-Qwen_Qwen2.5-VL-7B-Instruct-f16.gguf")
     .port(0)               // 0 = auto-pick a free port
     .gpu_layers(99)
     .build()?;
