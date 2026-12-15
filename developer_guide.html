@@ -304,7 +304,7 @@ footer {
     <h2 class="section-title">Architecture Overview</h2>
     <div class="prose">
       <p>
-        ai_assistant is a <strong>single Rust crate</strong> (568K LOC, 580 source files) organized as a modular
+        ai_assistant is a <strong>single Rust crate</strong> (574K LOC, 580 source files) organized as a modular
         library with feature-flag-based compilation. The central type is <code>AiAssistant</code>, which provides
         a unified interface to all subsystems.
       </p>
@@ -1673,15 +1673,15 @@ pub trait LlmProvider {
   <div class="container">
     <h2 class="section-title">Testing</h2>
     <div class="prose">
-      <p><strong>9,267 library tests pass under the CI feature set</strong> (<code>FEATURES_STD</code>; 4 more are compiled and ignored) and 7,917 under the other one (<code>FEATURES_NETWORK</code>). Those two <em>overlap</em> &mdash; both include <code>full</code> &mdash; so they are not additive, and no single total is quoted here for that reason. <code>src/</code> declares 10,362 <code>#[test]</code> attributes, so <em>at most</em> 1,091 tests sit behind features that set does not compile &mdash; at most and not exactly, because the other set compiles some of them and because an attribute count is an upper bound on what any one command builds. All four figures re-measured together on 2026-12-13 at 0.2.497: updating one number inside a dated sentence and leaving the rest is how the date stops meaning anything. That has now gone wrong three times on this very paragraph &mdash; the earlier subtraction said 1,585 where the two figures it named gave 1,574; the table below once said 7,821 while the sentence said 7,834; and the last version said 1,095, which is 10,347 minus the PREVIOUS count of 9,252, not the 9,260 printed beside it.</p>
+      <p><strong>9,268 library tests pass under the CI feature set</strong> (<code>FEATURES_STD</code>; 4 more are compiled and ignored) and 7,918 under the other one (<code>FEATURES_NETWORK</code>). Those two <em>overlap</em> &mdash; both include <code>full</code> &mdash; so they are not additive, and no single total is quoted here for that reason. <code>src/</code> declares 10,363 <code>#[test]</code> attributes, so <em>at most</em> 1,095 tests sit behind features that set does not compile &mdash; at most and not exactly, because the other set compiles some of them and because an attribute count is an upper bound on what any one command builds. All four figures re-measured together on 2026-12-15 at 0.2.500: updating one number inside a dated sentence and leaving the rest is how the date stops meaning anything. That has now gone wrong three times on this very paragraph &mdash; the earlier subtraction said 1,585 where the two figures it named gave 1,574; the table below once said 7,821 while the sentence said 7,834; and one version said 1,095 by subtracting the PREVIOUS test count, 9,252, from 10,347 instead of the 9,260 printed beside it (the 1,095 above is the same number by coincidence: 10,363 minus 9,268).</p>
     </div>
 
     <div style="overflow-x: auto;">
     <table class="doc-table">
       <thead><tr><th>Category</th><th>Count</th><th>Command</th></tr></thead>
       <tbody>
-        <tr><td>Unit tests (<code>FEATURES_STD</code>)</td><td>9,267</td><td><code>cargo test --features "full,autonomous,..." --lib</code></td></tr>
-        <tr><td>Unit tests (<code>FEATURES_NETWORK</code>)</td><td>7,917</td><td><code>cargo test --features "full,distributed-network,p2p,..." --lib</code></td></tr>
+        <tr><td>Unit tests (<code>FEATURES_STD</code>)</td><td>9,268</td><td><code>cargo test --features "full,autonomous,..." --lib</code></td></tr>
+        <tr><td>Unit tests (<code>FEATURES_NETWORK</code>)</td><td>7,918</td><td><code>cargo test --features "full,distributed-network,p2p,..." --lib</code></td></tr>
         <tr><td>Integration tests</td><td>38</td><td><code>cargo test --features full --test '*'</code></td></tr>
         <tr><td>Test harness (CLI, regression gate)</td><td>609</td><td><code>cargo run --bin ai_test_harness -- --all</code></td></tr>
         <tr><td>Distributed networking</td><td>115</td><td><code>cargo test --features "full,distributed-network" --lib</code></td></tr>
