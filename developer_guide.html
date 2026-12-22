@@ -1673,15 +1673,15 @@ pub trait LlmProvider {
   <div class="container">
     <h2 class="section-title">Testing</h2>
     <div class="prose">
-      <p><strong>9,276 library tests pass under the CI feature set</strong> (<code>FEATURES_STD</code>; 4 more are compiled and ignored) and 7,926 under the other one (<code>FEATURES_NETWORK</code>). Those two <em>overlap</em> &mdash; both include <code>full</code> &mdash; so they are not additive, and no single total is quoted here for that reason. <code>src/</code> declares 10,371 <code>#[test]</code> attributes, so <em>at most</em> 1,095 tests sit behind features that set does not compile &mdash; at most and not exactly, because the other set compiles some of them and because an attribute count is an upper bound on what any one command builds. All four figures re-measured together on 2026-12-21 at 0.2.505: updating one number inside a dated sentence and leaving the rest is how the date stops meaning anything. That has now gone wrong three times on this very paragraph &mdash; the earlier subtraction said 1,585 where the two figures it named gave 1,574; the table below once said 7,821 while the sentence said 7,834; and one version said 1,095 by subtracting the PREVIOUS test count, 9,252, from 10,347 instead of the 9,260 printed beside it (that 1,095 was the same number by coincidence: 10,363 minus 9,268; 10,370 minus 9,275 with V536 gave it again, and the 1,095 above, 10,371 minus 9,276, is the same once more and not by coincidence: the seven tests V536 added and the one V538 added all compile under <code>FEATURES_STD</code>, so both figures moved together).</p>
+      <p><strong>9,293 library tests pass under the CI feature set</strong> (<code>FEATURES_STD</code>; 4 more are compiled and ignored) and 7,943 under the other one (<code>FEATURES_NETWORK</code>). Those two <em>overlap</em> &mdash; both include <code>full</code> &mdash; so they are not additive, and no single total is quoted here for that reason. <code>src/</code> declares 10,388 <code>#[test]</code> attributes, so <em>at most</em> 1,095 tests sit behind features that set does not compile &mdash; at most and not exactly, because the other set compiles some of them and because an attribute count is an upper bound on what any one command builds. All four figures re-measured together on 2026-12-22 at 0.2.508: updating one number inside a dated sentence and leaving the rest is how the date stops meaning anything. That has now gone wrong three times on this very paragraph &mdash; the earlier subtraction said 1,585 where the two figures it named gave 1,574; the table below once said 7,821 while the sentence said 7,834; and one version said 1,095 by subtracting the PREVIOUS test count, 9,252, from 10,347 instead of the 9,260 printed beside it (that 1,095 was the same number by coincidence: 10,363 minus 9,268; 10,370 minus 9,275 with V536 gave it again, 10,371 minus 9,293 with V538 gave it again, and the 1,095 above, 10,388 minus 9,293, is the same once more and not by coincidence: the tests V536, V538 and V541 added all compile under <code>FEATURES_STD</code>, so both figures moved together).</p>
     </div>
 
     <div style="overflow-x: auto;">
     <table class="doc-table">
       <thead><tr><th>Category</th><th>Count</th><th>Command</th></tr></thead>
       <tbody>
-        <tr><td>Unit tests (<code>FEATURES_STD</code>)</td><td>9,276</td><td><code>cargo test --features "full,autonomous,..." --lib</code></td></tr>
-        <tr><td>Unit tests (<code>FEATURES_NETWORK</code>)</td><td>7,926</td><td><code>cargo test --features "full,distributed-network,p2p,..." --lib</code></td></tr>
+        <tr><td>Unit tests (<code>FEATURES_STD</code>)</td><td>9,293</td><td><code>cargo test --features "full,autonomous,..." --lib</code></td></tr>
+        <tr><td>Unit tests (<code>FEATURES_NETWORK</code>)</td><td>7,943</td><td><code>cargo test --features "full,distributed-network,p2p,..." --lib</code></td></tr>
         <tr><td>Integration tests</td><td>38</td><td><code>cargo test --features full --test '*'</code></td></tr>
         <tr><td>Test harness (CLI, regression gate)</td><td>609</td><td><code>cargo run --bin ai_test_harness -- --all</code></td></tr>
         <tr><td>Distributed networking</td><td>115</td><td><code>cargo test --features "full,distributed-network" --lib</code></td></tr>
@@ -2144,10 +2144,10 @@ cargo run --bin ai_test_harness --features full -- --category=precision --filter
     <h3 class="sub-title">Procedural Memory</h3>
     <div class="prose">
       <ul>
-        <li><code>ProceduralStore.find_relevant()</code> &mdash; keyword match with min ratio (30%), min confidence (0.1), max results</li>
+        <li><code>ProceduralStore::find_applicable()</code> &mdash; keyword match with min ratio (30%), the rule of doubt for the conversation's model (V541), max results</li>
         <li><code>build_procedural_context()</code> &mdash; formats matching procedures as <code>--- WORKFLOW GUIDELINES ---</code> with token budget (500)</li>
         <li>Injected in all 5 <code>send_message*</code> variants after memory context, before resolved references</li>
-        <li>Outcome tracking in <code>poll_response</code> updates confidence via <code>ProcedureEvolver</code></li>
+        <li>Outcomes are recorded by whoever knows how the answer went (<code>record_procedure_outcome</code>, <code>last_procedures_used</code>). Until V541 <code>poll_response</code> called any answer longer than 20 characters a success</li>
       </ul>
     </div>
 
@@ -2174,13 +2174,28 @@ ai.load_procedures(Path::new("procedures.json"), 50).unwrap();</pre>
 
     <h3 class="sub-title">One store with the memory service (V536)</h3>
     <div class="prose">
-      <p>The memory service learns procedures by consolidating episodes. Give its store to the conversation and the two use the same one: what consolidation learns is offered in the prompt, and the outcome of each turn moves the confidence the service ranks by.</p>
+      <p>The memory service learns procedures by consolidating episodes. Give its store to the conversation and the two use the same one: what consolidation learns is offered in the prompt, and the outcomes the conversation records move the counts the service ranks by.</p>
     </div>
     <pre>let svc = start_memory_service(MemoryServiceConfig::default());
 ai.share_procedural_store(svc.procedural_store());</pre>
     <div class="prose">
       <p><code>list_procedures()</code> and <code>find_procedures()</code> return copies since V536, and <code>procedural_store()</code> became <code>procedural_snapshot()</code>: the store can be shared with the service's thread behind a lock, and a borrow cannot outlive the lock.</p>
-      <p>Since V538 both sides also answer by the same rule, <code>ProceduralStore::find_applicable</code>: at least 30&nbsp;% of a procedure's condition words in the context (<code>MATCH_RATIO</code>), steps to follow, a confidence of at least 0.1 (<code>MIN_CONFIDENCE</code>), most confident first and at most five (<code>FIND_LIMIT</code>). Before, <code>MemoryHandle::find_procedures</code> matched on one shared word with no confidence floor, so the service kept offering a procedure the conversation had stopped putting in its prompt. Confidence is the success rate once an outcome is recorded, so a procedure that has failed and never succeeded is no longer offered by either; it stays in the store.</p>
+      <p>Since V538 both sides also answer by the same rule, <code>ProceduralStore::find_applicable</code>: at least 30&nbsp;% of a procedure's condition words in the context (<code>MATCH_RATIO</code>), steps to follow, best first and at most five (<code>FIND_LIMIT</code>). Before, <code>MemoryHandle::find_procedures</code> matched on one shared word with no confidence floor, so the service kept offering a procedure the conversation had stopped putting in its prompt.</p>
+    </div>
+
+    <h3 class="sub-title">How procedures learn (V541)</h3>
+    <div class="prose">
+      <p>Until V541 the confidence was the success rate: one failure with no success put it at 0, under the floor it was no longer offered, and what is not offered gets no outcomes &mdash; so it never came back. Now:</p>
+      <ul>
+        <li><strong>One count per procedure and model</strong> (<code>provider/model</code>). What fails with one model may work with another. A model with no outcomes yet starts from what the others learnt, weighed as at most three observations (<code>POOL_WEIGHT</code>).</li>
+        <li><strong>The initial confidence is kept</strong> as if it were two uses (<code>PRIOR_WEIGHT</code>), so a built-in procedure at 0.8 is not thrown away by its first outcome.</li>
+        <li><strong>Offered while there is doubt</strong>: while mean + 1.645 standard deviations reaches 0.3 (<code>OFFER_FLOOR</code>). One failure leaves it offered; a built-in procedure is archived for that model on its tenth failure in a row, a new one (0.5) on its seventh. Archived means kept, with the reason and date; <code>restore_procedure</code> offers it again.</li>
+        <li><strong>Outcomes can be partial</strong> (<code>FeedbackOutcome::Partial</code>) and weighted (<code>ProcedureFeedback::with_weight</code>).</li>
+        <li><strong>Everything is recorded</strong>: the last 50 entries per procedure in memory (<code>procedure_history</code>), all of them in <code>&lt;store&gt;.history.jsonl</code> beside a saved store, including outcomes ignored while learning is frozen.</li>
+        <li><strong><code>freeze_procedures</code> is honoured</strong> through <code>set_procedure_learning_frozen</code>: outcomes are written down as ignored and change nothing. Until V541 nothing read the flag.</li>
+        <li><strong>Nothing is recorded by itself.</strong> An answer that merely arrived is not one that worked; <code>last_procedures_used()</code> says which procedures to rate.</li>
+      </ul>
+      <p>The memory service does not know which model answers, so its lookups read every model's outcomes together, and its <code>record_procedure_outcome</code> counts against <code>UNKNOWN_MODEL</code>. A store saved before V541 is read with its counts as that model's, and a procedure silenced by one failure is offered again.</p>
     </div>
 
     <h3 class="sub-title">Testing</h3>

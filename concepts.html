@@ -3376,9 +3376,9 @@ Level 2:         [global summary]</code></pre>
 <article class="concept-card" id="concept-93" data-num="93" data-title="Self-Evolving Procedures (MemRL)" data-category="Memory &amp; Knowledge">
 <div class="card-header">
 <h3><span class="concept-num">93</span>Self-Evolving Procedures (MemRL)</h3>
-<div class="card-badges"><span class="badge badge-cat">Memory &amp; Knowledge</span><span class="badge flag-feature">multi-agent</span></div>
+<div class="card-badges"><span class="badge badge-cat">Memory &amp; Knowledge</span><span class="badge flag-feature">advanced-memory</span></div>
 </div>
-<div class="card-body"><p><strong>The fundamental idea</strong>: Memory Reinforcement Learning (MemRL) creates procedures — reusable action sequences — that improve based on execution feedback. When an agent executes a procedure and the outcome is successful, the procedure's confidence score increases; when the outcome is a failure, the confidence decreases and the procedure may be revised. If a procedure's confidence drops below a configurable retirement threshold, it is marked as deprecated and no longer suggested. If it rises above a promotion threshold, it is prioritized in future similar situations. This creates a self-improving repertoire of behaviors without explicit retraining — the agent's procedural memory evolves through experience.</p>
+<div class="card-body"><p><strong>The fundamental idea</strong>: Memory Reinforcement Learning (MemRL) creates procedures — reusable action sequences — that improve based on execution feedback. In <code>ai_assistant</code> each outcome (success, failure or a partial score) moves a count kept per procedure and per model, starting from the procedure's initial confidence as if it had been used twice. The count is a distribution, not a number: a procedure keeps being suggested while there is still doubt that it works, so one failure does not silence it, and once the evidence leaves no doubt it is archived for that model — kept, with its reason, and restorable. Ranking follows the expected success rate. What fails with a small model may still be offered to a larger one. Procedures are not rewritten on their own: the library can ask a model why one fails (<code>ProceduralStore::analyze_failures</code>), and the change is a person's to make.</p>
 </div>
 
 <a href="#top" class="back-to-top">Back to top</a>
@@ -4701,11 +4701,11 @@ DFA:  D0{S0} ──[Domain(&quot;code&quot;)]──→ D1{S1,S2} (accept: &quot;
 <article class="concept-card" id="concept-188" data-num="188" data-title="Procedural Memory" data-category="Memory">
 <div class="card-header">
 <h3><span class="concept-num">188</span>Procedural Memory</h3>
-<div class="card-badges"><span class="badge badge-cat">Memory</span><span class="badge flag-core">core</span></div>
+<div class="card-badges"><span class="badge badge-cat">Memory</span><span class="badge flag-feature">advanced-memory</span></div>
 </div>
 <div class="card-body"><p>Teaching an AI assistant <em>how</em> to perform tasks &mdash; not just <em>what</em> it knows. <strong>Procedural memory</strong> stores named workflow procedures (condition, steps, tags) and automatically injects the most relevant ones into the system prompt when the user&rsquo;s query matches.</p>
-<p><code>ProceduralStore.find_relevant()</code> performs keyword matching with configurable min ratio (30%) and min confidence (0.1). Matched procedures are formatted as <code>--- WORKFLOW GUIDELINES ---</code> with a 500-token budget and injected after memory context but before resolved references.</p>
-<p><strong>Confidence evolution</strong>: each procedure tracks <code>success_count</code> and <code>failure_count</code>. After the LLM responds, <code>ProcedureEvolver</code> updates confidence based on outcomes &mdash; procedures that consistently help get promoted, those that don&rsquo;t get demoted below the injection threshold.</p>
+<p><code>ProceduralStore::find_applicable()</code> performs keyword matching with a min ratio of 30% and keeps the procedures still in doubt of working for the model that will answer. Matched procedures are formatted as <code>--- WORKFLOW GUIDELINES ---</code> with a 500-token budget and injected after memory context but before resolved references.</p>
+<p><strong>Confidence evolution</strong>: whoever knows how an answer went records it (<code>record_procedure_outcome</code>), for the model that answered. Procedures that keep working rise; one that keeps failing is archived for that model, never deleted. Nothing is recorded by itself: an answer that merely arrived is not one that worked.</p>
 </div>
 <div class="related-concepts"><strong>Related:</strong> <a href="#concept-65" class="related-link">65. Advanced Memory Types</a>, <a href="#concept-93" class="related-link">93. Self-Evolving Procedures (MemRL)</a></div>
 <a href="#top" class="back-to-top">Back to top</a>
