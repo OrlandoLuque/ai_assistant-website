@@ -1673,15 +1673,15 @@ pub trait LlmProvider {
   <div class="container">
     <h2 class="section-title">Testing</h2>
     <div class="prose">
-      <p><strong>9,293 library tests pass under the CI feature set</strong> (<code>FEATURES_STD</code>; 4 more are compiled and ignored) and 7,943 under the other one (<code>FEATURES_NETWORK</code>). Those two <em>overlap</em> &mdash; both include <code>full</code> &mdash; so they are not additive, and no single total is quoted here for that reason. <code>src/</code> declares 10,388 <code>#[test]</code> attributes, so <em>at most</em> 1,095 tests sit behind features that set does not compile &mdash; at most and not exactly, because the other set compiles some of them and because an attribute count is an upper bound on what any one command builds. All four figures re-measured together on 2026-12-22 at 0.2.508: updating one number inside a dated sentence and leaving the rest is how the date stops meaning anything. That has now gone wrong three times on this very paragraph &mdash; the earlier subtraction said 1,585 where the two figures it named gave 1,574; the table below once said 7,821 while the sentence said 7,834; and one version said 1,095 by subtracting the PREVIOUS test count, 9,252, from 10,347 instead of the 9,260 printed beside it (that 1,095 was the same number by coincidence: 10,363 minus 9,268; 10,370 minus 9,275 with V536 gave it again, 10,371 minus 9,293 with V538 gave it again, and the 1,095 above, 10,388 minus 9,293, is the same once more and not by coincidence: the tests V536, V538 and V541 added all compile under <code>FEATURES_STD</code>, so both figures moved together).</p>
+      <p><strong>9,307 library tests pass under the CI feature set</strong> (<code>FEATURES_STD</code>; 4 more are compiled and ignored) and 7,957 under the other one (<code>FEATURES_NETWORK</code>). Those two <em>overlap</em> &mdash; both include <code>full</code> &mdash; so they are not additive, and no single total is quoted here for that reason. <code>src/</code> declares 10,402 <code>#[test]</code> attributes, so <em>at most</em> 1,095 tests sit behind features that set does not compile &mdash; at most and not exactly, because the other set compiles some of them and because an attribute count is an upper bound on what any one command builds. All four figures re-measured together on 2026-12-24 at 0.2.509: updating one number inside a dated sentence and leaving the rest is how the date stops meaning anything. That has now gone wrong three times on this very paragraph &mdash; the earlier subtraction said 1,585 where the two figures it named gave 1,574; the table below once said 7,821 while the sentence said 7,834; and one version said 1,095 by subtracting the PREVIOUS test count, 9,252, from 10,347 instead of the 9,260 printed beside it (that 1,095 was the same number by coincidence: 10,363 minus 9,268; 10,370 minus 9,275 with V536 gave it again, 10,371 minus 9,276 with V538 gave it again, 10,388 minus 9,293 with V541 gave it again, and the 1,095 above, 10,402 minus 9,307, is the same once more and not by coincidence: the tests V536, V538, V541 and V542 added all compile under <code>FEATURES_STD</code>, so both figures moved together).</p>
     </div>
 
     <div style="overflow-x: auto;">
     <table class="doc-table">
       <thead><tr><th>Category</th><th>Count</th><th>Command</th></tr></thead>
       <tbody>
-        <tr><td>Unit tests (<code>FEATURES_STD</code>)</td><td>9,293</td><td><code>cargo test --features "full,autonomous,..." --lib</code></td></tr>
-        <tr><td>Unit tests (<code>FEATURES_NETWORK</code>)</td><td>7,943</td><td><code>cargo test --features "full,distributed-network,p2p,..." --lib</code></td></tr>
+        <tr><td>Unit tests (<code>FEATURES_STD</code>)</td><td>9,307</td><td><code>cargo test --features "full,autonomous,..." --lib</code></td></tr>
+        <tr><td>Unit tests (<code>FEATURES_NETWORK</code>)</td><td>7,957</td><td><code>cargo test --features "full,distributed-network,p2p,..." --lib</code></td></tr>
         <tr><td>Integration tests</td><td>38</td><td><code>cargo test --features full --test '*'</code></td></tr>
         <tr><td>Test harness (CLI, regression gate)</td><td>609</td><td><code>cargo run --bin ai_test_harness -- --all</code></td></tr>
         <tr><td>Distributed networking</td><td>115</td><td><code>cargo test --features "full,distributed-network" --lib</code></td></tr>
@@ -2196,6 +2196,17 @@ ai.share_procedural_store(svc.procedural_store());</pre>
         <li><strong>Nothing is recorded by itself.</strong> An answer that merely arrived is not one that worked; <code>last_procedures_used()</code> says which procedures to rate.</li>
       </ul>
       <p>The memory service does not know which model answers, so its lookups read every model's outcomes together, and its <code>record_procedure_outcome</code> counts against <code>UNKNOWN_MODEL</code>. A store saved before V541 is read with its counts as that model's, and a procedure silenced by one failure is offered again.</p>
+    </div>
+
+    <h3 class="sub-title">Where outcomes come from (V542)</h3>
+    <div class="prose">
+      <ul>
+        <li><strong>The person</strong>: <code>rate_last_answer(score)</code> scores the last answer from 0 to 1. Every procedure that was in its prompt gets the score, weighed by how well it fit the question (<code>Procedure::condition_match</code>): one that matched its whole condition counts an observation, one that matched half counts half.</li>
+        <li><strong>A judge model</strong>: <code>judge_last_answer(&amp;judge)</code> asks any <code>LlmEnhancer</code> to score the answer and records it at 0.7 of an observation (<code>JUDGE_WEIGHT</code>). A score that cannot be read records nothing. Each source rates an answer once.</li>
+        <li><strong>Audit a judge before trusting it</strong>: <code>audit_judge(&amp;judge, &amp;default_judge_cases())</code> scores eight good and eight bad answers (a wrong product, an inverted comparison, the wrong language, a made-up API&hellip;). <code>is_trustworthy()</code> needs every bad answer rejected. Measured on 2026-12-23 without reasoning, <strong>no local model passed</strong>: Bonsai 1.7B, 4B and 8B, Ternary 4B, and both 27B models each approved the wrong multiplication or the inverted Rust comparison.</li>
+        <li><strong>Not a source: the next message.</strong> The library's <code>SentimentAnalyzer</code> caught 3 of 30 corrections in a test of follow-up messages (1 of 25 in Spanish), so reading the next message with it would mostly record thanks &mdash; the length rule again.</li>
+        <li>The memory service takes a model too: <code>find_procedures_for(context, model)</code> and <code>record_procedure_feedback(feedback)</code>.</li>
+      </ul>
     </div>
 
     <h3 class="sub-title">Testing</h3>
