@@ -1683,7 +1683,7 @@ pub trait LlmProvider {
         <tr><td>Unit tests (<code>FEATURES_STD</code>)</td><td>9,349</td><td><code>cargo test --features "full,autonomous,..." --lib</code></td></tr>
         <tr><td>Unit tests (<code>FEATURES_NETWORK</code>)</td><td>7,990</td><td><code>cargo test --features "full,distributed-network,p2p,..." --lib</code></td></tr>
         <tr><td>Integration tests</td><td>38</td><td><code>cargo test --features full --test '*'</code></td></tr>
-        <tr><td>Test harness (CLI, regression gate)</td><td>609</td><td><code>cargo run --bin ai_test_harness -- --all</code></td></tr>
+        <tr><td>Test harness (CLI, regression gate)</td><td>694</td><td><code>cargo run --bin ai_test_harness --features "full,browser" -- --all</code></td></tr>
         <tr><td>Distributed networking</td><td>115</td><td><code>cargo test --features "full,distributed-network" --lib</code></td></tr>
         <tr><td>P2P tests</td><td>32</td><td><code>cargo test --features "full,p2p" --lib -- p2p::</code></td></tr>
         <tr><td>Autonomous agents</td><td>255</td><td><code>cargo test --features "full,autonomous" --lib</code></td></tr>
