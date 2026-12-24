@@ -11,7 +11,7 @@
 <style>pre code.hljs{background:transparent;padding:0}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Binary Catalogue &mdash; ai_assistant</title>
-<meta name="description" content="The 41 binaries shipped by ai_assistant: CLIs, HTTP/MCP servers, desktop GUIs, ledger auditors, and ops tools — each with its build command and required feature flags.">
+<meta name="description" content="The 42 binaries shipped by ai_assistant: CLIs, HTTP/MCP servers, desktop GUIs, ledger auditors, and ops tools — each with its build command and required feature flags.">
 <style>
 /* ── Theme Variables ──────────────────────────────────────── */
 :root {
@@ -262,8 +262,8 @@ footer {
     <p class="section-sub">
       This page is the authoritative inventory of every binary in the crate and is kept
       in lockstep with <a href="https://github.com/OrlandoLuque/ai_assistant/blob/master/docs/BINARIES.md"><code>docs/BINARIES.md</code></a>.
-      Total user-facing binaries: <strong>40</strong> (plus an internal <a href="binaries/mock_llama_server.html"><code>mock_llama_server</code></a>
-      used only by the test harness) &mdash; <strong>41</strong> <code>[[bin]]</code> entries in
+      Total user-facing binaries: <strong>41</strong> (plus an internal <a href="binaries/mock_llama_server.html"><code>mock_llama_server</code></a>
+      used only by the test harness) &mdash; <strong>42</strong> <code>[[bin]]</code> entries in
       <code>Cargo.toml</code>, which CI checks against this list and against
       <code>docs/BINARIES.md</code> on every push. Recent additions: <code>ai_mcp_server</code>
       (V305), the self-correction auditors, the Recipes auditors (V106), the ACP auditors, the
@@ -337,6 +337,7 @@ footer {
         <tr><td>38</td><td>ai_corrections</td><td>Self-Learning</td><td class="feat">self-correction</td><td>Audits the self-correction run ledger and the review queue of work the engine could not make correct</td></tr>
         <tr><td>39</td><td>ai_corrections_gui</td><td>Self-Learning</td><td class="feat">gui-corrections</td><td>Visual auditor for the self-correction review queue</td></tr>
         <tr><td>40</td><td>ai_mcp_server <span class="tag-new">NEW V305</span></td><td>MCP</td><td class="feat">tools</td><td>MCP server over stdio (JSON-RPC 2.0) &mdash; the real transport, not the example</td></tr>
+        <tr><td>41</td><td>ai_procedures_gui <span class="tag-new">NEW V543</span></td><td>Self-Learning</td><td class="feat">advanced-memory, gui-pro</td><td>Read-only auditor of what procedures learnt: standing per model, versions, proposals, history. Its CLI is <code>ai_cli procedures</code></td></tr>
       </tbody>
     </table>
   </div>

@@ -11,7 +11,7 @@
 <style>pre code.hljs{background:transparent;padding:0}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Developer Guide &mdash; ai_assistant</title>
-<meta name="description" content="Developer guide for ai_assistant: architecture, the 580-file module layout, 99 feature flags, the public API surface, and how to extend the crate.">
+<meta name="description" content="Developer guide for ai_assistant: architecture, the 581-file module layout, 99 feature flags, the public API surface, and how to extend the crate.">
 <style>
 /* ── Theme Variables ──────────────────────────────────────── */
 :root {
@@ -304,7 +304,7 @@ footer {
     <h2 class="section-title">Architecture Overview</h2>
     <div class="prose">
       <p>
-        ai_assistant is a <strong>single Rust crate</strong> (574K LOC, 580 source files) organized as a modular
+        ai_assistant is a <strong>single Rust crate</strong> (574K LOC, 581 source files) organized as a modular
         library with feature-flag-based compilation. The central type is <code>AiAssistant</code>, which provides
         a unified interface to all subsystems.
       </p>
@@ -425,7 +425,7 @@ footer {
 
     <div class="info-box">
       <strong>Full module list:</strong> See the <a href="feature_matrix.html">Feature Matrix</a> for the complete list
-      of 580 source files with their feature gates and test counts.
+      of 581 source files with their feature gates and test counts.
     </div>
   </div>
 </section>
@@ -1310,7 +1310,7 @@ session.add_agent("fixer", fixer);</pre>
 
     <div class="info-box success">
       <strong>Audit results:</strong> 5 Critical + 12 High + 14 Medium findings &mdash; all resolved.
-      Zero <code>unsafe</code> except volatile zeroization. Zero hardcoded secrets across 580 files.
+      Zero <code>unsafe</code> except volatile zeroization. Zero hardcoded secrets across 581 files.
     </div>
   </div>
 </section>
@@ -1673,15 +1673,15 @@ pub trait LlmProvider {
   <div class="container">
     <h2 class="section-title">Testing</h2>
     <div class="prose">
-      <p><strong>9,307 library tests pass under the CI feature set</strong> (<code>FEATURES_STD</code>; 4 more are compiled and ignored) and 7,957 under the other one (<code>FEATURES_NETWORK</code>). Those two <em>overlap</em> &mdash; both include <code>full</code> &mdash; so they are not additive, and no single total is quoted here for that reason. <code>src/</code> declares 10,402 <code>#[test]</code> attributes, so <em>at most</em> 1,095 tests sit behind features that set does not compile &mdash; at most and not exactly, because the other set compiles some of them and because an attribute count is an upper bound on what any one command builds. All four figures re-measured together on 2026-12-24 at 0.2.509: updating one number inside a dated sentence and leaving the rest is how the date stops meaning anything. That has now gone wrong three times on this very paragraph &mdash; the earlier subtraction said 1,585 where the two figures it named gave 1,574; the table below once said 7,821 while the sentence said 7,834; and one version said 1,095 by subtracting the PREVIOUS test count, 9,252, from 10,347 instead of the 9,260 printed beside it (that 1,095 was the same number by coincidence: 10,363 minus 9,268; 10,370 minus 9,275 with V536 gave it again, 10,371 minus 9,276 with V538 gave it again, 10,388 minus 9,293 with V541 gave it again, and the 1,095 above, 10,402 minus 9,307, is the same once more and not by coincidence: the tests V536, V538, V541 and V542 added all compile under <code>FEATURES_STD</code>, so both figures moved together).</p>
+      <p><strong>9,322 library tests pass under the CI feature set</strong> (<code>FEATURES_STD</code>; 4 more are compiled and ignored) and 7,972 under the other one (<code>FEATURES_NETWORK</code>). Those two <em>overlap</em> &mdash; both include <code>full</code> &mdash; so they are not additive, and no single total is quoted here for that reason. <code>src/</code> declares 10,417 <code>#[test]</code> attributes, so <em>at most</em> 1,095 tests sit behind features that set does not compile &mdash; at most and not exactly, because the other set compiles some of them and because an attribute count is an upper bound on what any one command builds. All four figures re-measured together on 2026-12-24 at 0.2.510: updating one number inside a dated sentence and leaving the rest is how the date stops meaning anything. That has now gone wrong three times on this very paragraph &mdash; the earlier subtraction said 1,585 where the two figures it named gave 1,574; the table below once said 7,821 while the sentence said 7,834; and one version said 1,095 by subtracting the PREVIOUS test count, 9,252, from 10,347 instead of the 9,260 printed beside it (that 1,095 was the same number by coincidence: 10,363 minus 9,268; 10,370 minus 9,275 with V536 gave it again, 10,371 minus 9,276 with V538 gave it again, 10,388 minus 9,293 with V541 gave it again, 10,402 minus 9,307 with V542 gave it again, and the 1,095 above, 10,417 minus 9,322, is the same once more and not by coincidence: the tests V536, V538, V541, V542 and V543 added all compile under <code>FEATURES_STD</code>, so both figures moved together).</p>
     </div>
 
     <div style="overflow-x: auto;">
     <table class="doc-table">
       <thead><tr><th>Category</th><th>Count</th><th>Command</th></tr></thead>
       <tbody>
-        <tr><td>Unit tests (<code>FEATURES_STD</code>)</td><td>9,307</td><td><code>cargo test --features "full,autonomous,..." --lib</code></td></tr>
-        <tr><td>Unit tests (<code>FEATURES_NETWORK</code>)</td><td>7,957</td><td><code>cargo test --features "full,distributed-network,p2p,..." --lib</code></td></tr>
+        <tr><td>Unit tests (<code>FEATURES_STD</code>)</td><td>9,322</td><td><code>cargo test --features "full,autonomous,..." --lib</code></td></tr>
+        <tr><td>Unit tests (<code>FEATURES_NETWORK</code>)</td><td>7,972</td><td><code>cargo test --features "full,distributed-network,p2p,..." --lib</code></td></tr>
         <tr><td>Integration tests</td><td>38</td><td><code>cargo test --features full --test '*'</code></td></tr>
         <tr><td>Test harness (CLI, regression gate)</td><td>609</td><td><code>cargo run --bin ai_test_harness -- --all</code></td></tr>
         <tr><td>Distributed networking</td><td>115</td><td><code>cargo test --features "full,distributed-network" --lib</code></td></tr>
@@ -2207,6 +2207,26 @@ ai.share_procedural_store(svc.procedural_store());</pre>
         <li><strong>Not a source: the next message.</strong> The library's <code>SentimentAnalyzer</code> caught 3 of 30 corrections in a test of follow-up messages (1 of 25 in Spanish), so reading the next message with it would mostly record thanks &mdash; the length rule again.</li>
         <li>The memory service takes a model too: <code>find_procedures_for(context, model)</code> and <code>record_procedure_feedback(feedback)</code>.</li>
       </ul>
+    </div>
+
+    <h3 class="sub-title">What is archived is looked at again (V543)</h3>
+    <div class="prose">
+      <ul>
+        <li><strong>Back on trial after 30 days</strong> (<code>REVISIT_AFTER_DAYS</code>, <code>set_revisit_after_days</code>; <code>None</code> turns it off). A procedure archived for a model is offered to it again whatever its count says, and the next outcomes decide: a failure archives it again while the count still says it fails, and dates the archive anew; a success keeps the trial open until the count clears the floor. Every lookup does this first, so the turn that finds it due can offer it. Nothing goes back on trial while learning is frozen.</li>
+        <li><strong>By hand</strong>: <code>restore_procedure</code> puts it on trial now, <code>archive_procedure</code> stops offering it to this conversation's model. Until V543 <code>restore</code> only removed the archive note: the failures that had archived the procedure still kept it under the floor, so it was restored and still never offered.</li>
+        <li><strong>Proposals</strong>: <code>propose_procedure_steps(id, steps, why, who)</code> by a person, or <code>propose_procedure_steps_with(id, &amp;llm)</code>, which shows a model the recorded failures and keeps its answer. A proposal lives in its procedure and <strong>never applies itself</strong>; an answer with no usable steps proposes nothing.</li>
+        <li><strong>Versions</strong>: <code>accept_procedure_proposal(id)</code> makes the proposal's steps the next version. The old steps stay in <code>previous_versions</code> <strong>with the outcomes they earned</strong>, and the new ones start from the initial confidence with no outcomes and no archive: those verdicts were about other steps. A proposal written against steps that have since been replaced cannot be accepted.</li>
+        <li><strong>Auditing it</strong>: <code>ai_cli procedures</code> reads a saved store and the history beside it, and <code>ai_procedures_gui</code> shows the same, read-only.</li>
+      </ul>
+    </div>
+    <pre>ai_cli procedures list --file procedures.json
+ai_cli procedures show deploy --file procedures.json
+ai_cli procedures restore deploy --model "Ollama/qwen3:4b" --file procedures.json
+ai_cli procedures archive deploy --model "Ollama/qwen3:4b" --reason "wrong for this model" --file procedures.json
+ai_cli procedures proposals --file procedures.json
+ai_cli procedures accept deploy.p1 --file procedures.json</pre>
+    <div class="prose">
+      <p>What it does not do: nothing asks a model for a proposal by itself when a procedure is archived. The host decides when, and with which model.</p>
     </div>
 
     <h3 class="sub-title">Testing</h3>
