@@ -11,7 +11,7 @@
 <style>pre code.hljs{background:transparent;padding:0}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Developer Guide &mdash; ai_assistant</title>
-<meta name="description" content="Developer guide for ai_assistant: architecture, the 581-file module layout, 99 feature flags, the public API surface, and how to extend the crate.">
+<meta name="description" content="Developer guide for ai_assistant: architecture, the 582-file module layout, 99 feature flags, the public API surface, and how to extend the crate.">
 <style>
 /* ── Theme Variables ──────────────────────────────────────── */
 :root {
@@ -304,7 +304,7 @@ footer {
     <h2 class="section-title">Architecture Overview</h2>
     <div class="prose">
       <p>
-        ai_assistant is a <strong>single Rust crate</strong> (578K LOC, 581 source files) organized as a modular
+        ai_assistant is a <strong>single Rust crate</strong> (580K LOC, 582 source files) organized as a modular
         library with feature-flag-based compilation. The central type is <code>AiAssistant</code>, which provides
         a unified interface to all subsystems.
       </p>
@@ -425,7 +425,7 @@ footer {
 
     <div class="info-box">
       <strong>Full module list:</strong> See the <a href="feature_matrix.html">Feature Matrix</a> for the complete list
-      of 581 source files with their feature gates and test counts.
+      of 582 source files with their feature gates and test counts.
     </div>
   </div>
 </section>
@@ -868,7 +868,7 @@ let result = session.execute_task(
 }</pre>
     <div class="prose">
       <p>
-        Convert to runtime agent via <code>AgentPool::from_definition(&amp;def, tool_registry)</code>.
+        Convert to a runtime agent with <code>create_agent_from_definition(&amp;def, generator, &amp;tools)</code>, or register it in an <code>AgentPool</code> and run tasks by name.
       </p>
     </div>
 
@@ -1310,7 +1310,7 @@ session.add_agent("fixer", fixer);</pre>
 
     <div class="info-box success">
       <strong>Audit results:</strong> 5 Critical + 12 High + 14 Medium findings &mdash; all resolved.
-      Zero <code>unsafe</code> except volatile zeroization. Zero hardcoded secrets across 581 files.
+      Zero <code>unsafe</code> except volatile zeroization. Zero hardcoded secrets across 582 files.
     </div>
   </div>
 </section>
@@ -1673,25 +1673,25 @@ pub trait LlmProvider {
   <div class="container">
     <h2 class="section-title">Testing</h2>
     <div class="prose">
-      <p><strong>9,355 library tests pass under the CI feature set</strong> (<code>FEATURES_STD</code>; 4 more are compiled and ignored) and 7,992 under the other one (<code>FEATURES_NETWORK</code>). Those two <em>overlap</em> &mdash; both include <code>full</code> &mdash; so they are not additive, and no single total is quoted here for that reason. <code>src/</code> declares 10,450 <code>#[test]</code> attributes, so <em>at most</em> 1,095 tests sit behind features that set does not compile &mdash; at most and not exactly, because the other set compiles some of them and because an attribute count is an upper bound on what any one command builds. All four figures re-measured together on 2026-12-24 at 0.2.524: updating one number inside a dated sentence and leaving the rest is how the date stops meaning anything. That has now gone wrong three times on this very paragraph &mdash; the earlier subtraction said 1,585 where the two figures it named gave 1,574; the table below once said 7,821 while the sentence said 7,834; and one version said 1,095 by subtracting the PREVIOUS test count, 9,252, from 10,347 instead of the 9,260 printed beside it (that 1,095 was the same number by coincidence: 10,363 minus 9,268; 10,370 minus 9,275 with V536 gave it again, 10,371 minus 9,276 with V538 gave it again, 10,388 minus 9,293 with V541 gave it again, 10,402 minus 9,307 with V542 gave it again, 10,417 minus 9,322 with V543 gave it again, 10,430 minus 9,335 with V545 gave it again, 10,444 minus 9,349 with V550 gave it again, 10,449 minus 9,354 with V555 gave it again, and the 1,095 above, 10,450 minus 9,355, is the same once more and not by coincidence: the tests added from V536 to V557 all compile under <code>FEATURES_STD</code>, so both figures moved together).</p>
+      <p><strong>9,376 library tests pass under the CI feature set</strong> (<code>FEATURES_STD</code>; 4 more are compiled and ignored) and 8,007 under the other one (<code>FEATURES_NETWORK</code>). Those two <em>overlap</em> &mdash; both include <code>full</code> &mdash; so they are not additive, and no single total is quoted here for that reason. <code>src/</code> declares 10,473 <code>#[test]</code> attributes, so <em>at most</em> 1,097 tests sit behind features that set does not compile &mdash; at most and not exactly, because the other set compiles some of them and because an attribute count is an upper bound on what any one command builds. All four figures re-measured together on 2026-12-29 at 0.2.526: updating one number inside a dated sentence and leaving the rest is how the date stops meaning anything. That has now gone wrong three times on this very paragraph &mdash; the earlier subtraction said 1,585 where the two figures it named gave 1,574; the table below once said 7,821 while the sentence said 7,834; and one version said 1,095 by subtracting the PREVIOUS test count, 9,252, from 10,347 instead of the 9,260 printed beside it (that 1,095 was the same number by coincidence: 10,363 minus 9,268; 10,370 minus 9,275 with V536 gave it again, 10,371 minus 9,276 with V538 gave it again, 10,388 minus 9,293 with V541 gave it again, 10,402 minus 9,307 with V542 gave it again, 10,417 minus 9,322 with V543 gave it again, 10,430 minus 9,335 with V545 gave it again, 10,444 minus 9,349 with V550 gave it again, 10,449 minus 9,354 with V555 gave it again, and 10,450 minus 9,355 with V557 gave it again, not by coincidence: the tests added from V536 to V557 all compile under <code>FEATURES_STD</code>, so both figures moved together. The 1,097 above, 10,473 minus 9,376, is the first to move: two of the tests V558 adds sit behind <code>server-cluster</code>, which that set does not compile).</p>
     </div>
 
     <div style="overflow-x: auto;">
     <table class="doc-table">
       <thead><tr><th>Category</th><th>Count</th><th>Command</th></tr></thead>
       <tbody>
-        <tr><td>Unit tests (<code>FEATURES_STD</code>)</td><td>9,355</td><td><code>cargo test --features "full,autonomous,..." --lib</code></td></tr>
-        <tr><td>Unit tests (<code>FEATURES_NETWORK</code>)</td><td>7,992</td><td><code>cargo test --features "full,distributed-network,p2p,..." --lib</code></td></tr>
+        <tr><td>Unit tests (<code>FEATURES_STD</code>)</td><td>9,376</td><td><code>cargo test --features "full,autonomous,..." --lib</code></td></tr>
+        <tr><td>Unit tests (<code>FEATURES_NETWORK</code>)</td><td>8,007</td><td><code>cargo test --features "full,distributed-network,p2p,..." --lib</code></td></tr>
         <tr><td>Integration tests</td><td>171</td><td><code>cargo test --features full --test '*'</code> (nine files; 38 of them are <code>tests/integration_tests.rs</code>, which is what this row used to count)</td></tr>
         <tr><td>Test harness (CLI, regression gate)</td><td>694</td><td><code>cargo run --bin ai_test_harness --features "full,browser" -- --all</code></td></tr>
-        <tr><td>Distributed networking</td><td>187</td><td>what <code>cargo test --features "full,distributed-network" --lib</code> runs beyond <code>full</code> (7,725 in all)</td></tr>
+        <tr><td>Distributed networking</td><td>187</td><td>what <code>cargo test --features "full,distributed-network" --lib</code> runs beyond <code>full</code> (7,738 in all)</td></tr>
         <tr><td>P2P tests</td><td>37</td><td><code>cargo test --features "full,p2p" --lib -- p2p::</code></td></tr>
         <tr><td>Autonomous agents</td><td>&mdash;</td><td>already in <code>full</code>, which brings <code>autonomous</code> through <code>butler</code>: <code>--features "full,autonomous"</code> runs the same tests as <code>--features full</code></td></tr>
         <tr><td>Benchmarks</td><td>44</td><td><code>cargo bench --bench core_benchmarks --features full</code></td></tr>
       </tbody>
     </table>
     </div>
-    <p class="dim small">Every row was re-measured on 2026-12-24 at 0.2.523, each with the command beside it. The benchmark row counts <code>bench_function</code> calls in the file its own command names: 44 of the 49 in <code>benches/</code>, the other 5 being <code>vision_benchmarks.rs</code>. Until then four rows carried figures from months earlier, and three of them could not have come from the command printed next to them: the integration row counted one file of nine, and the distributed and autonomous rows named commands that run the whole library suite. A table that mixes fresh and stale figures silently is the defect this page has now caught in itself three times.</p>
+    <p class="dim small">Every row was re-measured on 2026-12-24 at 0.2.523, each with the command beside it, and the two unit-test rows and the distributed one again on 2026-12-29 at 0.2.526 (the difference of 187 did not move: 7,738 minus 7,551). The benchmark row counts <code>bench_function</code> calls in the file its own command names: 44 of the 49 in <code>benches/</code>, the other 5 being <code>vision_benchmarks.rs</code>. Until then four rows carried figures from months earlier, and three of them could not have come from the command printed next to them: the integration row counted one file of nine, and the distributed and autonomous rows named commands that run the whole library suite. A table that mixes fresh and stale figures silently is the defect this page has now caught in itself three times.</p>
 
     <h3 class="sub-title">Injecting Your Own HTTP Client</h3>
     <div class="prose">
