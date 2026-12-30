@@ -1256,7 +1256,7 @@ session.add_agent("fixer", fixer);</pre>
         Key defenses: SSRF on all URLs, MQTT topic injection blocking, TLS-by-default,
         device command rate limiting (10/min/device, 60/min global),
         event prompt sanitization, RBAC for device access, ConfigLock for home config,
-        SecureString for all credentials, mDNS discovery-only (never auto-connect).
+        SecureString for all credentials. mDNS discovery is not implemented yet.
       </p>
     </div>
   </div>
@@ -2381,7 +2381,7 @@ ai_cli procedures accept deploy.p1 --file procedures.json</pre>
         <li><strong>MapWorkerRegistry:</strong> register/lookup map and reduce functions by job_id across nodes</li>
         <li><strong>execute_distributed_with_results():</strong> splits chunks between local node (rayon) and remote peers, merges results, runs shuffle + reduce</li>
         <li><strong>Self as worker:</strong> the coordinator always processes its share locally, even when remote peers are available</li>
-        <li><strong>Graceful fallback:</strong> if no remote peers are available, all chunks are processed locally (identical to pre-V50 behavior)</li>
+        <li><strong>No peers:</strong> pass <code>local_chunk_count(1)</code> and all chunks are processed locally. A chunk whose peer never answers is missing from the result: the function does not re-run it</li>
         <li><strong>Round-robin allocation:</strong> chunks are distributed evenly across all available workers</li>
       </ul>
     </div>

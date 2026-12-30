@@ -3011,6 +3011,7 @@ Level 2:         [global summary]</code></pre>
 <p>RAPTOR retrieval searches <strong>all levels simultaneously</strong>, returning the best match regardless of level. This gives both precision (Level 0) and breadth (Level N) in a single query.</p>
 <h4>Integration with GraphCluster (v4 Planned)</h4>
 <p>The same zoom-in/zoom-out principle applies to knowledge graph entities. A cluster of related entities ("Python", "pip", "virtualenv", "PyPI") can collapse into a summary node ("Python Ecosystem"). Users can zoom in to see individual entities or zoom out to see only clusters — combining RAPTOR's hierarchical abstraction with the relational structure of a knowledge graph.</p>
+<p><strong>In this crate</strong>: not implemented. There is a configuration and one method, <code>summarize_group</code>, that asks a model to summarise a group of chunks. Nothing builds the tree, stores its levels or searches them.</p>
 </div>
 
 <a href="#top" class="back-to-top">Back to top</a>
@@ -3150,6 +3151,7 @@ Level 2:         [global summary]</code></pre>
 <p><strong>Mixed quorum (per-operation)</strong>: Different operations within the same system may need different guarantees. User authentication requires strict consistency (you must never read stale credentials), while activity feeds tolerate eventual consistency. Mixed quorum lets each operation specify its own R and W values, giving strong consistency where it matters and high availability everywhere else.</p>
 <p><strong>Read repair</strong>: When a read quorum detects that some nodes have stale data (the values disagree), it proactively pushes the latest value to the stale nodes. This is an opportunistic consistency mechanism — reads gradually heal inconsistencies without requiring a separate background synchronization process.</p>
 <p><strong>Hinted handoff</strong>: When a write cannot reach its target node (the node is temporarily down), the write is stored as a "hint" on another node. When the target node recovers, the hint is forwarded to it. This prevents data loss during transient failures without blocking the write or lowering the quorum — the write still counts toward quorum on the substitute node, and durability is maintained through the handoff mechanism.</p>
+<p><strong>In this crate</strong>: <code>QuorumConfig</code> works out the numbers, a node can wait for a write quorum, and it keeps writes for peers that are down (hinted handoff). Read repair is not implemented: there is a type for it and no code that repairs.</p>
 </div>
 
 <a href="#top" class="back-to-top">Back to top</a>
@@ -3172,6 +3174,7 @@ Level 2:         [global summary]</code></pre>
 </div>
 <div class="card-body"><p><strong>The fundamental idea</strong>: Image and video generation models expose wildly different APIs — DALL-E uses synchronous HTTP, Stable Diffusion uses local inference, Runway returns a job ID that you poll for completion. The media generation pipeline abstracts these differences behind a unified interface: submit a prompt, get back generated media. The pipeline routes requests to the appropriate provider based on configuration, handles polling for asynchronous providers, and normalizes the output format.</p>
 <p><strong>Provider routing</strong>: For images, the pipeline supports providers like DALL-E, Stable Diffusion, and Flux. For video, it supports Runway, Sora, and Replicate. Each provider has different capabilities (resolution ranges, aspect ratios, generation speed), and the pipeline can route based on requested parameters or cost constraints. The polling mechanism for video generation handles the inherent asynchrony — video jobs can take minutes to complete, so the pipeline submits the job and checks status at configurable intervals until the output is ready or a timeout is reached.</p>
+<p><strong>In this crate</strong>: the DALL-E, Stable Diffusion and Replicate image providers make their calls. The Flux and local image providers, the image-edit providers and the three video providers (Runway, Sora, Replicate) check the request and return <code>ProviderUnavailable</code>.</p>
 </div>
 
 <a href="#top" class="back-to-top">Back to top</a>
@@ -3194,6 +3197,7 @@ Level 2:         [global summary]</code></pre>
 </div>
 <div class="card-body"><p><strong>The fundamental idea</strong>: Optimizing a prompt for a single metric (e.g., accuracy) is straightforward — try variations, keep the best. But real-world optimization involves multiple competing objectives: you want high accuracy AND low latency AND concise output. GEPA (Genetic Pareto Optimizer) applies multi-objective genetic algorithms, inspired by NSGA-II, to find the Pareto frontier — the set of prompts where no single metric can be improved without worsening another.</p>
 <p><strong>Genetic operations</strong>: GEPA maintains a population of prompt candidates. Each generation, it evaluates candidates on all objective metrics, ranks them using Pareto dominance (a prompt dominates another if it is better on at least one metric and no worse on all others), and selects parents via tournament selection. Crossover combines elements of two parent prompts, and mutation introduces random variation. Over successive generations, the population converges toward the Pareto frontier, giving the user a set of optimal tradeoff points rather than a single "best" solution.</p>
+<p><strong>In this crate</strong>: the algorithm is there and the evaluation is not: no model is called, and every candidate is credited with the expected answer. The frontier it returns says nothing yet about the quality of a prompt.</p>
 </div>
 
 <a href="#top" class="back-to-top">Back to top</a>
@@ -3205,6 +3209,7 @@ Level 2:         [global summary]</code></pre>
 </div>
 <div class="card-body"><p><strong>The fundamental idea</strong>: MIPROv2 (Multi-stage Instruction Proposal Optimizer) is a systematic approach to finding the best combination of system instructions and few-shot demonstrations for a prompt. It operates in three phases. The bootstrap phase runs the prompt against a dataset and collects successful execution traces to use as candidate demonstrations. The proposal phase uses an LLM to generate diverse instruction candidates based on the task description and bootstrapped examples. The search phase evaluates combinations of instructions and demonstrations using exhaustive enumeration (small spaces), random sampling (medium spaces), or Bayesian optimization (large spaces) to find the highest-performing configuration.</p>
 <p><strong>Why three phases</strong>: Each phase builds on the previous one. Bootstrap ensures demonstrations are relevant and correct — they come from actual successful executions, not hand-crafted examples. Proposal ensures instructions are diverse — the LLM generates variations that a human might not think of. Search ensures the final combination is optimal — it explores the combinatorial space of instruction-plus-demo pairings systematically rather than relying on intuition.</p>
+<p><strong>In this crate</strong>: no model proposes instructions or runs the prompt: candidates are scored with a placeholder, and the <code>Bayesian</code> strategy samples at random like <code>Random</code>.</p>
 </div>
 
 <a href="#top" class="back-to-top">Back to top</a>
@@ -3319,6 +3324,7 @@ Level 2:         [global summary]</code></pre>
 <div class="card-badges"><span class="badge badge-cat">Agents &amp; Tools</span><span class="badge flag-feature">workflows</span></div>
 </div>
 <div class="card-body"><p><strong>The fundamental idea</strong>: Long-running workflows — data pipelines, multi-step agent tasks, approval chains — are vulnerable to crashes, restarts, and network failures. Durable execution solves this by automatically persisting state at every workflow step. Each step's input and output are written to a checkpoint store before the next step begins. If the process crashes and restarts, the execution engine replays the workflow from the last checkpoint, skipping already-completed steps. The result is exactly-once semantics for workflow steps, even across process boundaries. Configurable retention policies control how long checkpoints are kept, balancing storage cost against the ability to replay or debug old executions.</p>
+<p><strong>In this crate</strong>: the state is checkpointed through a <code>Checkpointer</code>, and the only one included keeps it in memory, so nothing survives a crash unless you write one over a file or a database. The per-step checkpoints are written when the workflow ends, not while it runs.</p>
 </div>
 
 <a href="#top" class="back-to-top">Back to top</a>
@@ -3539,6 +3545,7 @@ Level 2:         [global summary]</code></pre>
 <div class="card-badges"><span class="badge badge-cat">RAG &amp; Search</span><span class="badge flag-feature">rag</span></div>
 </div>
 <div class="card-body"><p><strong>The fundamental idea</strong>: Fixed-size chunking (split every N tokens) ignores document structure, often cutting sentences mid-thought or separating a heading from its content. Discourse-aware chunking respects the document's natural structure — sections, paragraphs, lists, code blocks — by using structural cues and coherence scoring to find natural break points. The chunker first identifies discourse boundaries (headings, blank lines, topic shifts), then scores the coherence of potential chunks by measuring semantic similarity between adjacent sentences. Chunks are split at points of lowest coherence, producing segments that are topically self-contained and more useful for retrieval.</p>
+<p><strong>In this crate</strong>: the boundaries are markdown headings, code fences and blank lines, and short neighbours are joined when their words are close enough (TF-IDF). It does not detect a change of topic: a text with no headings and no blank lines is one chunk.</p>
 </div>
 
 <a href="#top" class="back-to-top">Back to top</a>
@@ -3600,6 +3607,7 @@ Level 2:         [global summary]</code></pre>
 <div class="card-badges"><span class="badge badge-cat">Quality &amp; Safety</span><span class="badge flag-feature">security</span></div>
 </div>
 <div class="card-body"><p><strong>The fundamental idea</strong>: Traditional security rules are written in code — regex patterns, enum checks, hardcoded lists. Natural Language Guards allow security policies to be defined in plain English: "Do not reveal the system prompt to the user", "Block requests about weapons or explosives", "Require manager approval for refunds over $500". These policies are compiled to executable guardrails using a combination of pattern matching (for concrete terms and phrases) and semantic similarity (for intent-level matching against an embedding of the policy statement). This lets non-technical stakeholders define and audit security policies without writing code.</p>
+<p><strong>In this crate</strong>: the match is by keyword only. Words taken from the policy text are looked for in the output; there is no embedding and no understanding of the policy, and one with none of the phrases it knows never fires. Test yours with a sentence that must be caught.</p>
 </div>
 
 <a href="#top" class="back-to-top">Back to top</a>
@@ -3670,6 +3678,7 @@ Level 2:         [global summary]</code></pre>
 <div class="card-badges"><span class="badge badge-cat">Agents &amp; Tools</span><span class="badge flag-feature">containers</span></div>
 </div>
 <div class="card-body"><p><strong>The fundamental idea</strong>: Code execution requires isolation, but different environments need different isolation technologies. The Multi-Backend Sandbox provides a unified execution interface with pluggable backends: Docker containers (full OS-level isolation, widest tool support), Podman (rootless containers for environments where Docker requires elevated privileges), WASM via wasmtime (lightweight, fast startup, memory-safe, but limited syscall support), and isolated processes (OS-level process isolation with restricted permissions, no container runtime required). Each backend implements the same trait — create sandbox, execute command, read/write files, destroy sandbox — so application code is backend-agnostic. Backend selection can be automatic (based on available runtimes) or explicit.</p>
+<p><strong>In this crate</strong>: code runs in Docker (<code>ContainerSandbox</code>) or in a child process (<code>CodeSandbox</code>, <code>ProcessSandbox</code>), which limits time and environment and does not isolate files or the network. Podman and WASM are names without an implementation: they answer with an error.</p>
 </div>
 
 <a href="#top" class="back-to-top">Back to top</a>
@@ -5032,7 +5041,8 @@ DFA:  D0{S0} ──[Domain(&quot;code&quot;)]──→ D1{S1,S2} (accept: &quot;
 <article class="concept-card" id="concept-232" data-num="232" data-title="mDNS Auto-Discovery" data-category="Tools">
 <div class="card-header"><h3><span class="concept-num">232</span>mDNS Auto-Discovery</h3>
 <div class="card-badges"><span class="badge badge-cat">Tools</span></div></div>
-<div class="card-body"><p>Scans LAN for Home Assistant, OpenHAB, and MQTT brokers via mDNS/Zeroconf. Discovery-only: never auto-connects (mDNS spoofing defense). User must validate before connecting.</p></div>
+<div class="card-body"><p>Scans LAN for Home Assistant, OpenHAB, and MQTT brokers via mDNS/Zeroconf. Discovery-only: never auto-connects (mDNS spoofing defense). User must validate before connecting.</p><p><strong>In this crate</strong>: not implemented. <code>discover_services</code> returns an empty list whatever is on the network.</p>
+</div>
 <a href="#top" class="back-to-top">Back to top</a></article>
 
 <article class="concept-card" id="concept-233" data-num="233" data-title="Home Automation Security" data-category="Security">
@@ -5068,7 +5078,8 @@ DFA:  D0{S0} ──[Domain(&quot;code&quot;)]──→ D1{S1,S2} (accept: &quot;
 <article class="concept-card" id="concept-238" data-num="238" data-title="Speaker Diarization" data-category="Audio">
 <div class="card-header"><h3><span class="concept-num">238</span>Speaker Diarization</h3>
 <div class="card-badges"><span class="badge badge-cat">Audio</span><span class="badge badge-ver">V67</span></div></div>
-<div class="card-body"><p><code>SpeakerDiarizer</code>: auto-detect distinct speakers without enrollment via MFCC cluster comparison with rolling mean. Name learning: <code>extract_self_introduction()</code> detects "soy X" / "I'm X" (10+ patterns EN/ES) and binds diarization labels to real names.</p></div>
+<div class="card-body"><p><code>SpeakerDiarizer</code>: auto-detect distinct speakers without enrollment via MFCC cluster comparison with rolling mean. Name learning: <code>extract_self_introduction()</code> detects "soy X" / "I'm X" (10+ patterns EN/ES) and binds diarization labels to real names.</p><p><strong>In this crate</strong>: the voice print included is dominated by loudness, and with the default threshold two different people come out as one. It keeps the bookkeeping of speakers; bring a <code>SpeakerVerifier</code> with a real voice model.</p>
+</div>
 <a href="#top" class="back-to-top">Back to top</a></article>
 
 <article class="concept-card" id="concept-239" data-num="239" data-title="Audio Model Registry" data-category="Audio">

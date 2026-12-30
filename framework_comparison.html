@@ -587,7 +587,7 @@
 
 <div class="card" style="margin-top: 16px;">
   <h3>Key Positioning Insight</h3>
-  <p><strong>ai_assistant</strong> is the <em>only</em> Rust-based AI framework offering a full-stack solution comparable to Python frameworks like LangChain or LlamaIndex. While Rig leads the Rust ecosystem for LLM provider integration, it covers only a fraction of what ai_assistant provides. Our crate uniquely combines RAG, agents, distributed computing (QUIC/CRDTs/P2P), security (RBAC/AES-256-GCM/guardrails), MCP protocol support, streaming, evaluation, and browser automation &mdash; all in a single, zero-stub, fully-tested Rust library. <strong>v6</strong> closes the remaining competitive gaps with 10 phases: full MCP spec completeness (Elicitation, Audio, Batching, Completions) + Remote MCP Client, full HITL (Human-in-the-Loop with approval gates, escalation, corrections, policies &mdash; closing the gap vs LangGraph 2.x), SIMBA prompt optimizer (closing the gap vs DSPy 2.6), Memory OS with auto-extraction (closing the gap vs Mem0/Zep/LangMem), discourse-aware chunking + MMR diversity (closing the gap vs LlamaIndex 0.12), agent eval with trajectory analysis + red teaming (closing the gap vs CLEAR/Google), MCTS + Process Reward Models (closing the gap vs LangGraph/AutoGen), WebRTC sub-200ms voice transport (closing the gap vs OpenAI Realtime/Google ADK), multi-backend sandbox with Podman/WASM/Process backends (closing the gap vs Daytona/E2B), and agent DevTools (debugging, profiling, replay).</p>
+  <p><strong>ai_assistant</strong> is the <em>only</em> Rust-based AI framework offering a full-stack solution comparable to Python frameworks like LangChain or LlamaIndex. While Rig leads the Rust ecosystem for LLM provider integration, it covers only a fraction of what ai_assistant provides. Our crate uniquely combines RAG, agents, distributed computing (QUIC/CRDTs/P2P), security (RBAC/AES-256-GCM/guardrails), MCP protocol support, streaming, evaluation, and browser automation &mdash; all in a single Rust library. <strong>v6</strong> closes the remaining competitive gaps with 10 phases: full MCP spec completeness (Elicitation, Audio, Batching, Completions) + Remote MCP Client, full HITL (Human-in-the-Loop with approval gates, escalation, corrections, policies &mdash; closing the gap vs LangGraph 2.x), SIMBA prompt optimizer (closing the gap vs DSPy 2.6), Memory OS with auto-extraction (closing the gap vs Mem0/Zep/LangMem), discourse-aware chunking + MMR diversity (closing the gap vs LlamaIndex 0.12), agent eval with trajectory analysis + red teaming (closing the gap vs CLEAR/Google), MCTS + Process Reward Models (closing the gap vs LangGraph/AutoGen), WebRTC sub-200ms voice transport (closing the gap vs OpenAI Realtime/Google ADK), a sandbox over Docker or a child process, and agent DevTools (debugging, profiling, replay).</p>
   <p class="dim small">The main Python frameworks have larger ecosystems and communities, but ai_assistant competes on feature depth, performance (Rust), being fully self-contained with no external service dependencies, and 9,400 tests with 0 compiler warnings across 582 source files. All 39/39 original roadmap items completed. v2 Phases 1-4 added providers, async plugin, LLM-as-Judge, GuardrailPipeline, CI/CD. v5 Phases 1-9 added DSPy-class prompt optimization, MCP v2, voice agents, media generation, distillation, OTel GenAI, durable execution, constrained decoding, and memory evolution. <strong>v6 Phases 1-10</strong> add HITL, full MCP spec, SIMBA optimizer, Memory OS, discourse-aware RAG, agent eval + red teaming, MCTS, WebRTC voice, multi-backend sandbox, and agent DevTools. <strong>v8</strong> hardens production infrastructure: HTTP server with auth middleware/CORS/correlation IDs/graceful shutdown/Prometheus metrics/request limits/TLS config, output guardrails (PII+toxicity PostReceive), file-based memory persistence with atomic writes, contextual error handling (ContextualError, ResultExt), config hot-reload (ConfigWatcher), Dockerfile, and structured provider + module-level logging. <strong>v9</strong> completes server API with SSE streaming, gzip compression, rate limiting, API versioning, feature integration (constrained decoding, HITL, MCP, distillation wired into server), audit logging, structured errors, and compressed snapshots. <strong>v12</strong> improves code quality: feature gating corrections, dead code audit (54&rarr;37 annotations), +194 tests, 6 new examples. All prior competitive gaps remain resolved.</p>
 </div>
 </div>
@@ -681,7 +681,7 @@
 </tr>
 <tr>
   <td>Retrieval sophistication</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Hybrid, Self-RAG, CRAG, Graph RAG, RAPTOR, neural reranking (CrossEncoder/RRF/MMR), discourse-aware chunking, MMR diversity</td>
+  <td class="our-col"><span class="badge r5">5</span><br>Hybrid, Self-RAG, CRAG, Graph RAG, RAPTOR (in progress), reranking (CrossEncoder/RRF/MMR), discourse-aware chunking, MMR diversity</td>
   <td><span class="badge r4">4</span><br>MMR, multi-query, ensemble</td>
   <td><span class="badge r5">5</span><br>Hybrid, agentic, multi-index</td>
   <td><span class="badge r3">3</span><br>Similarity, hybrid via Azure</td>
@@ -1116,7 +1116,7 @@
 </tr>
 <tr>
   <td>Vision / multimodal</td>
-  <td class="our-col"><span class="badge r4">4</span><br>ImageInput, preprocessing, batch, metadata extraction, image gen (DALL-E/SD/Flux/local), image editing, video gen (Runway/Sora/Replicate)</td>
+  <td class="our-col"><span class="badge r4">4</span><br>ImageInput, preprocessing, batch, metadata extraction, image gen (DALL-E, Stable Diffusion, Replicate); provider traits, without calls yet, for Flux, image editing and video</td>
   <td><span class="badge r4">4</span><br>Multimodal messages</td>
   <td><span class="badge r4">4</span><br>Multi-modal RAG</td>
   <td><span class="badge r3">3</span></td>
@@ -1705,7 +1705,7 @@
     <li>Only full-stack Rust AI framework (RAG + agents + distributed + security + streaming + voice + media + distillation)</li>
     <li>Built-in distributed computing: CRDTs, DHT, MapReduce, QUIC/TLS, P2P with NAT traversal</li>
     <li>Security: RBAC, SHA-256 and HMAC-SHA256 implemented in-crate with known-answer tests against the published FIPS 180-4 and RFC 4231 vectors, AES-256-GCM via the <code>aes-gcm</code> crate, PII detection, bias/toxicity detection, Constitutional AI</li>
-    <li>Advanced RAG: Self-RAG, CRAG, Graph RAG, RAPTOR, 5-tier auto-selection, discourse-aware chunking, MMR diversity</li>
+    <li>Advanced RAG: Self-RAG, CRAG, Graph RAG, RAPTOR (in progress), 5-tier auto-selection, discourse-aware chunking, MMR diversity</li>
     <li>EmbeddingProvider trait with 4 backends (LocalTfIdf, Ollama, OpenAI, HuggingFace) for unified embedding API</li>
     <li>Native GeminiProvider (streaming SSE, embeddings, tool calling, model listing) + 7 OpenAI-compatible presets (Groq, Together, Fireworks, DeepSeek, Mistral, Perplexity, OpenRouter)</li>
     <li>Provider auto-discovery with automatic failover and key rotation</li>
@@ -1740,7 +1740,7 @@
     <li><strong>[v9]</strong> Server API completeness: SSE streaming, gzip response compression, rate limiting middleware, API versioning (v1/v2)</li>
     <li><strong>[v9]</strong> Feature integration: Constrained decoding, HITL, MCP, and distillation wired into HTTP server endpoints</li>
     <li><strong>[v9]</strong> Audit logging, structured error responses, compressed memory snapshots</li>
-    <li>Neural reranking: CrossEncoder, Reciprocal Rank Fusion, MMR diversity, cascade pipelines</li>
+    <li>Reranking: CrossEncoder (word overlap by default, or your model), Reciprocal Rank Fusion, MMR diversity, cascade pipelines</li>
     <li>A/B testing framework: ExperimentManager, VariantAssigner, significance testing</li>
     <li>Per-request cost tracking: CostDashboard, CostMiddleware, CostAwareConfig, budget alerts</li>
     <li>Zero external service dependencies &mdash; fully self-contained</li>
@@ -1914,7 +1914,7 @@
 <tr><td>LLM Providers (cloud)</td><td class="our-col">OpenAI, Anthropic, Gemini (native), Mistral, HuggingFace, Bedrock + 7 OpenAI-compat presets</td><td>OpenAI, Anthropic, Cohere, Gemini</td><td>OpenAI, Anthropic, Ollama</td><td>ChatGPT, LLaMa</td><td>Local only (Candle)</td><td>Local only (inference)</td></tr>
 <tr><td>LLM Providers (local)</td><td class="our-col">Ollama, LM Studio, llama.cpp (+PrismML fork), Kobold, LocalAI</td><td>Ollama</td><td>Ollama</td><td>LLaMa, Alpaca</td><td>Pure Rust (no API)</td><td>HF, GGUF (native)</td></tr>
 <tr><td>RAG / Vector</td><td class="our-col">SQLite FTS5, Qdrant, LanceDB, Pinecone, Chroma, Milvus, pgvector, hybrid</td><td>Qdrant, MongoDB, LanceDB</td><td>SurrealDB, Qdrant</td><td>Basic</td><td>Built-in chunking</td><td>N/A</td></tr>
-<tr><td>Advanced RAG</td><td class="our-col">Self-RAG, CRAG, Graph RAG, RAPTOR, neural reranking, discourse-aware chunking, MMR diversity</td><td>VectorStoreIndex</td><td>Semantic routing</td><td>Data processing</td><td>Semantic chunks</td><td>N/A</td></tr>
+<tr><td>Advanced RAG</td><td class="our-col">Self-RAG, CRAG, Graph RAG, RAPTOR (in progress), reranking, discourse-aware chunking, MMR diversity</td><td>VectorStoreIndex</td><td>Semantic routing</td><td>Data processing</td><td>Semantic chunks</td><td>N/A</td></tr>
 <tr><td>Agent System</td><td class="our-col">5 autonomy levels, multi-agent, task board, distributed agents, deterministic BestFit, HITL, MCTS, DevTools</td><td>Agentic pipelines, tool use</td><td>Chain-based agents</td><td>Chain architecture</td><td>No agent system</td><td>N/A (inference only)</td></tr>
 <tr><td>Memory</td><td class="our-col">Sessions, compaction, snapshots, adaptive, semantic facts, temporal graphs, causal chains, MemRL, Memory OS with auto-extraction, file persistence (atomic writes)</td><td>Conversation history</td><td>LangChain-style memory</td><td>Chain context</td><td>Document pipeline</td><td>N/A</td></tr>
 <tr><td>MCP</td><td class="our-col">Server + Client, full MCP spec: Streamable HTTP, OAuth 2.1+PKCE, tool annotations, Elicitation, Audio, Batching, Completions, Remote Client</td><td>Via mcp-rig</td><td>No</td><td>No</td><td>No</td><td>MCP server</td></tr>
@@ -2282,7 +2282,7 @@
 
 <div class="gap-strength">
   <p><span class="tag tag-str">UNIQUE</span> <strong>Advanced RAG Techniques in Rust</strong></p>
-  <p class="small">Self-RAG, CRAG, Graph RAG, RAPTOR, 5-tier auto-selection, neural reranking (CrossEncoder, RRF, MMR diversity, cascade pipelines), multi-modal RAG (cross-modal retrieval and fusion), discourse-aware chunking &mdash; the algorithms are written in this crate rather than wrapped from a third-party library, though the storage underneath is not (SQLite via <code>rusqlite</code>, and one crate per vector backend).</p>
+  <p class="small">Self-RAG, CRAG, Graph RAG, RAPTOR (in progress), 5-tier auto-selection, reranking (CrossEncoder, RRF, MMR diversity, cascade pipelines), multi-modal RAG (cross-modal retrieval and fusion), discourse-aware chunking &mdash; the algorithms are written in this crate rather than wrapped from a third-party library, though the storage underneath is not (SQLite via <code>rusqlite</code>, and one crate per vector backend).</p>
 </div>
 
 <div class="gap-strength">
