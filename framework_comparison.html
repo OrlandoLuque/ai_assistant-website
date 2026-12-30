@@ -1975,7 +1975,7 @@
 
 <div class="gap-critical">
   <p><span class="tag tag-crit">REMAINING</span> <strong>Community &amp; Ecosystem</strong></p>
-  <p class="small dim">Private codebase with no public presence. LangChain has 120k stars and 2000+ contributors. Even Rig (Rust) has 5.9k stars. No package published to crates.io, no documentation site, no Discord/community.</p>
+  <p class="small dim">A public repository with 1 star and no forks (measured 2026-12-30). LangChain has 120k stars and 2000+ contributors. Even Rig (Rust) has 5.9k stars. There is a documentation site (this one) and a basic providers-only package, <code>ai_assistant_core</code>, on crates.io; there is no Discord or other community channel.</p>
   <p class="small"><strong>Impact:</strong> Zero ecosystem effect. No third-party integrations or contributions.</p>
 </div>
 
@@ -2747,7 +2747,7 @@
 <div class="card" style="border-left: 4px solid #10b981;">
 <h3 style="color:#10b981">Strategic Recommendations (Updated Feb 2026)</h3>
 <ul>
-  <li><strong>Publish to crates.io</strong> &mdash; With 39/39 original gaps closed, v2 Phases 1-4, v5 Phases 1-9, v6 Phases 1-10, v8 production hardening, v9 server API completeness, v12 code quality improvements, v13 test depth + examples, and v14 test depth + benchmarks + examples, 9,400 tests, 582 source files, 99 feature flags, 55 examples, 42 benchmarks, ai_assistant is the most comprehensive Rust AI library by a wide margin. A 0.1.0 release would be extremely competitive.</li>
+  <li><strong>Publish to crates.io</strong> &mdash; With 39/39 original gaps closed, v2 Phases 1-4, v5 Phases 1-9, v6 Phases 1-10, v8 production hardening, v9 server API completeness, v12 code quality improvements, v13 test depth + examples, and v14 test depth + benchmarks + examples, 9,400 tests, 582 source files, 99 feature flags, 55 examples, 42 benchmarks, ai_assistant is the most comprehensive Rust AI library by a wide margin. Today a basic providers-only package, <code>ai_assistant_core</code>, is published there; the full library is installed from the GitHub repository.</li>
   <li><s><strong>Adopt rmcp</strong></s> &mdash; <span class="text-green">DONE.</span> MCP upgraded to full spec with Streamable HTTP, OAuth 2.1+PKCE, tool annotations, Elicitation, Audio, Batching, Completions, Remote Client (v5+v6).</li>
   <li><s><strong>Generic OpenAI-compatible adapter</strong></s> &mdash; <span class="text-green">DONE.</span> Now 7 presets: Groq, Together, Fireworks, DeepSeek, Mistral, Perplexity, OpenRouter (v2 Phase 1).</li>
   <li><s><strong>Audio/speech support</strong></s> &mdash; <span class="text-green">DONE.</span> Real-time voice agents with bidirectional audio streaming, VAD, conversation turn management (v5 Phase 3). WebRTC sub-200ms voice transport (v6 Phase 8).</li>

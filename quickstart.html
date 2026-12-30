@@ -357,22 +357,19 @@ footer {
     <div class="step">
       <span class="step-number">3</span>
       <h3>Add to Your Cargo Project</h3>
-      <p>Add <code>ai_assistant_core</code> as a dependency in your <code>Cargo.toml</code>:</p>
+      <p>Add <code>ai_assistant</code> as a dependency in your <code>Cargo.toml</code>:</p>
       <span class="code-label toml">Cargo.toml</span>
-      <pre># From git (full project — all features):
-[dependencies]
-ai_assistant_core = { git = "https://github.com/OrlandoLuque/ai_assistant", features = ["full"] }
-
-# Or from crates.io (basic providers only):
-# ai_assistant_core = { version = "0.1", features = ["full"] }</pre>
-      <p style="margin-top:8px;">Or install a binary directly:</p>
+      <pre>[dependencies]
+ai_assistant = { git = "https://github.com/OrlandoLuque/ai_assistant", features = ["full"] }</pre>
+      <p style="margin-top:8px;">Or install a binary directly, from the repository:</p>
       <span class="code-label bash">bash</span>
-      <pre>cargo install ai_assistant_core --bin ai_assistant_cli --features "full,butler"
-cargo install ai_assistant_core --bin ai_assistant_server --features "full"</pre>
+      <pre>cargo install --git https://github.com/OrlandoLuque/ai_assistant --bin ai_assistant_cli --features "full,butler"
+cargo install --git https://github.com/OrlandoLuque/ai_assistant --bin ai_assistant_server --features "full"</pre>
       <div class="info-box" style="border-left: 3px solid var(--yellow);">
-        <strong>Important:</strong> The
-        <a href="https://crates.io/crates/ai_assistant_core">crates.io package</a>
-        contains <strong>basic LLM provider integration only</strong>.
+        <strong>Important:</strong> The package on crates.io,
+        <a href="https://crates.io/crates/ai_assistant_core"><code>ai_assistant_core</code></a>,
+        is a different crate that contains <strong>basic LLM provider integration only</strong>;
+        this page does not describe it.
         The full project (580K LoC &mdash; RAG, multi-agent, distributed, autonomous, security, etc.)
         is available from the <a href="https://github.com/OrlandoLuque/ai_assistant">GitHub repository</a>.
       </div>
