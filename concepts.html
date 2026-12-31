@@ -5060,14 +5060,14 @@ let nfa = NfaRuleBuilder::new()
 <article class="concept-card" id="concept-240" data-num="240" data-title="ai_virtual_mic App" data-category="Application">
 <div class="card-header"><h3><span class="concept-num">240</span>ai_virtual_mic Application</h3>
 <div class="card-badges"><span class="badge badge-cat">Application</span><span class="badge badge-ver">V67</span></div></div>
-<div class="card-body"><p>Desktop program with 6 modes: Monitor, Passthrough, Transform, Direct, Agent and a queue for groups. The sound goes from the microphone through the effects to the output. It has a preset for Discord, a latency calculator, a model list, and it remembers its settings.</p></div>
+<div class="card-body"><p>Desktop program with 5 modes: Monitor (only the levels), Passthrough (the microphone through the effects to the output), Transform (what you say is written down and said again by another voice), Agent and a queue for groups. It has a preset for Discord, a latency calculator, a model list, and it remembers its settings.</p></div>
 <a href="#top" class="back-to-top">Back to top</a></article>
 
 <article class="concept-card" id="concept-241" data-num="241" data-title="Agent Voice Mode" data-category="Agents">
 <div class="card-header"><h3><span class="concept-num">241</span>Agent Mode &mdash; Voice AI Participant</h3>
 <div class="card-badges"><span class="badge badge-cat">Agents</span><span class="badge badge-ver">V67</span></div></div>
 <div class="card-body"><p>An assistant that listens in a conversation and answers with voice. It has a name ("Luna"), can answer only when it is addressed, and waits for a silence before speaking. The speakers get their names when they say them. It connects in four ways: Local, Remote Node, Direct and Custom.</p>
-<p><strong>In this crate</strong>: the options for the mood and for the RAG tier are on the screen and do nothing yet.</p></div>
+<p><strong>In this crate</strong>: the mood is guessed from the words, not from the voice, and only told to the model. Transcribing and speaking need a service (OpenAI, Google, ElevenLabs, Piper, Coqui...): without one the program does not start and says which is missing. It was tested with fake services and never with a real conversation.</p></div>
 <a href="#top" class="back-to-top">Back to top</a></article>
 
 <article class="concept-card" id="concept-242" data-num="242" data-title="LLM Enhancement Infrastructure" data-category="Infrastructure">
