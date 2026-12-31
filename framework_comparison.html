@@ -283,7 +283,7 @@
   <!-- ai_assistant -->
   <div class="fw-card" style="border-color: #8b5cf6;">
     <div class="fw-name text-purple">ai_assistant (Ours)</div>
-    <div class="fw-lang">Rust &bull; 580K LoC &bull; 9,400 tests &bull; 582 files &bull; 55 examples &bull; <strong style="color:#f59e0b">Experimental</strong></div>
+    <div class="fw-lang">Rust &bull; 591K LoC &bull; 9,400 tests &bull; 582 files &bull; 55 examples &bull; <strong style="color:#f59e0b">Experimental</strong></div>
     <div class="fw-row"><span>LLM Providers</span><div class="fw-bar-bg"><div class="fw-bar" style="width:95%;background:#8b5cf6"></div></div></div>
     <div class="fw-row"><span>RAG / Vector</span><div class="fw-bar-bg"><div class="fw-bar" style="width:96%;background:#8b5cf6"></div></div></div>
     <div class="fw-row"><span>Agents</span><div class="fw-bar-bg"><div class="fw-bar" style="width:97%;background:#8b5cf6"></div></div></div>
@@ -681,7 +681,7 @@
 </tr>
 <tr>
   <td>Retrieval sophistication</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Hybrid, Self-RAG, CRAG, Graph RAG, RAPTOR (in progress), reranking (CrossEncoder/RRF/MMR), discourse-aware chunking, MMR diversity</td>
+  <td class="our-col"><span class="badge r5">5</span><br>Hybrid, Self-RAG, CRAG, Graph RAG, RAPTOR, reranking (CrossEncoder/RRF/MMR), discourse-aware chunking, MMR diversity</td>
   <td><span class="badge r4">4</span><br>MMR, multi-query, ensemble</td>
   <td><span class="badge r5">5</span><br>Hybrid, agentic, multi-index</td>
   <td><span class="badge r3">3</span><br>Similarity, hybrid via Azure</td>
@@ -1697,7 +1697,7 @@
 <div class="card" style="border-left: 4px solid #8b5cf6;">
   <h3 class="text-purple">ai_assistant (Ours) &mdash; Rust</h3>
   <p><strong style="color:#f59e0b">Status: Experimental</strong> &mdash; Active development, API surface may change. Not yet production-ready.</p>
-  <p><strong>What it is:</strong> A single Rust crate with a small mandatory dependency surface: <strong>12 of its 77 declared dependencies are required</strong> (serde, regex, chrono, ureq, uuid and a handful more) and the other 65 sit behind feature flags, so a narrow build pulls in very little. 582 source files, 580K LoC, <strong>9,400 library tests passing with 0 warnings</strong> under the CI feature set, 99 feature flags, 55 examples.</p>
+  <p><strong>What it is:</strong> A single Rust crate with a small mandatory dependency surface: <strong>12 of its 77 declared dependencies are required</strong> (serde, regex, chrono, ureq, uuid and a handful more) and the other 65 sit behind feature flags, so a narrow build pulls in very little. 582 source files, 591K LoC, <strong>9,400 library tests passing with 0 warnings</strong> under the CI feature set, 99 feature flags, 55 examples.</p>
   <p><strong>What it is not:</strong> finished. Completeness is tracked per capability in <code>docs/CAPABILITIES.md</code>, which marks each one <em>hecho</em> / <em>parcial</em> / <em>no</em>, rather than asserted in one word on this page.</p>
   <p style="font-size:0.85em; color:#94a3b8;"><em>Note: This comparison is based on the full GitHub project. The <code>ai_assistant_core</code> package on crates.io contains basic LLM providers only.</em></p>
   <p><strong>Unique strengths:</strong></p>
@@ -1705,7 +1705,7 @@
     <li>Only full-stack Rust AI framework (RAG + agents + distributed + security + streaming + voice + media + distillation)</li>
     <li>Built-in distributed computing: CRDTs, DHT, MapReduce, QUIC/TLS, P2P with NAT traversal</li>
     <li>Security: RBAC, SHA-256 and HMAC-SHA256 implemented in-crate with known-answer tests against the published FIPS 180-4 and RFC 4231 vectors, AES-256-GCM via the <code>aes-gcm</code> crate, PII detection, bias/toxicity detection, Constitutional AI</li>
-    <li>Advanced RAG: Self-RAG, CRAG, Graph RAG, RAPTOR (in progress), 5-tier auto-selection, discourse-aware chunking, MMR diversity</li>
+    <li>Advanced RAG: Self-RAG, CRAG, Graph RAG, RAPTOR, 5-tier auto-selection, discourse-aware chunking, MMR diversity</li>
     <li>EmbeddingProvider trait with 4 backends (LocalTfIdf, Ollama, OpenAI, HuggingFace) for unified embedding API</li>
     <li>Native GeminiProvider (streaming SSE, embeddings, tool calling, model listing) + 7 OpenAI-compatible presets (Groq, Together, Fireworks, DeepSeek, Mistral, Perplexity, OpenRouter)</li>
     <li>Provider auto-discovery with automatic failover and key rotation</li>
@@ -1914,7 +1914,7 @@
 <tr><td>LLM Providers (cloud)</td><td class="our-col">OpenAI, Anthropic, Gemini (native), Mistral, HuggingFace, Bedrock + 7 OpenAI-compat presets</td><td>OpenAI, Anthropic, Cohere, Gemini</td><td>OpenAI, Anthropic, Ollama</td><td>ChatGPT, LLaMa</td><td>Local only (Candle)</td><td>Local only (inference)</td></tr>
 <tr><td>LLM Providers (local)</td><td class="our-col">Ollama, LM Studio, llama.cpp (+PrismML fork), Kobold, LocalAI</td><td>Ollama</td><td>Ollama</td><td>LLaMa, Alpaca</td><td>Pure Rust (no API)</td><td>HF, GGUF (native)</td></tr>
 <tr><td>RAG / Vector</td><td class="our-col">SQLite FTS5, Qdrant, LanceDB, Pinecone, Chroma, Milvus, pgvector, hybrid</td><td>Qdrant, MongoDB, LanceDB</td><td>SurrealDB, Qdrant</td><td>Basic</td><td>Built-in chunking</td><td>N/A</td></tr>
-<tr><td>Advanced RAG</td><td class="our-col">Self-RAG, CRAG, Graph RAG, RAPTOR (in progress), reranking, discourse-aware chunking, MMR diversity</td><td>VectorStoreIndex</td><td>Semantic routing</td><td>Data processing</td><td>Semantic chunks</td><td>N/A</td></tr>
+<tr><td>Advanced RAG</td><td class="our-col">Self-RAG, CRAG, Graph RAG, RAPTOR, reranking, discourse-aware chunking, MMR diversity</td><td>VectorStoreIndex</td><td>Semantic routing</td><td>Data processing</td><td>Semantic chunks</td><td>N/A</td></tr>
 <tr><td>Agent System</td><td class="our-col">5 autonomy levels, multi-agent, task board, distributed agents, deterministic BestFit, HITL, MCTS, DevTools</td><td>Agentic pipelines, tool use</td><td>Chain-based agents</td><td>Chain architecture</td><td>No agent system</td><td>N/A (inference only)</td></tr>
 <tr><td>Memory</td><td class="our-col">Sessions, compaction, snapshots, adaptive, semantic facts, temporal graphs, causal chains, MemRL, Memory OS with auto-extraction, file persistence (atomic writes)</td><td>Conversation history</td><td>LangChain-style memory</td><td>Chain context</td><td>Document pipeline</td><td>N/A</td></tr>
 <tr><td>MCP</td><td class="our-col">Server + Client, full MCP spec: Streamable HTTP, OAuth 2.1+PKCE, tool annotations, Elicitation, Audio, Batching, Completions, Remote Client</td><td>Via mcp-rig</td><td>No</td><td>No</td><td>No</td><td>MCP server</td></tr>
@@ -2282,7 +2282,7 @@
 
 <div class="gap-strength">
   <p><span class="tag tag-str">UNIQUE</span> <strong>Advanced RAG Techniques in Rust</strong></p>
-  <p class="small">Self-RAG, CRAG, Graph RAG, RAPTOR (in progress), 5-tier auto-selection, reranking (CrossEncoder, RRF, MMR diversity, cascade pipelines), multi-modal RAG (cross-modal retrieval and fusion), discourse-aware chunking &mdash; the algorithms are written in this crate rather than wrapped from a third-party library, though the storage underneath is not (SQLite via <code>rusqlite</code>, and one crate per vector backend).</p>
+  <p class="small">Self-RAG, CRAG, Graph RAG, RAPTOR, 5-tier auto-selection, reranking (CrossEncoder, RRF, MMR diversity, cascade pipelines), multi-modal RAG (cross-modal retrieval and fusion), discourse-aware chunking &mdash; the algorithms are written in this crate rather than wrapped from a third-party library, though the storage underneath is not (SQLite via <code>rusqlite</code>, and one crate per vector backend).</p>
 </div>
 
 <div class="gap-strength">

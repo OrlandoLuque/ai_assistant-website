@@ -3009,9 +3009,9 @@ Level 2:         [global summary]</code></pre>
 <li><strong>"What is this library about?"</strong> → Level 2 match. The global summary describes the project's purpose and scope.</li>
 </ul>
 <p>RAPTOR retrieval searches <strong>all levels simultaneously</strong>, returning the best match regardless of level. This gives both precision (Level 0) and breadth (Level N) in a single query.</p>
-<h4>Integration with GraphCluster (v4 Planned)</h4>
-<p>The same zoom-in/zoom-out principle applies to knowledge graph entities. A cluster of related entities ("Python", "pip", "virtualenv", "PyPI") can collapse into a summary node ("Python Ecosystem"). Users can zoom in to see individual entities or zoom out to see only clusters — combining RAPTOR's hierarchical abstraction with the relational structure of a knowledge graph.</p>
-<p><strong>In this crate</strong>: not implemented. There is a configuration and one method, <code>summarize_group</code>, that asks a model to summarise a group of chunks. Nothing builds the tree, stores its levels or searches them.</p>
+<h4>The Same Idea in a Graph</h4>
+<p>The same zoom-in/zoom-out principle applies to knowledge graph entities. A cluster of related entities ("Python", "pip", "virtualenv", "PyPI") can collapse into a summary node ("Python Ecosystem"). Users can zoom in to see individual entities or zoom out to see only clusters — combining RAPTOR's hierarchical abstraction with the relational structure of a knowledge graph. RAPTOR in this crate does not do it: its tree is of chunks.</p>
+<p><strong>In this crate</strong>: <code>RaptorRetriever::build</code> makes the tree: it groups the chunks, asks a model for a summary of each group and repeats up to a single root. With embeddings it groups the ones that are alike; without them, the ones in a row, and not with the Gaussian mixtures of the paper. <code>RaptorTree</code> is saved and loaded, and searches all the levels at once. <code>RagPipeline::set_raptor_tree</code> adds it to a search. A corpus that changes needs a new tree.</p>
 </div>
 
 <a href="#top" class="back-to-top">Back to top</a>
@@ -3323,8 +3323,8 @@ Level 2:         [global summary]</code></pre>
 <h3><span class="concept-num">87</span>Durable Execution</h3>
 <div class="card-badges"><span class="badge badge-cat">Agents &amp; Tools</span><span class="badge flag-feature">workflows</span></div>
 </div>
-<div class="card-body"><p><strong>The fundamental idea</strong>: Long-running workflows — data pipelines, multi-step agent tasks, approval chains — are vulnerable to crashes, restarts, and network failures. Durable execution solves this by automatically persisting state at every workflow step. Each step's input and output are written to a checkpoint store before the next step begins. If the process crashes and restarts, the execution engine replays the workflow from the last checkpoint, skipping already-completed steps. The result is exactly-once semantics for workflow steps, even across process boundaries. Configurable retention policies control how long checkpoints are kept, balancing storage cost against the ability to replay or debug old executions.</p>
-<p><strong>In this crate</strong>: the state is checkpointed through a <code>Checkpointer</code>, and the only one included keeps it in memory, so nothing survives a crash unless you write one over a file or a database. The per-step checkpoints are written when the workflow ends, not while it runs.</p>
+<div class="card-body"><p><strong>The fundamental idea</strong>: Long-running workflows — data pipelines, multi-step agent tasks, approval chains — are vulnerable to crashes, restarts, and network failures. Durable execution solves this by automatically persisting state at every workflow step. Each step's input and output are written to a checkpoint store before the next step begins. If the process crashes and restarts, the execution engine replays the workflow from the last checkpoint, skipping already-completed steps. A step that was cut short runs again: what is guaranteed is that each step is done at least once, not exactly once. Configurable retention policies control how long checkpoints are kept, balancing storage cost against the ability to replay or debug old executions.</p>
+<p><strong>In this crate</strong>: <code>DurableExecutor</code> writes the state and the pending events after each step, to files or to SQLite, and <code>resume</code> goes on from the last checkpoint. The step that was under way runs again, so what it does outside the state has to bear being done twice.</p>
 </div>
 
 <a href="#top" class="back-to-top">Back to top</a>
