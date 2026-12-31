@@ -212,11 +212,11 @@ footer strong { color: #94a3b8; }
     <h1>ai_assistant</h1>
     <p class="tagline">
       Libreria Rust de IA completa: desde integracion con modelos de lenguaje
-      hasta agentes autonomos distribuidos. Todo en un solo crate, sin dependencias externas.
+      hasta agentes autonomos. Todo en un solo crate.
     </p>
     <div class="stat-row">
       <div class="stat-badge">
-        <span class="num">591K</span>
+        <span class="num">605K</span>
         <span class="label">lineas de codigo</span>
       </div>
       <div class="stat-badge">
@@ -224,7 +224,7 @@ footer strong { color: #94a3b8; }
         <span class="label">tests unitarios</span>
       </div>
       <div class="stat-badge">
-        <span class="num">582</span>
+        <span class="num">588</span>
         <span class="label">modulos fuente</span>
       </div>
       <div class="stat-badge">
@@ -255,7 +255,7 @@ footer strong { color: #94a3b8; }
       </p>
       <br>
       <p>
-        <strong>ai_assistant lo tiene todo en uno</strong>: conexion con 18 proveedores de IA
+        <strong>ai_assistant lo tiene todo en uno</strong>: conexion con 19 proveedores de IA
         (OpenAI, Anthropic, Ollama local, etc.), busqueda inteligente en documentos (RAG),
         agentes que trabajan en equipo, seguridad empresarial, streaming en tiempo real,
         y hasta un servidor HTTP embebido. Todo compilado como binario nativo de Rust:
@@ -264,7 +264,7 @@ footer strong { color: #94a3b8; }
       <br>
       <p>
         Es como tener <strong>LangChain + LlamaIndex + AutoGen + una capa de seguridad</strong>,
-        pero en Rust, en un solo paquete, con 9.400 tests y cero atajos.
+        pero en Rust, en un solo paquete, con 9.400 tests. Es un proyecto experimental: no ha estado nunca en produccion.
       </p>
     </div>
   </div>
@@ -274,14 +274,14 @@ footer strong { color: #94a3b8; }
 <section id="capacidades">
   <div class="container">
     <h2 class="section-title">Que puede hacer</h2>
-    <p class="section-sub">12 areas funcionales completas, cada una con implementacion real y tests</p>
+    <p class="section-sub">Las areas principales. Lo que esta a medias se dice en <a href="https://github.com/OrlandoLuque/ai_assistant/blob/master/docs/CAPABILITIES.md">CAPABILITIES.md</a></p>
     <div class="feat-grid">
 
       <div class="feat-card">
         <div class="icon"><img class="icon-img" src="favicons/home.svg" alt="Icon"></div>
         <div>
           <h4>Multi-proveedor LLM</h4>
-          <p>Conecta con 18 proveedores de IA: OpenAI, Anthropic, Gemini, Azure OpenAI, Bedrock, Ollama (local), LM Studio, HuggingFace, Groq, Together, Fireworks, DeepSeek, Mistral, Perplexity, OpenRouter, LocalAI, Kobold.cpp, text-gen-webui. Autodescubrimiento de modelos locales, failover automatico.</p>
+          <p>Conecta con 19 proveedores de IA por su nombre, y con cualquier otro que hable el formato de OpenAI: OpenAI, Anthropic, Gemini, Azure OpenAI, Bedrock, Ollama (local), LM Studio, llama.cpp, vLLM, Groq, Together, Fireworks, DeepSeek, Mistral, Perplexity, OpenRouter, LocalAI, Kobold.cpp, text-gen-webui. Encuentra los modelos locales, y si uno falla pasa al siguiente de la lista que tu le des.</p>
         </div>
       </div>
 
@@ -289,7 +289,7 @@ footer strong { color: #94a3b8; }
         <div class="icon"><img class="icon-img" src="favicons/vector_db.svg" alt="Icon"></div>
         <div>
           <h4>RAG — Busqueda en documentos</h4>
-          <p>Tus documentos se convierten en conocimiento consultable. 5 niveles de sofisticacion (desde basico hasta Graph RAG y RAPTOR). 7 bases de datos vectoriales soportadas (Qdrant, LanceDB, Pinecone, Chroma, Milvus, pgvector, en memoria).</p>
+          <p>Tus documentos se convierten en conocimiento consultable. Busca por palabras (BM25 sobre SQLite) y, si lo activas, tambien por significado. Self-RAG, CRAG, Graph RAG, RAPTOR y 9 almacenes de vectores (Qdrant, LanceDB, Pinecone, Chroma, Milvus, Weaviate, Redis, Elasticsearch, en memoria) estan en la libreria para que los conecte tu programa.</p>
         </div>
       </div>
 
@@ -297,7 +297,7 @@ footer strong { color: #94a3b8; }
         <div class="icon"><img class="icon-img" src="favicons/agent_visualization.svg" alt="Icon"></div>
         <div>
           <h4>Agentes multi-rol</h4>
-          <p>Crea equipos de agentes con roles especializados (investigador, programador, critico, coordinador, ejecutor). Cada agente tiene sus propias herramientas y memoria. Se coordinan automaticamente para resolver tareas complejas.</p>
+          <p>Crea equipos de agentes con un rol cada uno (hay 11: coordinador, investigador, analista, redactor, revisor...). Tu programa reparte las tareas, o pone en marcha una conversacion entre ellos: debate, turnos, enjambre.</p>
         </div>
       </div>
 
@@ -305,7 +305,7 @@ footer strong { color: #94a3b8; }
         <div class="icon"><img class="icon-img" src="favicons/concepts.svg" alt="Icon"></div>
         <div>
           <h4>Agentes autonomos</h4>
-          <p>5 niveles de autonomia: desde supervisado hasta totalmente autonomo. Planifican, ejecutan y adaptan su estrategia. Incluye scheduler cron, automatizacion de navegador (Chrome DevTools Protocol) y ejecucion en contenedores Docker.</p>
+          <p>3 niveles de autonomia: pregunta por todo, por lo que tiene riesgo, o solo por lo critico. Usan herramientas en un bucle, dentro de lo que permite su politica. Incluye scheduler cron, automatizacion de navegador (Chrome DevTools Protocol) y ejecucion en contenedores Docker.</p>
         </div>
       </div>
 
@@ -313,15 +313,15 @@ footer strong { color: #94a3b8; }
         <div class="icon"><img class="icon-img" src="favicons/cluster.svg" alt="Icon"></div>
         <div>
           <h4>Sistema distribuido</h4>
-          <p>Ejecuta agentes en un cluster de maquinas. P2P con descubrimiento DHT Kademlia, sincronizacion con CRDTs, MapReduce para procesamiento masivo, QUIC/TLS 1.3 para comunicacion segura entre nodos.</p>
+          <p>Las piezas para trabajar con varias maquinas: nodos que se encuentran en la red local y hablan por QUIC/TLS 1.3, tipos de datos que se fusionan sin conflictos (CRDT), un DHT Kademlia y MapReduce.</p>
         </div>
       </div>
 
       <div class="feat-card">
         <div class="icon"><img class="icon-img" src="favicons/shield.svg" alt="Icon"></div>
         <div>
-          <h4>Seguridad empresarial</h4>
-          <p>RBAC con herencia de roles, MFA y restricciones por IP. Deteccion automatica de datos personales (PII). Cifrado AES-256-GCM. Guardrails constitucionales que filtran contenido peligroso antes y despues del modelo. Auditoria de seguridad integrada con logging de accesos, credenciales seguras y red teaming automatizado.</p>
+          <h4>Seguridad</h4>
+          <p>Deteccion de datos personales (PII), cifrado AES-256-GCM y filtros antes y despues del modelo, que activas tu. Un modulo de permisos por roles, con rangos de IP y fechas de validez, para tu programa. Generador de ataques de prueba, con puntuacion de las respuestas que recojas.</p>
         </div>
       </div>
 
@@ -329,7 +329,7 @@ footer strong { color: #94a3b8; }
         <div class="icon"><img class="icon-img" src="favicons/quickstart.svg" alt="Icon"></div>
         <div>
           <h4>Streaming en tiempo real</h4>
-          <p>Las respuestas de la IA llegan palabra a palabra, no de golpe. SSE (Server-Sent Events) y WebSocket RFC 6455 implementados desde cero. Compresion gzip, streams resumibles, backpressure inteligente.</p>
+          <p>Las respuestas de la IA llegan palabra a palabra, no de golpe. SSE (Server-Sent Events) y WebSocket RFC 6455 implementados desde cero. Compresion gzip.</p>
         </div>
       </div>
 
@@ -337,7 +337,7 @@ footer strong { color: #94a3b8; }
         <div class="icon"><img class="icon-img" src="favicons/microphone.svg" alt="Icon"></div>
         <div>
           <h4>Voz y multimodal</h4>
-          <p>Speech-to-Text (Whisper, proveedores cloud), Text-to-Speech, streaming bidireccional por WebRTC. Deteccion de actividad vocal (VAD), manejo de interrupciones. Generacion de imagenes (DALL-E, Stable Diffusion, Replicate). Para video hay interfaz y ningun proveedor que haga la llamada todavia.</p>
+          <p>Speech-to-Text (Whisper, proveedores cloud), Text-to-Speech. La parte de WebRTC es solo una simulacion. Deteccion de actividad vocal (VAD), manejo de interrupciones. Generacion de imagenes (DALL-E, Stable Diffusion, Replicate). Para video hay interfaz y ningun proveedor que haga la llamada todavia.</p>
         </div>
       </div>
 
@@ -345,7 +345,7 @@ footer strong { color: #94a3b8; }
         <div class="icon"><img class="icon-img" src="favicons/server.svg" alt="Icon"></div>
         <div>
           <h4>Servidor HTTP integrado</h4>
-          <p>Tu IA como API REST lista para produccion. Auth middleware, CORS, rate limiting, graceful shutdown, metricas Prometheus, endpoint OpenAPI 3.0. TLS nativo con rustls. Un solo binario, sin infraestructura adicional.</p>
+          <p>Tu IA como API REST: clave de acceso, CORS, metricas Prometheus, descripcion OpenAPI 3.0. TLS con rustls (feature <code>server-tls</code>). Un solo binario, sin infraestructura adicional.</p>
         </div>
       </div>
 
@@ -353,7 +353,7 @@ footer strong { color: #94a3b8; }
         <div class="icon"><img class="icon-img" src="favicons/mcp_catalog.svg" alt="Icon"></div>
         <div>
           <h4>Protocolo MCP</h4>
-          <p>Implementacion completa del Model Context Protocol (v2): el estandar emergente para que herramientas externas hablen con modelos de IA. Cliente y servidor, con elicitacion, audio y batching.</p>
+          <p>Cliente y servidor del Model Context Protocol, el estandar para que las herramientas externas hablen con modelos de IA: herramientas, recursos y prompts.</p>
         </div>
       </div>
 
@@ -361,7 +361,7 @@ footer strong { color: #94a3b8; }
         <div class="icon"><img class="icon-img" src="favicons/feature_matrix.svg" alt="Icon"></div>
         <div>
           <h4>Evaluacion y benchmarks</h4>
-          <p>Mide la calidad de las respuestas con evaluadores de relevancia, coherencia, fluencia y seguridad. A/B testing estadistico. Red teaming automatizado (pruebas de ataque). 49 benchmarks de rendimiento con Criterion. Cinco datasets de alucinacion/faithfulness integrados (TruthfulQA, HaluEval, FActScore, RAGAS, FEVER) con runner y threshold calibration.</p>
+          <p>Mide la calidad de las respuestas con evaluadores de relevancia, coherencia, fluencia y seguridad. A/B testing estadistico. Prompts de ataque para probar tu asistente. 49 benchmarks de rendimiento con Criterion. Cinco datasets de alucinacion/faithfulness integrados (TruthfulQA, HaluEval, FActScore, RAGAS, FEVER) con runner y threshold calibration.</p>
         </div>
       </div>
 
@@ -369,7 +369,7 @@ footer strong { color: #94a3b8; }
         <div class="icon"><img class="icon-img" src="favicons/developer_guide.svg" alt="Icon"></div>
         <div>
           <h4>Parsing de documentos</h4>
-          <p>Extrae texto de PDF, DOCX, EPUB, HTML, feeds RSS/Atom y tablas. Chunking inteligente que respeta los limites semanticos del texto (no corta frases a medias). Soporte para OCR y extraccion de metadatos.</p>
+          <p>Extrae texto de PDF, DOCX, EPUB, HTML, feeds RSS/Atom y tablas. Parte el texto por apartados y por tamano, y saca los metadatos. El OCR es muy basico: compara con plantillas.</p>
         </div>
       </div>
 
@@ -389,36 +389,29 @@ footer strong { color: #94a3b8; }
 <section id="calidad">
   <div class="container">
     <h2 class="section-title">Calidad del codigo</h2>
-    <p class="section-sub">Metricas que demuestran que no es un prototipo &mdash; es software de produccion</p>
+    <p class="section-sub">Metricas del codigo</p>
 
     <div class="metrics-grid">
-      <div class="metric"><span class="val">6.874</span><span class="lbl">tests unitarios</span></div>
-      <div class="metric"><span class="val">~15.179</span><span class="lbl">aserciones totales</span></div>
+      <div class="metric"><span class="val">9.400</span><span class="lbl">tests unitarios</span></div>
       <div class="metric"><span class="val">0</span><span class="lbl">warnings del compilador</span></div>
-      <div class="metric"><span class="val">0</span><span class="lbl">stubs o TODOs</span></div>
-      <div class="metric"><span class="val">28%</span><span class="lbl">ratio test/codigo</span></div>
-      <div class="metric"><span class="val">42</span><span class="lbl">benchmarks Criterion</span></div>
-      <div class="metric"><span class="val">51</span><span class="lbl">ejemplos compilables</span></div>
-      <div class="metric"><span class="val">20.6K</span><span class="lbl">lineas de doc comments</span></div>
-      <div class="metric"><span class="val">6.417</span><span class="lbl">funciones publicas</span></div>
-      <div class="metric"><span class="val">1.920</span><span class="lbl">structs (objetos de dominio)</span></div>
-      <div class="metric"><span class="val">68</span><span class="lbl">traits (extensibilidad)</span></div>
-      <div class="metric"><span class="val">90+</span><span class="lbl">feature flags</span></div>
+      <div class="metric"><span class="val">49</span><span class="lbl">benchmarks Criterion</span></div>
+      <div class="metric"><span class="val">55</span><span class="lbl">ejemplos compilables</span></div>
+      <div class="metric"><span class="val">42</span><span class="lbl">ejecutables</span></div>
+      <div class="metric"><span class="val">99</span><span class="lbl">feature flags</span></div>
     </div>
 
     <div class="intro-box" style="margin-top: 32px;">
       <p>
         <strong>Que significan estos numeros?</strong> &mdash;
-        El ratio de tests del 28% esta en el rango de buenas practicas de la industria (20-30%).
-        Cada modulo tiene al menos 10 tests. No hay codigo placeholder: todo lo que esta declarado,
-        esta implementado, testeado y documentado. El compilador de Rust no produce ni un solo
-        warning en las 60 combinaciones posibles de feature flags.
+        Que el codigo compila sin avisos y pasa sus pruebas en las combinaciones de feature flags que comprueba CI.
+        No dicen que todo este acabado: hay partes simuladas y piezas hechas que ningun programa usa todavia, y
+        <a href="https://github.com/OrlandoLuque/ai_assistant/blob/master/docs/CAPABILITIES.md">CAPABILITIES.md</a> dice cuales.
       </p>
       <br>
       <p>
         Los 55 ejemplos compilables sirven como documentacion viva: si el API cambia, los ejemplos
-        dejan de compilar, forzando actualizacion inmediata. Los 49 benchmarks con Criterion miden
-        rendimiento en cada build para detectar regresiones.
+        dejan de compilar, forzando actualizacion inmediata. Los benchmarks con Criterion se ejecutan
+        en CI con cada push, a titulo informativo.
       </p>
     </div>
   </div>
@@ -434,37 +427,37 @@ footer strong { color: #94a3b8; }
       <div class="card">
         <span class="card-icon">💻</span>
         <h3>IA embebida en tu aplicacion</h3>
-        <p>Anade capacidades de IA a cualquier backend Rust sin depender de APIs externas. Busqueda semantica, moderacion de contenido, analisis de codigo, generacion de texto. Todo local, sin latencia de red, con total privacidad de datos.</p>
+        <p>Anade capacidades de IA a cualquier backend Rust sin depender de APIs externas. Busqueda semantica, moderacion de contenido, analisis de codigo, generacion de texto. Con un modelo local, tus datos no salen de tu maquina.</p>
       </div>
 
       <div class="card">
         <span class="card-icon">🏢</span>
         <h3>Base de conocimiento empresarial</h3>
-        <p>Convierte miles de documentos (PDF, DOCX, web) en una base de conocimiento consultable con lenguaje natural. RAG de 5 niveles significa que las respuestas se basan en datos reales, no en alucinaciones del modelo.</p>
+        <p>Convierte miles de documentos (PDF, DOCX, web) en una base de conocimiento consultable con lenguaje natural. Las respuestas pueden apoyarse en tus documentos; el modelo aun puede equivocarse.</p>
       </div>
 
       <div class="card">
         <span class="card-icon">🤝</span>
         <h3>Equipos de agentes especializados</h3>
-        <p>Un agente investiga, otro programa, otro revisa. Coordinacion automatica con memoria compartida. Ideal para pipelines de analisis complejos, generacion de informes, o atencion al cliente con especializacion por tema.</p>
+        <p>Un agente investiga, otro programa, otro revisa. Comparten un tablero de tareas. Ideal para pipelines de analisis complejos, generacion de informes, o atencion al cliente con especializacion por tema.</p>
       </div>
 
       <div class="card">
         <span class="card-icon">🎙️</span>
         <h3>Asistente de voz</h3>
-        <p>Speech-to-Text + procesamiento + Text-to-Speech en un loop continuo. WebRTC para baja latencia. Funciona con modelos locales (Whisper) o cloud. Deteccion de actividad vocal y manejo de interrupciones incluidos.</p>
+        <p>Speech-to-Text + procesamiento + Text-to-Speech en un bucle. Funciona con modelos locales (Whisper) o cloud. Deteccion de actividad vocal y manejo de interrupciones incluidos.</p>
       </div>
 
       <div class="card">
         <span class="card-icon">🤖</span>
         <h3>Agente autonomo</h3>
-        <p>Agentes que planifican, ejecutan y se adaptan. Desde tareas simples con supervision humana hasta operacion totalmente autonoma. Scheduler cron para tareas periodicas. Automatizacion de navegador para scraping o testing.</p>
+        <p>Agentes que usan herramientas para hacer un encargo. Desde tareas simples con supervision humana hasta operacion totalmente autonoma. Scheduler cron para tareas periodicas. Automatizacion de navegador para scraping o testing.</p>
       </div>
 
       <div class="card">
         <span class="card-icon">🌍</span>
-        <h3>Inferencia distribuida</h3>
-        <p>Despliega agentes en un cluster de maquinas con P2P, descubrimiento automatico y sincronizacion de estado. Tolerancia a fallos con CRDTs. MapReduce para procesamiento masivo de datos. Ideal para alta escala o distribucion geografica.</p>
+        <h3>Varias maquinas</h3>
+        <p>Nodos que se encuentran en la red local, se conectan por QUIC y notan cuando uno falla. MapReduce para repartir un trabajo entre ellos. Cada nodo usa su propio modelo: no se reparte la inferencia.</p>
       </div>
 
     </div>
@@ -500,7 +493,7 @@ footer strong { color: #94a3b8; }
           </tr>
           <tr>
             <td>Proveedores LLM</td>
-            <td class="yes">11 integrados</td>
+            <td class="yes">19 por su nombre</td>
             <td class="yes">50+</td>
             <td class="yes">30+</td>
             <td class="partial">5-8</td>
@@ -508,7 +501,7 @@ footer strong { color: #94a3b8; }
           </tr>
           <tr>
             <td>RAG avanzado</td>
-            <td class="yes">5 niveles, 7 vector DBs</td>
+            <td class="yes">Si, por piezas</td>
             <td class="yes">Bueno</td>
             <td class="yes">Excelente</td>
             <td class="partial">Basico</td>
@@ -516,7 +509,7 @@ footer strong { color: #94a3b8; }
           </tr>
           <tr>
             <td>Multi-agente</td>
-            <td class="yes">5 roles, orquestacion</td>
+            <td class="yes">11 roles, patrones de conversacion</td>
             <td class="partial">Via LangGraph</td>
             <td class="partial">Limitado</td>
             <td class="no">No</td>
@@ -532,15 +525,15 @@ footer strong { color: #94a3b8; }
           </tr>
           <tr>
             <td>Seguridad (RBAC, PII)</td>
-            <td class="yes">Completa</td>
+            <td class="partial">Por piezas</td>
             <td class="partial">Parcial</td>
             <td class="partial">Parcial</td>
             <td class="no">No</td>
             <td class="no">No</td>
           </tr>
           <tr>
-            <td>Voz / WebRTC</td>
-            <td class="yes">STT + TTS + WebRTC</td>
+            <td>Voz</td>
+            <td class="yes">STT + TTS</td>
             <td class="no">No</td>
             <td class="no">No</td>
             <td class="no">No</td>
@@ -556,7 +549,7 @@ footer strong { color: #94a3b8; }
           </tr>
           <tr>
             <td>Protocolo MCP</td>
-            <td class="yes">v2 completo</td>
+            <td class="yes">Cliente y servidor</td>
             <td class="partial">Parcial</td>
             <td class="no">No</td>
             <td class="no">No</td>
@@ -564,7 +557,7 @@ footer strong { color: #94a3b8; }
           </tr>
           <tr>
             <td>Tests</td>
-            <td class="yes">6.874</td>
+            <td class="yes">9.400</td>
             <td class="partial">~4.000</td>
             <td class="partial">Moderados</td>
             <td class="partial">Moderados</td>
@@ -572,7 +565,7 @@ footer strong { color: #94a3b8; }
           </tr>
           <tr>
             <td>Rendimiento</td>
-            <td class="yes">Nativo, 10-50x Python</td>
+            <td class="yes">Nativo</td>
             <td class="no">Python GIL</td>
             <td class="no">Python GIL</td>
             <td class="yes">Nativo</td>
@@ -580,7 +573,7 @@ footer strong { color: #94a3b8; }
           </tr>
           <tr>
             <td>Deploy</td>
-            <td class="yes">1 binario estatico</td>
+            <td class="yes">1 binario</td>
             <td class="no">pip + runtime</td>
             <td class="no">pip + runtime</td>
             <td class="yes">1 binario</td>
@@ -594,8 +587,8 @@ footer strong { color: #94a3b8; }
       <p>
         <strong>Resumen</strong>: LangChain y LlamaIndex tienen ecosistemas mas grandes (mas integraciones y comunidad),
         pero dependen de Python y requieren ensamblar multiples paquetes. <strong>Rig</strong> es el competidor mas cercano
-        en Rust, pero cubre solo providers + RAG basico. <strong>ai_assistant es la unica libreria que ofrece full-stack
-        de IA en Rust</strong>: desde LLMs hasta agentes distribuidos, voz y seguridad, en un solo crate.
+        en Rust, pero cubre solo providers + RAG basico. <strong>ai_assistant quiere cubrirlo todo
+        en Rust</strong>: desde LLMs hasta agentes, voz y seguridad, en un solo crate.
       </p>
     </div>
   </div>
@@ -615,7 +608,7 @@ footer strong { color: #94a3b8; }
     </p>
     <p style="margin-top: 8px;"><a href="https://github.com/OrlandoLuque/ai_assistant" target="_blank" rel="noopener">GitHub Repository</a></p>
     <p style="margin-top: 8px; color: #475569;">
-      591K LoC &bull; 9.400 tests &bull; 582 modulos &bull; 0 warnings &bull; Diciembre 2026
+      605K LoC &bull; 9.400 tests &bull; 588 modulos &bull; 0 warnings &bull; Diciembre 2026
     </p>
   </div>
 </footer>

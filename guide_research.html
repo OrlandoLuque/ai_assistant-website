@@ -276,8 +276,7 @@ footer {
     <h1>Academic Research Guide</h1>
     <p class="tagline">
       Search arXiv, Semantic Scholar, PubMed, OpenAlex and Crossref from a single command.
-      Generate verified literature reviews with BibTeX export &mdash; automatically.
-      No equivalent in LangChain or LlamaIndex.
+      Get a first review assembled from what it finds, with its BibTeX, and an index you can ask. No model needed.
     </p>
   </div>
 </section>
@@ -288,7 +287,7 @@ footer {
     <h2 class="section-title">1. Why This Matters</h2>
     <p class="section-sub">
       Academic research is one of the most time-consuming tasks in any knowledge-intensive workflow.
-      ai_assistant eliminates the manual labour of searching, cross-referencing, and citing.
+      ai_assistant does the searching, the deduplicating and the formatting of citations. Reading and writing are still yours.
     </p>
 
     <div class="step">
@@ -306,18 +305,18 @@ footer {
       <span class="step-number">!</span>
       <h3>The Solution</h3>
       <ul>
-        <li><strong>Unified search</strong> &mdash; one command, five academic databases, deduplicated by DOI</li>
-        <li><strong>Automated review</strong> &mdash; structured literature reviews in four synthesis styles</li>
-        <li><strong>Verified output</strong> &mdash; FaithfulnessScorer + CoVe verify every claim against source papers</li>
-        <li><strong>BibTeX export</strong> &mdash; sanitized, standards-compliant citations in five bibliography formats</li>
+        <li><strong>Unified search</strong> &mdash; one command, up to five academic databases</li>
+        <li><strong>Automated review</strong> &mdash; a document assembled from the metadata and abstracts found, in four styles</li>
+        <li><strong>Checks you can run</strong> &mdash; <code>ai_cli verify</code> compares a text with the sources you give it. The review does not run it by itself</li>
+        <li><strong>BibTeX export</strong> &mdash; sanitized BibTeX, and the bibliography of the review in five formats</li>
       </ul>
     </div>
 
     <div class="info-box" style="border-left-color: var(--pink);">
-      <strong>No equivalent in LangChain or LlamaIndex.</strong>
-      Neither framework provides built-in academic search, literature review generation, BibTeX management,
-      or anti-hallucination verification for research output. ai_assistant is the only framework that
-      combines all four in a single pipeline.
+      <strong>And the others?</strong>
+      LangChain has retrievers for arXiv and PubMed, and LlamaIndex has readers for arXiv, PubMed and
+      Semantic Scholar. What you get here is the whole path without Python and without a model: search,
+      deduplicate, index, ask, and export the citations.
     </div>
   </div>
 </section>
@@ -327,25 +326,25 @@ footer {
   <div class="container">
     <h2 class="section-title">2. Quick Start</h2>
     <p class="section-sub">
-      Three steps to go from a research question to a cited literature review you can query.
+      Three steps: search, assemble a first review, and ask the papers.
     </p>
 
     <div class="step">
       <span class="step-number">1</span>
       <h3>Search Across Providers</h3>
-      <p>Search all five providers in a single command. Results are normalised to one paper type and deduplicated by DOI.</p>
+      <p>Search up to five providers in a single command. It prints one list per provider, so a paper that two of them have appears twice; the review and the index do deduplicate by DOI. Without --providers it asks arXiv and Semantic Scholar.</p>
       <span class="code-label bash">terminal</span>
       <pre>ai_cli research "transformer attention mechanisms" \
   --providers arxiv,scholar,pubmed,openalex,crossref \
   --max-results 30 \
   --bibtex &gt; results.bib</pre>
-      <p><code>--bibtex</code> writes BibTeX to standard output, so redirect it where you want it.</p>
+      <p><code>--bibtex</code> writes BibTeX to standard output, along with the headings and the counts. BibTeX ignores text outside the entries; if another tool complains, delete those lines.</p>
     </div>
 
     <div class="step">
       <span class="step-number">2</span>
       <h3>Generate a Literature Review</h3>
-      <p>Synthesize search results into a structured review with proper citations. <strong>No model is involved</strong> &mdash; the pipeline searches, groups and structures, so this runs on a machine with no local LLM and no API key.</p>
+      <p>Turn the results into a structured document with its bibliography. <strong>No model is involved</strong> &mdash; the pipeline searches, groups and fills a template with the data and abstracts of the papers, so this runs on a machine with no local LLM and no API key.</p>
       <span class="code-label bash">terminal</span>
       <pre>ai_cli research review "RLHF alignment techniques" \
   --mode systematic \
@@ -391,7 +390,7 @@ ai_cli research ask "what do they say about hallucination?" \
     <h2 class="section-title">3. Academic Search Providers</h2>
     <p class="section-sub">
       ai_assistant integrates five academic search APIs through a unified <code>AcademicSearchEngine</code>
-      interface. Providers are queried in turn and results are deduplicated by DOI &mdash; the only
+      interface. Providers are queried in turn and <code>search_all</code> deduplicates by DOI &mdash; the only
       identifier that survives finding the same paper through two different providers.
     </p>
 
@@ -405,7 +404,7 @@ ai_cli research ask "what do they say about hallucination?" \
           <td>arXiv</td>
           <td>Atom/XML</td>
           <td>None</td>
-          <td>3s between requests</td>
+          <td>It asks for 3s between requests</td>
           <td>CS, Physics, Math preprints</td>
         </tr>
         <tr>
@@ -442,7 +441,7 @@ ai_cli research ask "what do they say about hallucination?" \
 
     <h3 style="margin-top: 28px; color: var(--text-bright);">API Key Configuration</h3>
     <p style="font-size:0.88rem; color:var(--text-dim); margin:12px 0;">
-      arXiv requires no authentication. For higher rate limits on the other providers, set environment variables:
+      arXiv requires no authentication. For higher rate limits on the other providers, set environment variables. The limits in the table are theirs: the library does not space its requests.
     </p>
     <span class="code-label bash">terminal</span>
     <pre># Semantic Scholar — raises limit from 100/5min to 1000/5min
@@ -457,10 +456,11 @@ export OPENALEX_MAILTO="you@example.com"
 export CROSSREF_MAILTO="you@example.com"</pre>
 
     <div class="info-box success">
-      <strong>Being throttled is reported as being throttled.</strong> A 429 or 503 is retried with
+      <strong>Being throttled is reported as being throttled.</strong> A 429 or 503 is retried up to three times with
       exponential backoff that honours the server's <code>Retry-After</code> header, and if it still
       fails the error says <em>rate limited</em> &mdash; not "network error", which used to send people
-      looking at their connection instead of at their request rate.
+      looking at their connection instead of at their request rate. In a review, a provider that fails is only
+      missing from the result.
     </div>
   </div>
 </section>
@@ -471,7 +471,7 @@ export CROSSREF_MAILTO="you@example.com"</pre>
     <h2 class="section-title">4. BibTeX Support</h2>
     <p class="section-sub">
       Full BibTeX parsing and generation with security sanitization.
-      Import existing <code>.bib</code> files into the RAG knowledge base or export search results.
+      Read existing <code>.bib</code> files or export search results.
     </p>
 
     <h3 style="color: var(--text-bright);">Supported Entry Types (9)</h3>
@@ -502,24 +502,21 @@ ai_cli research "diffusion models" --providers arxiv --bibtex &gt; diffusion.bib
 # Ingest the papers into a RAG index instead
 ai_cli research "diffusion models" --providers arxiv --index papers.db</pre>
     <div class="info-box warning">
-      <strong>Importing a <code>.bib</code> file is available over MCP, not from the CLI.</strong>
-      The <code>import_bibtex</code> tool takes a <code>.bib</code> and loads it into the knowledge
-      base; <code>BibParser</code> is public in the Rust API. There is no
-      <code>ai_cli research import-bib</code> subcommand.
+      <strong>Reading a <code>.bib</code> file is done from Rust or over MCP, not from the CLI.</strong>
+      <code>BibParser</code> gives you the entries. The <code>import_bibtex</code> tool parses the text and
+      returns how many entries it has and their keys; it stores nothing.
     </div>
 
     <span class="code-label rust">Rust API</span>
     <pre>use ai_assistant::bibtex::{BibParser, BibGenerator, BibEntry};
 
 // Parse an existing .bib file
-let content = std::fs::read_to_string("references.bib").expect("read .bib");
-let entries: Vec&lt;BibEntry&gt; = BibParser::parse(&content)?;
+let content = std::fs::read_to_string("references.bib")?;
+let entries: Vec&lt;BibEntry&gt; = BibParser::parse(&amp;content)?;
 println!("Parsed {} entries", entries.len());
 
-// Generate BibTeX from search results
-let generator = BibGenerator::new();
-let bibtex_str = generator.generate(&entries);
-std::fs::write("export.bib", bibtex_str)?;</pre>
+// Write entries back. From search results: BibGenerator::from_papers(&amp;papers)
+std::fs::write("export.bib", BibGenerator::generate(&amp;entries))?;</pre>
 
     <div class="info-box warning">
       <strong>Security:</strong> All BibTeX field values are sanitized to strip dangerous LaTeX commands:
@@ -530,8 +527,7 @@ std::fs::write("export.bib", bibtex_str)?;</pre>
 
     <div class="info-box">
       <strong>Limits:</strong> Max file size: <strong>10 MB</strong>. Max entries: <strong>10,000</strong>.
-      Max field value length: <strong>10,000 characters</strong>. These limits are enforced during both
-      parsing and generation to prevent resource exhaustion.
+      Max field value length: 10,000 bytes. The first two are checked when parsing and return an error; a longer field is dropped without one.
     </div>
   </div>
 </section>
@@ -541,20 +537,19 @@ std::fs::write("export.bib", bibtex_str)?;</pre>
   <div class="container">
     <h2 class="section-title">5. Literature Review Pipeline</h2>
     <p class="section-sub">
-      The review pipeline takes a research question, searches across providers, filters and ranks
-      results, synthesizes a structured review, and exports citations &mdash; all in one command.
+      The review pipeline takes a topic, searches across providers, orders what it finds by citations and assembles a document with its bibliography. No model takes part.
     </p>
 
     <h3 style="color: var(--text-bright);">Search Depths</h3>
     <div style="overflow-x: auto; border-radius: 10px; margin-top: 12px;">
     <table class="flag-table">
       <thead>
-        <tr><th>Depth</th><th>Max Papers</th><th>Strategy</th></tr>
+        <tr><th>Depth</th><th>Results</th><th>What it does</th></tr>
       </thead>
       <tbody>
-        <tr><td>Quick</td><td>20</td><td>Single pass, fastest results</td></tr>
-        <tr><td>Standard</td><td>50</td><td>Multi-provider, deduplicated</td></tr>
-        <tr><td>Deep</td><td>100</td><td>Citation graph traversal, most thorough</td></tr>
+        <tr><td>Quick</td><td>20</td><td>Asks each provider for up to 20</td></tr>
+        <tr><td>Standard</td><td>50</td><td>Asks each provider for up to 50</td></tr>
+        <tr><td>Deep</td><td>100</td><td>Asks each provider for up to 100</td></tr>
       </tbody>
     </table>
     </div>
@@ -566,10 +561,10 @@ std::fs::write("export.bib", bibtex_str)?;</pre>
         <tr><th>Style</th><th>Description</th><th>Best For</th></tr>
       </thead>
       <tbody>
-        <tr><td>Narrative</td><td>Flowing prose review connecting themes</td><td>Thesis introductions, survey papers</td></tr>
-        <tr><td>Systematic</td><td>Structured with tables and categorization</td><td>SLRs, meta-analyses</td></tr>
-        <tr><td>Annotated</td><td>Paper-by-paper summaries with commentary</td><td>Reading lists, lab meetings</td></tr>
-        <tr><td>Comparative</td><td>Contrasting approaches side by side</td><td>Method comparison, related work sections</td></tr>
+        <tr><td>Narrative</td><td>One template sentence per paper, grouped by field</td><td>A list you can read in a row</td></tr>
+        <tr><td>Systematic</td><td>A table of papers and citations per field, and the list of each field</td><td>Seeing where the papers are</td></tr>
+        <tr><td>Annotated</td><td>Paper by paper, by year, with its citation and its abstract</td><td>Reading lists, lab meetings</td></tr>
+        <tr><td>Comparative</td><td>One table with year, citations and source of up to 30 papers</td><td>Choosing what to read first</td></tr>
       </tbody>
     </table>
     </div>
@@ -588,13 +583,13 @@ std::fs::write("export.bib", bibtex_str)?;</pre>
       </div>
       <span class="pipeline-arrow">&rarr;</span>
       <div class="pipeline-step">
-        <strong>Filter</strong>
-        <span>Deduplicate &amp; rank</span>
+        <strong>Order</strong>
+        <span>Deduplicate, sort by citations</span>
       </div>
       <span class="pipeline-arrow">&rarr;</span>
       <div class="pipeline-step">
-        <strong>Synthesize</strong>
-        <span>LLM review generation</span>
+        <strong>Assemble</strong>
+        <span>Fill a template</span>
       </div>
       <span class="pipeline-arrow">&rarr;</span>
       <div class="pipeline-step">
@@ -604,7 +599,7 @@ std::fs::write("export.bib", bibtex_str)?;</pre>
       <span class="pipeline-arrow">&rarr;</span>
       <div class="pipeline-step">
         <strong>Export</strong>
-        <span>.bib + .md / .tex</span>
+        <span>.md + BibTeX</span>
       </div>
     </div>
 
@@ -637,7 +632,7 @@ std::fs::write("review.bib", &review.bibtex)?;</pre>
     <h2 class="section-title">6. Paper Metadata Extraction</h2>
     <p class="section-sub">
       Extract structured metadata from academic paper text &mdash; title, authors, abstract,
-      and section boundaries. Uses heuristic section detection based on common paper structures.
+      and section boundaries. It recognises the sections by their headings.
     </p>
 
     <h3 style="color: var(--text-bright);">Detected Section Types</h3>
@@ -659,18 +654,18 @@ std::fs::write("review.bib", &review.bibtex)?;</pre>
     </div>
 
     <span class="code-label rust">Rust API</span>
-    <pre>use ai_assistant::paper_metadata::{PaperMetadataExtractor, SectionType};
+    <pre>use ai_assistant::paper_metadata::PaperMetadataExtractor;
 
 let extractor = PaperMetadataExtractor::new();
 let paper_text = std::fs::read_to_string("paper.txt")?;
-let metadata = extractor.extract(&paper_text)?;
+let metadata = extractor.extract(&amp;paper_text);
 
-println!("Title: {}", metadata.title);
+println!("Title: {}", metadata.title.as_deref().unwrap_or("(not found)"));
 println!("Authors: {:?}", metadata.authors);
 for section in &metadata.sections {
     println!("[{:?}] {} ({} chars)",
         section.section_type,
-        section.heading,
+        section.title,
         section.content.len());
 }</pre>
 
@@ -684,95 +679,93 @@ for section in &metadata.sections {
 <!-- ════════════════════════ 7. ANTI-HALLUCINATION ═══════ -->
 <section id="anti-hallucination">
   <div class="container">
-    <h2 class="section-title">7. Verified Research &mdash; Anti-Hallucination Integration</h2>
+    <h2 class="section-title">7. Checking a Text Against the Papers</h2>
     <p class="section-sub">
-      AI-generated literature reviews are prone to hallucination: fabricated papers, invented authors,
-      wrong publication dates, and misattributed claims. ai_assistant is the only framework that
-      <strong>verifies its own research output</strong> before returning it to the user.
+      <code>research review</code> needs no model, so it cannot invent a paper. The risk appears when a model
+      writes about those papers. For that text there is <code>ai_cli verify</code>, and three types in Rust.
+      None of them runs by itself: you pass the text and the sources.
     </p>
 
     <div class="highlight-box">
       <h3>Why This Is Critical for Academic Research</h3>
       <p>
         A fabricated citation in a literature review can invalidate an entire paper.
-        Standard LLM frameworks generate reviews without any verification &mdash; they cannot tell
-        you whether a cited paper actually exists or whether a claim is faithfully attributed.
+        These checks find claims without support in the sources you give. They do not prove that a claim is true: read the papers before you cite them.
       </p>
       <ul>
         <li>LLMs invent plausible-sounding paper titles, author names, and DOIs</li>
         <li>LLMs misattribute findings from one paper to another</li>
         <li>LLMs fabricate statistics and quantitative claims</li>
-        <li>None of this is detectable without automated verification against source material</li>
-      </ul>
+              </ul>
     </div>
 
     <h3 style="margin-top: 28px; color: var(--green);">FaithfulnessScorer</h3>
     <p style="font-size:0.88rem; color:var(--text-dim); margin:12px 0;">
-      The <code>FaithfulnessScorer</code> decomposes the generated review into individual claims and
-      verifies each claim against the source papers that were actually retrieved. Every claim receives
-      a faithfulness score from 0.0 (unsupported) to 1.0 (fully supported).
+      The <code>FaithfulnessScorer</code> splits a text into claims and compares each one with the sources you
+      give it. Each claim gets a verdict and a confidence. By default it compares words, and that mode never says
+      "contradicted"; attach a model with <code>with_llm_verifier</code> to ask it instead.
     </p>
 
     <span class="code-label rust">Rust API</span>
-    <pre>use ai_assistant::faithfulness::FaithfulnessScorer;
+    <pre>use ai_assistant::faithfulness::{FaithfulnessConfig, FaithfulnessScorer};
 
-let scorer = FaithfulnessScorer::new();
+let scorer = FaithfulnessScorer::new(FaithfulnessConfig::default());
 
-// Score the review against the papers it claims to cite
-let result = scorer.score(
-    &review.text,        // the generated review
-    &source_documents,   // the actual retrieved papers
-)?;
+// The text to check, and the abstracts of the papers it talks about
+let abstracts: Vec&lt;&amp;str&gt; = review.papers.iter()
+    .filter_map(|p| p.abstract_text.as_deref())
+    .collect();
+let report = scorer.score(&amp;text, &amp;abstracts);
 
-println!("Overall faithfulness: {:.2}", result.overall_score);
-for claim in &result.claims {
-    println!("  [{:.2}] {}", claim.score, claim.text);
-    if claim.score &lt; 0.5 {
-        println!("    WARNING: Unsupported claim!");
+println!("With support: {:.0}%", report.overall_score * 100.0);
+for claim in &amp;report.claims {
+    if !claim.verdict.is_grounded() {
+        println!("  {}: {}", claim.verdict.label(), claim.claim.text);
     }
 }</pre>
 
     <h3 style="margin-top: 28px; color: var(--green);">Quality Gates</h3>
     <p style="font-size:0.88rem; color:var(--text-dim); margin:12px 0;">
-      Quality gates enforce minimum thresholds. If the review fails a gate, it is rejected and
-      regenerated with stricter constraints &mdash; not returned to the user in a degraded state.
+      A gate compares a figure with a minimum and tells you if it failed. Rejecting the text or asking for
+      another one is up to your program.
     </p>
 
     <span class="code-label rust">Rust API</span>
-    <pre>use ai_assistant::quality_gates::QualityGate;
+    <pre>use ai_assistant::quality_gates::{QualityGate, QualityMetric};
 
-// Reject reviews with faithfulness below 0.7
-let gate = QualityGate::faithfulness_threshold(0.7);
-
-if !gate.passes(&faithfulness_result) {
-    // Regenerate with stricter constraints
-    eprintln!("Review failed quality gate (score: {:.2})",
-        faithfulness_result.overall_score);
+let gate = QualityGate::fail_below("faithfulness", QualityMetric::Faithfulness, 0.7);
+let check = gate.check(report.overall_score);
+if !check.passed {
+    eprintln!("{}", check.summary());
 }</pre>
 
     <h3 style="margin-top: 28px; color: var(--green);">Chain-of-Verification (CoVe)</h3>
     <p style="font-size:0.88rem; color:var(--text-dim); margin:12px 0;">
-      CoVe (<code>chain_of_verification</code>) cross-checks claims from the generated review against
-      paper content. It generates verification questions, answers them independently from the source
-      material, and flags any discrepancies.
+      CoVe (<code>chain_of_verification</code>) takes the claims of a text and looks for support or contradiction
+      in the sources you pass. It searches nothing by itself. Claims without support are marked, footnoted or
+      replaced, as you configure.
     </p>
 
     <span class="code-label rust">Rust API</span>
-    <pre>use ai_assistant::chain_of_verification::ChainOfVerification;
+    <pre>use ai_assistant::chain_of_verification::{ChainOfVerification, CoVeConfig, VerificationContext};
 
-let verifier = ChainOfVerification::new();
-let verification = verifier.verify(&review.text, &source_documents)?;
+let sources: Vec&lt;VerificationContext&gt; = review.papers.iter()
+    .filter_map(|p| Some(VerificationContext {
+        source_id: p.id.clone(),
+        source_type: "RAG".to_string(),
+        content: p.abstract_text.clone()?,
+        reliability: 1.0,
+    }))
+    .collect();
 
-for check in &verification.checks {
-    println!("[{}] Q: {}", check.status, check.question);
-    println!("       Expected: {}", check.expected);
-    println!("       Found:    {}", check.found);
+let result = ChainOfVerification::new(CoVeConfig::default()).verify(&amp;text, &amp;sources);
+for claim in &amp;result.verified_claims {
+    println!("{:?}: {}", claim.status, claim.claim);
 }</pre>
 
     <h3 style="margin-top: 28px; color: var(--green);">Hallucination Type Detection</h3>
     <p style="font-size:0.88rem; color:var(--text-dim); margin:12px 0;">
-      The <code>hallucination_detection</code> module classifies detected issues into specific types
-      so you can act on them precisely:
+      The <code>hallucination_detection</code> module has eight types. It finds four of them; the other four are declared and nothing detects them yet:
     </p>
     <div style="overflow-x: auto; border-radius: 10px; margin-top: 12px;">
     <table class="flag-table">
@@ -780,14 +773,14 @@ for check in &verification.checks {
         <tr><th>Hallucination Type</th><th>Description</th><th>Example in Research</th></tr>
       </thead>
       <tbody>
-        <tr><td>FactualError</td><td>Made-up fact</td><td>Claiming GPT-3 has 300B parameters</td></tr>
+        <tr><td>FactualError</td><td>Made-up fact <em>(not detected yet)</em></td><td>Claiming GPT-3 has 300B parameters</td></tr>
         <tr><td>Contradiction</td><td>Internal inconsistency</td><td>Stating two conflicting conclusions</td></tr>
         <tr><td>UnsupportedClaim</td><td>Claim without source backing</td><td>Citing results not in any paper</td></tr>
-        <tr><td>InventedEntity</td><td>Fabricated entity</td><td>Non-existent author or paper title</td></tr>
-        <tr><td>MisAttribution</td><td>Wrong attribution</td><td>Crediting findings to wrong paper</td></tr>
+        <tr><td>InventedEntity</td><td>Fabricated entity <em>(not detected yet)</em></td><td>Non-existent author or paper title</td></tr>
+        <tr><td>MisAttribution</td><td>Wrong attribution <em>(not detected yet)</em></td><td>Crediting findings to wrong paper</td></tr>
         <tr><td>FabricatedQuote</td><td>Invented quote</td><td>Fake quote from a paper abstract</td></tr>
         <tr><td>IncorrectStatistic</td><td>Wrong number</td><td>Claiming 95% accuracy when paper says 87%</td></tr>
-        <tr><td>Anachronism</td><td>Temporal error</td><td>Citing a 2024 paper as published in 2019</td></tr>
+        <tr><td>Anachronism</td><td>Temporal error <em>(not detected yet)</em></td><td>Citing a 2024 paper as published in 2019</td></tr>
       </tbody>
     </table>
     </div>
@@ -814,10 +807,8 @@ ai_cli verify "Which papers evaluate on human preferences, and when?" \
     </p>
 
     <div class="info-box success" style="border-left-width: 6px;">
-      <strong>ai_assistant is the only framework that verifies its own literature review output.</strong>
-      LangChain, LlamaIndex, Haystack, and AutoGen do not provide built-in faithfulness scoring,
-      quality gates, or chain-of-verification for generated research output. See the
-      <a href="guide_anti_hallucination.html">Anti-Hallucination Guide</a> for the full pipeline details.
+      The <a href="guide_anti_hallucination.html">Anti-Hallucination Guide</a> explains each check, what it costs
+      and what it does not see.
     </div>
   </div>
 </section>
@@ -827,16 +818,14 @@ ai_cli verify "Which papers evaluate on human preferences, and when?" \
   <div class="container">
     <h2 class="section-title">8. Research Agent Roles</h2>
     <p class="section-sub">
-      The multi-agent system includes three research-specific roles that collaborate
-      to produce high-quality, verified academic output.
+      The multi-agent system has three roles for research. Each one is a system prompt: give the agent the tools it needs.
     </p>
 
     <div class="step">
       <span class="step-number">R</span>
       <h3>ResearchAssistant</h3>
       <p>
-        Searches for academic papers, filters relevant results, summarizes findings, and provides
-        structured literature reviews. Uses the academic search providers and BibTeX generator.
+        Asked to look for papers, filter the relevant ones and summarise them.
       </p>
     </div>
 
@@ -844,8 +833,7 @@ ai_cli verify "Which papers evaluate on human preferences, and when?" \
       <span class="step-number">P</span>
       <h3>PeerReviewer</h3>
       <p>
-        Critically evaluates drafts, verifies claims against sources, checks citations, and provides
-        constructive feedback. Integrates with the FaithfulnessScorer and hallucination detection.
+        Asked to criticise a draft, check its citations and point out what has no support.
       </p>
     </div>
 
@@ -853,12 +841,11 @@ ai_cli verify "Which papers evaluate on human preferences, and when?" \
       <span class="step-number">W</span>
       <h3>WritingCoach</h3>
       <p>
-        Improves academic writing quality &mdash; clarity, structure, argumentation, and proper citation style.
-        Ensures the output meets publication standards.
+        Asked to improve clarity, structure, argumentation and citation style.
       </p>
     </div>
 
-    <h3 style="margin-top: 28px; color: var(--text-bright);">Multi-Agent Systematic Review Workflow</h3>
+    <h3 style="margin-top: 28px; color: var(--text-bright);">How You Could Chain Them</h3>
     <div class="pipeline" style="margin-top: 16px;">
       <div class="pipeline-step" style="border-color: var(--accent);">
         <strong>ResearchAssistant</strong>
@@ -882,19 +869,20 @@ ai_cli verify "Which papers evaluate on human preferences, and when?" \
     </div>
 
     <span class="code-label rust">Rust API</span>
-    <pre>use ai_assistant::multi_agent::{AgentRole, AgentOrchestrator};
+    <pre>use ai_assistant::multi_agent::{
+    Agent, AgentOrchestrator, AgentRole, AgentTask, OrchestrationStrategy,
+};
 
-let mut orchestrator = AgentOrchestrator::new();
+let mut orchestrator = AgentOrchestrator::new(OrchestrationStrategy::BestFit);
+orchestrator.register_agent(Agent::new("search", "Search", AgentRole::ResearchAssistant));
+orchestrator.register_agent(Agent::new("review", "Review", AgentRole::PeerReviewer));
+orchestrator.register_agent(Agent::new("write", "Write", AgentRole::WritingCoach));
+orchestrator.add_task(AgentTask::new("papers", "Find papers on diffusion models"));
 
-// Define the systematic review pipeline
-orchestrator.add_agent(AgentRole::ResearchAssistant);
-orchestrator.add_agent(AgentRole::PeerReviewer);
-orchestrator.add_agent(AgentRole::WritingCoach);
-
-// Execute — each agent processes sequentially, passing output to the next
-let result = orchestrator.execute(
-    "Write a systematic review on diffusion models for image generation"
-).await?;</pre>
+// It says who takes each task. Running it is up to your program.
+for (task, agent) in orchestrator.auto_assign_tasks() {
+    println!("{task} -> {agent}");
+}</pre>
   </div>
 </section>
 
@@ -903,7 +891,7 @@ let result = orchestrator.execute(
   <div class="container">
     <h2 class="section-title">9. Server &amp; MCP Integration</h2>
     <p class="section-sub">
-      Access research capabilities through the HTTP server or MCP protocol.
+      From another program, through the MCP server. The HTTP server only has the two BibTeX routes.
     </p>
 
     <h3 style="color: var(--text-bright);">REST Endpoints</h3>
@@ -913,38 +901,25 @@ let result = orchestrator.execute(
         <tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
       </thead>
       <tbody>
-        <tr><td>POST</td><td>/research/search</td><td>Search academic papers across providers</td></tr>
-        <tr><td>POST</td><td>/research/review</td><td>Generate a literature review</td></tr>
-        <tr><td>POST</td><td>/research/bibtex/import</td><td>Import a .bib file</td></tr>
-        <tr><td>POST</td><td>/research/bibtex/export</td><td>Export search results as BibTeX</td></tr>
-        <tr><td>POST</td><td>/research/metadata</td><td>Extract metadata from paper text</td></tr>
+        <tr><td>POST</td><td>/api/v1/research/search</td><td>What the <code>search_papers</code> tool does, with the same parameters</td></tr>
+        <tr><td>POST</td><td>/api/v1/research/bibtex/import</td><td>Parses the BibTeX you send and says how many entries it has. It stores nothing</td></tr>
+        <tr><td>POST</td><td>/api/v1/research/bibtex/export</td><td>Turns the entries you send into BibTeX</td></tr>
       </tbody>
     </table>
     </div>
 
     <span class="code-label bash">terminal</span>
-    <pre># Search for papers
-curl -X POST http://localhost:8090/research/search \
+    <pre>curl -X POST http://localhost:8090/api/v1/research/bibtex/import \
   -H "Content-Type: application/json" \
-  -d '{
-    "query": "large language model alignment",
-    "providers": ["arxiv", "scholar"],
-    "max_results": 20
-  }'
-
-# Generate a literature review
-curl -X POST http://localhost:8090/research/review \
-  -H "Content-Type: application/json" \
-  -d '{
-    "query": "RLHF techniques",
-    "depth": "standard",
-    "style": "systematic",
-    "bibliography_format": "bibtex"
-  }'</pre>
+  -d '{"bibtex": "@article{vaswani2017, title={Attention Is All You Need}, year={2017}}"}'</pre>
+    <div class="info-box warning">
+      They are in the axum server (<code>server-axum</code>). A search says in <code>failed</code> which
+      sources did not answer, and why. If none did, it is an error, not an empty list.
+    </div>
 
     <h3 style="margin-top: 28px; color: var(--text-bright);">MCP Tools</h3>
     <p style="font-size:0.88rem; color:var(--text-dim); margin:12px 0;">
-      Six research tools are registered in the MCP server and exposed to AI clients:
+      <code>ai_mcp_server</code>, built with <code>research</code>, has six research tools. The axum server has them too, in <code>POST /mcp</code>:
     </p>
     <div style="overflow-x: auto; border-radius: 10px; margin-top: 12px;">
     <table class="flag-table">
@@ -954,9 +929,9 @@ curl -X POST http://localhost:8090/research/review \
       <tbody>
         <tr><td>search_papers</td><td>Search</td><td>Search academic papers across providers</td></tr>
         <tr><td>get_paper_metadata</td><td>Metadata</td><td>Get metadata for a specific paper</td></tr>
-        <tr><td>import_bibtex</td><td>Bibliography</td><td>Import a .bib file into knowledge base</td></tr>
-        <tr><td>export_bibtex</td><td>Bibliography</td><td>Export results as BibTeX</td></tr>
-        <tr><td>literature_review</td><td>Review</td><td>Generate a literature review</td></tr>
+        <tr><td>import_bibtex</td><td>Bibliography</td><td>Parse BibTeX and return its keys. It stores nothing</td></tr>
+        <tr><td>export_bibtex</td><td>Bibliography</td><td>Write as BibTeX the papers you send, or those a query finds</td></tr>
+        <tr><td>literature_review</td><td>Review</td><td>Search and put the papers in order: by category, tables, who cites whom, bibliography. No model reads them</td></tr>
         <tr><td>extract_paper_metadata</td><td>Metadata</td><td>Extract metadata from paper text</td></tr>
       </tbody>
     </table>
@@ -969,7 +944,7 @@ curl -X POST http://localhost:8090/research/review \
   <div class="container">
     <h2 class="section-title">10. Configuration</h2>
     <p class="section-sub">
-      Configure the research module via TOML or programmatically. The <code>research</code> feature flag
+      Configure it with command-line flags, environment variables, a file or in Rust. The <code>research</code> feature flag
       must be enabled (it is included in the <code>full</code> meta-feature).
     </p>
 
@@ -981,29 +956,23 @@ ai_assistant = { git = "https://github.com/OrlandoLuque/ai_assistant", features 
 # Or enable everything:
 # features = ["full"]</pre>
 
-    <h3 style="margin-top: 28px; color: var(--text-bright);">TOML Configuration</h3>
-    <span class="code-label toml">config.toml</span>
+    <h3 style="margin-top: 28px; color: var(--text-bright);">Keys and Addresses</h3>
+    <p style="font-size:0.88rem; color:var(--text-dim); margin:12px 0;">
+      <code>SEMANTIC_SCHOLAR_API_KEY</code>, <code>NCBI_API_KEY</code>, <code>OPENALEX_MAILTO</code> and
+      <code>CROSSREF_MAILTO</code>, or <code>with_api_key</code> in Rust.
+    </p>
+    <p>
+      <code>ai_cli research</code> and <code>ai_cli research review</code> take the <code>[research]</code> section of
+      the file given with <code>--config</code>. What the command line says goes first:
+    </p>
     <pre>[research]
-# Which providers to search when none are given on the command line.
-# Available: "arxiv", "semantic_scholar", "pubmed", "openalex", "crossref"
 default_providers = ["arxiv", "semantic_scholar", "pubmed"]
-
-# Default max results per search
 default_max_results = 10
-
-# Default bibliography format: "bibtex", "apa", "mla", "chicago", "ieee"
-default_bibliography_format = "bibtex"
-
-# Optional API keys. Both fall back to the environment variables
-# SEMANTIC_SCHOLAR_API_KEY and NCBI_API_KEY when unset.
-semantic_scholar_api_key = ""
-ncbi_api_key = ""</pre>
-    <div class="info-box">
-      Rate limiting is not configured here: each provider applies its own published limit, and a
-      429 or 503 is retried with exponential backoff honouring <code>Retry-After</code>. OpenAlex and
-      Crossref take a contact address through <code>OPENALEX_MAILTO</code> and
-      <code>CROSSREF_MAILTO</code>.
-    </div>
+default_bibliography_format = "apa"   # bibtex, apa, mla, chicago, ieee</pre>
+    <p>
+      The keys can go there too, as <code>semantic_scholar_api_key</code> and <code>ncbi_api_key</code>. A provider or a
+      format that does not exist is an error of the file. The MCP tools do not read this section.
+    </p>
   </div>
 </section>
 
@@ -1012,16 +981,15 @@ ncbi_api_key = ""</pre>
   <div class="container">
     <h2 class="section-title">11. Security</h2>
     <p class="section-sub">
-      The research module follows the same zero-compromise security model as the rest of ai_assistant.
+      What it does with keys, with files from outside and with the providers' limits.
     </p>
 
     <div class="step">
       <span class="step-number">1</span>
       <h3>Rate Limiting</h3>
       <p>
-        Each provider enforces its own rate limit. arXiv: 3s between requests. Semantic Scholar:
-        100 req/5min (free tier). PubMed: 3 req/s (10 with API key). Limits are respected automatically
-        by <code>AcademicSearchEngine</code> &mdash; no manual throttling needed.
+        A 429 or 503 is retried up to three times, waiting what the provider asks. Requests are not spaced: if
+        you search in a loop, put the pauses yourself.
       </p>
     </div>
 
@@ -1029,7 +997,7 @@ ncbi_api_key = ""</pre>
       <span class="step-number">2</span>
       <h3>API Key Handling</h3>
       <p>
-        API keys are sourced exclusively from environment variables (<code>SEMANTIC_SCHOLAR_API_KEY</code>,
+        API keys come from environment variables (<code>SEMANTIC_SCHOLAR_API_KEY</code>,
         <code>NCBI_API_KEY</code>). They are never logged, never included in error messages, and never
         written to disk.
       </p>
@@ -1049,9 +1017,7 @@ ncbi_api_key = ""</pre>
       <span class="step-number">4</span>
       <h3>File &amp; Resource Limits</h3>
       <p>
-        Import operations enforce strict limits: 10 MB max file size, 10,000 max entries, 10,000 max
-        characters per field value. Query parameters are URL-encoded. Response Content-Type is validated
-        before parsing.
+        Parsing a <code>.bib</code> has limits: 10 MB, 10,000 entries and 10,000 bytes per field. Query parameters are URL-encoded.
       </p>
     </div>
   </div>
@@ -1087,7 +1053,7 @@ ncbi_api_key = ""</pre>
       <a class="next-card" href="feature_matrix.html">
         <div class="info">
           <h4>Feature Matrix</h4>
-          <p>Complete status of every module, feature flag, and test count.</p>
+          <p>What each feature brings and what is missing.</p>
         </div>
       </a>
       <a class="next-card" href="framework_comparison.html">

@@ -264,7 +264,7 @@ footer {
   <table>
     <tr><th>Request</th><th>Answer</th></tr>
     <tr><td>without <code>num_ctx</code> (old)</td><td>&ldquo;no tengo informaci&oacute;n&hellip;&rdquo; &#10060;</td></tr>
-    <tr><td>with <code>num_ctx = 32768</code></td><td><b>490</b> &#9989;</td></tr>
+    <tr><td>with <code>--num-ctx 32768</code> (on its own it goes up to 16384)</td><td><b>490</b> &#9989;</td></tr>
   </table>
   <p><b>Caveat:</b> an over-large <code>num_ctx</code> does not error &mdash; it <b>OOM-crashes the Ollama
   server</b> (observed at 65536 on an 8B). Auto-sizing is deliberately conservative; larger windows are opt-in.</p>
@@ -352,7 +352,7 @@ footer {
   <h2>6. FreshContext &amp; retrieval (lexical vs semantic)</h2>
   <p><b>FreshContext</b> sends only the latest turn to the model. It used to drop the rest, so recall failed. Now
   it retrieves what the turn needs from the full conversation &mdash; the <b>most recent</b> turns verbatim
-  (so a correction is never dropped) plus <b>relevant older</b> turns &mdash; and passes all 5 scenarios on 8B and 3B.</p>
+  (so a correction is never dropped) plus <b>relevant older</b> turns &mdash; and passed the 5 scenarios there were then on 8B and 3B.</p>
   <p><b>Stores &amp; rankers.</b> The default <code>rag.db</code> is SQLite <b>FTS5 (lexical)</b>; semantic/vector
   (LanceDB, embeddings) is an opt-in tier. Ad-hoc <code>--knowledge</code> / FreshContext retrieval defaults to
   <b>semantic</b> (Ollama <code>nomic-embed-text</code> embeddings, cosine), falling back to <b>lexical</b> when
@@ -379,11 +379,11 @@ footer {
   </table>
   <p><b>3B Q4 is the practical sweet spot</b> &mdash; needs ~3&ndash;4 GB free RAM and scored <b>6/6</b> on the
   full harness, so a phone-sized model is genuinely capable, not just runnable. On-device runtimes: llama.cpp,
-  MLC-LLM, Google AI Edge, Apple MLX. The whole stack runs <b>server-free</b>: the <code>mobile</code> profile,
-  the in-process embedder (<code>all-MiniLM</code>, ~90 MB) for semantic retrieval, and the structured fact
-  ledger (<code>--memory</code>).</p>
+  MLC-LLM, Google AI Edge, Apple MLX. Semantic retrieval can run <b>without a server</b> too: build with <code>embeddings-local</code> (it is not in
+  <code>full</code>) and use <code>--embedding-model local</code> (<code>all-MiniLM</code>, ~90 MB). By default the embeddings are
+  asked to Ollama. The structured fact ledger (<code>--memory</code>) needs no server.</p>
   <p><b>What we improved for a small/local model:</b> grounding stopped inventing prices (the <code>num_ctx</code>
-  fix), paraphrase retrieval works without a server (in-process embedder), fact-correction is robust on weak
+  fix), paraphrase retrieval can work without a server (in-process embedder, feature <code>embeddings-local</code>), fact-correction is robust on weak
   models (<code>--memory</code> rescues <code>fact_update</code> on the 1-bit 4B), and onboarding works out of the box.</p>
   <h3 style="margin-top:1.5rem">Rescue a cheap local model with a capable remote one <span style="color:var(--accent)">(built)</span></h3>
   <p>Fact extraction is <b>infrequent and small</b> (one short structured output per turn), so it's cheap to
@@ -394,7 +394,7 @@ footer {
   <p><b>Now built:</b> the extractor is a separate, configurable model/endpoint via
   <code>--extractor-provider / --extractor-url / --extractor-model</code>. It works with <b>every</b>
   "model on another machine" mechanism &mdash; remote Ollama/llama.cpp/vLLM, the OpenAI-compatible
-  <code>ai_proxy</code> mesh gateway, a gpu-sharing/distributed node, or a cloud API &mdash; because they are all
+  <code>ai_proxy</code> gateway, or a cloud API &mdash; because they are all
   consumed as an HTTP endpoint and the extractor (<code>SelfChatEnhancer</code>) is a full multi-provider client.
   <i>Validated: chat on Bonsai-4B (llama.cpp) + extractor on llama3.2:3b (Ollama, a different provider/endpoint) &rarr; 6/6.</i></p>
 </div></section>

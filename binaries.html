@@ -246,9 +246,9 @@ footer {
   <div class="container">
     <h1>Binary Catalogue</h1>
     <p class="tagline">
-      Twenty-six first-class executables shipped by <code>ai_assistant</code>&nbsp;&mdash;
+      Forty-one executables shipped by <code>ai_assistant</code>&nbsp;&mdash;
       from a single-binary chat server to a cron-like job daemon, a virtual microphone,
-      a distributed log aggregator, and matched CLI / GUI auditors for every
+      a log viewer, and matched CLI / GUI auditors for every
       self-learning subsystem. Every binary is gated behind feature flags,
       so you only build what you need.
     </p>
@@ -275,7 +275,8 @@ footer {
 
     <div class="info-box">
       Binaries declare <code>required-features</code> in <code>Cargo.toml</code>. If your
-      build does not satisfy them, Cargo silently skips the binary &mdash; no compile error.
+      build does not satisfy them, Cargo silently skips the binary with a plain <code>cargo build</code>;
+      with <code>--bin X</code> it stops and names the features that are missing.
       This keeps the minimal build tiny while letting power users opt into the full catalogue.
     </div>
   </div>
@@ -299,23 +300,23 @@ footer {
       <tbody>
         <tr><td>1</td><td><a href="binaries/ai_cli.html">ai_cli</a></td><td>CLI</td><td class="feat">&mdash;</td><td>Non-interactive CLI (scan, query, bench, test, cost, verify, research, quality, &hellip;)</td></tr>
         <tr><td>2</td><td><a href="binaries/ai_assistant_cli.html">ai_assistant_cli</a></td><td>CLI</td><td class="feat">&mdash;</td><td>Interactive REPL (chat-style)</td></tr>
-        <tr><td>3</td><td><a href="binaries/ai_assistant_server.html">ai_assistant_server</a></td><td>Server</td><td class="feat">full</td><td>HTTP + MCP server</td></tr>
-        <tr><td>4</td><td><a href="binaries/ai_assistant_standalone.html">ai_assistant_standalone</a></td><td>Server</td><td class="feat">full, server-axum</td><td>Single-binary service (HTTP only)</td></tr>
+        <tr><td>3</td><td><a href="binaries/ai_assistant_server.html">ai_assistant_server</a></td><td>Server</td><td class="feat">full</td><td>HTTP server</td></tr>
+        <tr><td>4</td><td><a href="binaries/ai_assistant_standalone.html">ai_assistant_standalone</a></td><td>Server</td><td class="feat">full, server-axum</td><td>HTTP service in one binary, with the <code>/mcp</code> route</td></tr>
         <tr><td>5</td><td><a href="binaries/ai_cluster_node.html">ai_cluster_node</a></td><td>Server</td><td class="feat">full, server-cluster</td><td>Distributed cluster node (QUIC mesh)</td></tr>
-        <tr><td>6</td><td><a href="binaries/ai_proxy.html">ai_proxy</a></td><td>Server</td><td class="feat">server-axum (+security)</td><td>Production API gateway &mdash; rate limit, PII, toxicity, attack, budget, cache, audit (V78)</td></tr>
+        <tr><td>6</td><td><a href="binaries/ai_proxy.html">ai_proxy</a></td><td>Server</td><td class="feat">server-axum (+security)</td><td>API gateway &mdash; rate limit, PII, toxicity, attack, budget, cache, audit (V78)</td></tr>
         <tr><td>7</td><td><a href="binaries/ai_gui.html">ai_gui</a></td><td>GUI</td><td class="feat">gui</td><td>egui desktop chat</td></tr>
         <tr><td>8</td><td><a href="binaries/ai_gui-pro.html">ai_gui-pro</a></td><td>GUI</td><td class="feat">gui-pro</td><td>Extended desktop GUI (power users)</td></tr>
-        <tr><td>9</td><td><a href="binaries/ai_setup_gui.html">ai_setup_gui</a></td><td>GUI</td><td class="feat">gui</td><td>Graphical setup wizard</td></tr>
+        <tr><td>9</td><td><a href="binaries/ai_setup_gui.html">ai_setup_gui</a></td><td>GUI</td><td class="feat">gui, hardware-detection, model-recommender</td><td>Graphical setup</td></tr>
         <tr><td>10</td><td><a href="binaries/ai_logs_gui.html">ai_logs_gui</a></td><td>GUI</td><td class="feat">gui-logs</td><td>Log viewer desktop app</td></tr>
-        <tr><td>11</td><td><a href="binaries/ai_setup.html">ai_setup</a></td><td>Setup &amp; Ops</td><td class="feat">full</td><td>Terminal setup wizard</td></tr>
-        <tr><td>12</td><td><a href="binaries/ai_optimize.html">ai_optimize</a></td><td>Setup &amp; Ops</td><td class="feat">full</td><td>Configuration optimizer</td></tr>
+        <tr><td>11</td><td><a href="binaries/ai_setup.html">ai_setup</a></td><td>Setup &amp; Ops</td><td class="feat">full</td><td>Terminal setup: checks, starter config, server, Docker, models</td></tr>
+        <tr><td>12</td><td><a href="binaries/ai_optimize.html">ai_optimize</a></td><td>Setup &amp; Ops</td><td class="feat">full</td><td>Tries generation settings on a model with your questions</td></tr>
         <tr class="new"><td>13</td><td><a href="binaries/ai_jobs.html">ai_jobs</a></td><td>Setup &amp; Ops</td><td class="feat">scheduler</td><td>Cron-like job daemon (delegated + embedded runtime)</td></tr>
-        <tr><td>14</td><td><a href="binaries/ai_logs.html">ai_logs</a></td><td>Setup &amp; Ops</td><td class="feat">distributed-network</td><td>Distributed log aggregator</td></tr>
+        <tr><td>14</td><td><a href="binaries/ai_logs.html">ai_logs</a></td><td>Setup &amp; Ops</td><td class="feat">distributed-network</td><td>Reads JSONL logs from a local folder</td></tr>
         <tr><td>15</td><td><a href="binaries/ai_virtual_mic.html">ai_virtual_mic</a></td><td>Media</td><td class="feat">audio-io</td><td>Virtual microphone (voice effects)</td></tr>
-        <tr><td>16</td><td><a href="binaries/ai_virtual_mic_host.html">ai_virtual_mic_host</a></td><td>Media</td><td class="feat">audio</td><td>Host driver for the virtual mic</td></tr>
-        <tr><td>17</td><td><a href="binaries/ai_virtual_cam.html">ai_virtual_cam</a></td><td>Media</td><td class="feat">video-io</td><td>Virtual camera (video effects)</td></tr>
+        <tr><td>16</td><td><a href="binaries/ai_virtual_mic_host.html">ai_virtual_mic_host</a></td><td>Media</td><td class="feat">audio</td><td>Assigns slots and priorities to the apps that share the mic</td></tr>
+        <tr><td>17</td><td><a href="binaries/ai_virtual_cam.html">ai_virtual_cam</a></td><td>Media</td><td class="feat">video-io</td><td>Webcam preview with video effects</td></tr>
         <tr><td>18</td><td><a href="binaries/kpkg_tool.html">kpkg_tool</a></td><td>Knowledge</td><td class="feat">rag</td><td>Encrypted knowledge package tool (.kpkg)</td></tr>
-        <tr><td>19</td><td><a href="binaries/ai_gpu_share.html">ai_gpu_share</a></td><td>GPU Sharing</td><td class="feat">full, gpu-sharing</td><td>GPU sharing network CLI</td></tr>
+        <tr><td>19</td><td><a href="binaries/ai_gpu_share.html">ai_gpu_share</a></td><td>GPU Sharing</td><td class="feat">full, gpu-sharing</td><td>Local state of the GPU sharing design; joins no network yet</td></tr>
         <tr><td>20</td><td><a href="binaries/ai_test_harness.html">ai_test_harness</a></td><td>Testing</td><td class="feat">full, browser</td><td>Multi-category test harness</td></tr>
         <tr><td>21</td><td><a href="binaries/ai_skills.html">ai_skills</a></td><td>Self-Learning (V96)</td><td class="feat">skill-forge</td><td>Skill Forge auditor CLI (list, inspect, verify, ledger-verify, export)</td></tr>
         <tr><td>22</td><td><a href="binaries/ai_skills_gui.html">ai_skills_gui</a></td><td>Self-Learning (V96)</td><td class="feat">skill-forge, gui-pro</td><td>Skill Forge auditor GUI (registry browser + chain viewer)</td></tr>
@@ -350,7 +351,7 @@ footer {
 
     <div class="group">
       <h4>ai_cli</h4>
-      <p>Non-interactive CLI for scripting, CI/CD, and one-shot queries. Ships with thirteen subcommands including the V77 <code>cost</code> subcommand and three new V88 subcommands.</p>
+      <p>Non-interactive CLI for scripting, CI/CD, and one-shot queries. It has 21 subcommands.</p>
       <span class="code-label bash">bash</span>
 <pre>cargo run --bin ai_cli -- scan
 cargo run --bin ai_cli -- query "What is Rust?"
@@ -358,12 +359,12 @@ cargo run --bin ai_cli --features full -- cost report --snapshot cost.json
 cargo run --bin ai_cli --features full -- verify "Is Rust memory-safe?" --strategy cove --quality-gates
 cargo run --bin ai_cli --features research -- research "transformer attention" --providers arxiv --bibtex
 cargo run --bin ai_cli --features full -- quality gates list</pre>
-      <p>Subcommands: <code>scan</code>, <code>providers</code>, <code>models</code>, <code>config</code>, <code>butler</code>, <code>query</code>, <code>bench</code>, <code>test</code>, <code>cost</code>, <code>verify</code>, <code>research</code>, <code>quality</code>, <code>help</code>.</p>
+      <p>Subcommands: <code>scan</code>, <code>providers</code>, <code>models</code>, <code>config</code>, <code>butler</code>, <code>query</code>, <code>qa</code>, <code>profiles</code>, <code>bench</code>, <code>test</code>, <code>cost</code>, <code>verify</code>, <code>vision-check</code>, <code>research</code>, <code>quality</code>, <code>tool</code>, <code>workflow</code>, <code>benchmark</code>, <code>retrieval</code>, <code>recipes</code>, <code>procedures</code>, <code>help</code>.</p>
 
-      <p><strong>New in V88:</strong></p>
+      <p><strong>Three of them in more detail:</strong></p>
       <ul>
         <li><code>verify</code> &mdash; One-shot query with anti-hallucination pipeline (<code>--strategy</code>, <code>--faithfulness</code>, <code>--cove</code>, <code>--quality-gates</code>).</li>
-        <li><code>research</code> &mdash; Search academic databases (requires <code>research</code> feature: <code>--providers</code>, <code>--max-results</code>, <code>--bibtex</code>, <code>--review</code>).</li>
+        <li><code>research</code> &mdash; Search academic databases (requires <code>research</code> feature: <code>--providers</code>, <code>--max-results</code>, <code>--bibtex</code>). <code>ai_cli research review &lt;topic&gt;</code> builds a review of a topic.</li>
         <li><code>quality</code> &mdash; Inspect or run quality gates (<code>gates list</code>, <code>gates check</code>) and score a response with an LLM judge (<code>judge --prompt &lt;P&gt; --response &lt;R&gt; [--judges N]</code>). With <code>--judges N</code> the judge is asked N times and the <strong>median</strong> is taken; a metric it did not score is not shown and not counted as zero.</li>
       </ul>
 
@@ -380,16 +381,16 @@ cargo run --bin ai_cli --features full -- quality gates list</pre>
 
     <div class="group">
       <h4>ai_assistant_server</h4>
-      <p>Reference HTTP + MCP server. Exposes chat, RAG, tools, and 49+ MCP tools. Requires <code>full</code>.</p>
+      <p>HTTP server: chat, sessions, knowledge search and administration. It has no MCP: for that, use ai_mcp_server, or the /mcp route of ai_assistant_standalone. Requires <code>full</code>.</p>
 
       <h4>ai_assistant_standalone</h4>
-      <p>A trimmed-down, single-binary service focused on HTTP. Good default for <code>systemd</code>-managed deployments.</p>
+      <p>The axum HTTP server and, with <code>--repl</code>, the interactive console, in one binary. Good default for <code>systemd</code>-managed deployments.</p>
 
       <h4>ai_cluster_node</h4>
-      <p>Spawns a distributed node that joins a QUIC mesh for cluster-wide RAG and agent federation. Requires <code>full</code>, <code>server-cluster</code>.</p>
+      <p>Spawns a distributed node that joins the others over QUIC. The shared counters are not merged between nodes yet. Requires <code>full</code>, <code>server-cluster</code>.</p>
 
       <h4>ai_proxy <span class="badge">gateway hardened in V78</span></h4>
-      <p>Production API gateway that sits in front of upstream providers (Ollama, OpenAI, Anthropic, &hellip;). Two feature profiles:</p>
+      <p>API gateway that sits in front of <code>ai_assistant</code> servers, or of other HTTP servers that speak the format of OpenAI. Two feature profiles:</p>
       <ul>
         <li><code>--features server-axum</code> &mdash; router + round-robin LB + session affinity + health checks + optional Bearer auth (V77 parity).</li>
         <li><code>--features "server-axum,security"</code> &mdash; full gateway with guardrails.</li>
@@ -397,11 +398,11 @@ cargo run --bin ai_cli --features full -- quality gates list</pre>
       <p><strong>Gateway middlewares</strong> (feature-gated by <code>security</code>):</p>
       <ul>
         <li>Per-key <strong>rate limiter</strong> (sliding window, <code>key:sha256(bearer) &rarr; sess &rarr; ip</code>)</li>
-        <li><strong>PII input/output</strong> filter via <code>guardrail_pipeline::PiiGuard</code></li>
+        <li><strong>PII input/output</strong> filter via <code>PiiGuard</code>: it <strong>blocks</strong> the request or the answer that contains personal data. It does not redact it, and turning on the input or the output turns on both</li>
         <li><strong>Toxicity</strong> filter (input + output) via <code>ToxicityGuard</code></li>
         <li><strong>Prompt-injection / attack</strong> guard via <code>AttackGuard</code></li>
         <li><strong>Budget enforcement</strong> via <code>DefaultCostMiddleware</code> (returns 429 <code>X-Reason: budget-exceeded</code>)</li>
-        <li><strong>LRU response cache</strong> &mdash; PII-safe: tainted responses are never stored</li>
+        <li><strong>LRU response cache</strong> &mdash; with the PII filter on, an answer with personal data is blocked and never stored</li>
         <li><strong>Append-only JSONL audit log</strong> with size + count rotation, symlink-safe open (<code>O_NOFOLLOW</code> on Unix, pre-check on Windows); API keys only logged as SHA-256 hash</li>
       </ul>
       <p><strong>Configuration</strong> via TOML file + CLI overrides:</p>
@@ -413,10 +414,10 @@ ai_proxy --config examples/ai_proxy.toml --dry-run
 
 # CLI overrides still work and win over the file
 ai_proxy --config ai_proxy.toml --port 9000 --disable-cache</code></pre>
-      <p><strong>New CLI flags (V78):</strong> <code>--config</code>, <code>--audit-log</code>, <code>--audit-max-files</code>, <code>--enable-pii-redaction</code>, <code>--disable-cache</code>, <code>--cost-snapshot</code>. <code>--dry-run</code> now validates the config and prints the merged middleware flag table.</p>
-      <p><strong>Deprecated:</strong> <code>--api-key</code> CLI flag (still works, warns &mdash; prefer <code>AI_PROXY_API_KEY</code> env var, which wins over both the config file and <code>--api-key</code>).</p>
-      <p><strong>Response headers:</strong> <code>X-Request-Id</code> on every response, <code>X-Cache: HIT|MISS</code> on <code>/v1/chat/completions</code>, <code>X-Reason</code> on 429 / 503.</p>
-      <p>Streaming (<code>stream: true</code>) and <code>/v1/embeddings</code> are passed through unmodified in V78 &mdash; full guardrail wiring over SSE/WebSocket is deferred to V80. See <code>docs/IMPROVEMENTS_V78.md</code> for the full design and the list of 13 security mitigations.</p>
+      <p><strong>Flags:</strong> <code>--config</code>, <code>--audit-log</code>, <code>--audit-max-files</code>, <code>--enable-pii-redaction</code>, <code>--disable-cache</code>, <code>--cost-snapshot</code>, <code>--trust-proxy</code>, <code>--routing-policy</code>, <code>--tls-cert</code>, <code>--tls-key</code>. <code>--enable-pii-redaction</code> puts a mark in place of the personal data of each request. <code>--dry-run</code> validates the config and prints the merged middleware flag table.</p>
+      <p><strong>Deprecated:</strong> <code>--api-key</code> CLI flag (still works, warns &mdash; prefer <code>AI_PROXY_API_KEY</code> env var, so that the key does not show in the process list; if both are given, <code>--api-key</code> wins).</p>
+      <p><strong>Response headers:</strong> <code>X-Request-Id</code> on every response, <code>X-Cache: HIT|MISS</code> on chat answers that are not streamed, <code>X-Reason</code> on 403 / 429 / 503.</p>
+      <p><strong>Streaming</strong> (<code>stream: true</code>): the same filters and the same budget; each sentence waits until it has been looked at. While there is any of them, a <code>POST</code> to a route other than chats, completions and embeddings is refused.</p>
     </div>
   </div>
 </section>
@@ -430,8 +431,9 @@ ai_proxy --config ai_proxy.toml --port 9000 --disable-cache</code></pre>
       <h4>ai_mcp_server <span class="tag-new">NEW V305</span></h4>
       <p>An MCP server over <strong>stdio</strong>, speaking newline-delimited JSON-RPC 2.0 &mdash;
       the transport Claude Desktop, Claude Code and the rest of the MCP ecosystem use to launch a
-      local server. It registers the library&rsquo;s real tool sets (tasks, config, benchmarks,
-      knowledge): 18 tools in a full build.</p>
+      local server. It registers the library&rsquo;s real tool sets: 22 tools in a full build (config, tasks, knowledge
+      and research), plus the tables you load. Benchmarks, events and containers stay off until you turn them on in
+      <code>mcp-publish.json</code>. The list is in the <a href="mcp_catalog.html">MCP catalogue</a>.</p>
       <pre>cargo run --bin ai_mcp_server --features tools -- --list-tools</pre>
       <p>Registering it with a client:</p>
       <pre>{ "mcpServers": { "ai_assistant": { "command": "ai_mcp_server", "args": [] } } }</pre>
@@ -463,13 +465,13 @@ ai_proxy --config ai_proxy.toml --port 9000 --disable-cache</code></pre>
       <p>egui-based desktop chat for everyday interactive use.</p>
 
       <h4>ai_gui-pro</h4>
-      <p>Power-user variant with prompt templates, multi-session tabs, and RAG inspection.</p>
+      <p>Extended variant, with workflow templates and a sessions panel.</p>
 
       <h4>ai_setup_gui</h4>
-      <p>Graphical setup wizard &mdash; guides through provider detection, API keys, and smoke tests.</p>
+      <p>Graphical setup, with tabs for setup, config, nodes, Docker, models, hardware and backup.</p>
 
       <h4>ai_logs_gui</h4>
-      <p>Desktop log viewer for distributed <code>ai_logs</code> streams.</p>
+      <p>Desktop viewer for the same local logs as <code>ai_logs</code>.</p>
     </div>
   </div>
 </section>
@@ -481,10 +483,10 @@ ai_proxy --config ai_proxy.toml --port 9000 --disable-cache</code></pre>
 
     <div class="group">
       <h4>ai_setup</h4>
-      <p>Terminal-based setup wizard. Covers provider detection, API key storage, and optional feature enablement.</p>
+      <p>Setup from the terminal: checks what is installed, writes a starter config with a provider and a model, and helps with the server, Docker, backups and models.</p>
 
       <h4>ai_optimize</h4>
-      <p>Configuration optimizer &mdash; analyzes a running deployment and suggests changes to squeeze more performance out of the current hardware/provider mix.</p>
+      <p>Asks a model questions whose answer you know, with different values of <code>temperature</code>, <code>top_p</code> and the reply limit, and says with which ones it gets more right.</p>
 
       <h4>ai_jobs <span class="tag-new">NEW V77</span></h4>
       <p>Cron-like job daemon. Loads a JSON manifest, validates cron expressions, and either lists, dry-runs, or executes the jobs on a 30-second tick.</p>
@@ -497,7 +499,7 @@ cargo run --bin ai_jobs --features scheduler -- run       examples/jobs.json</pr
       <p>Two runtime modes per job:</p>
       <ul>
         <li><code>delegated</code> <em>(default)</em> &mdash; shells out to <code>ai_cli</code> or any shell command. Always available.</li>
-        <li><code>embedded</code> &mdash; runs an in-process <code>AiAssistant</code> with access to RAG, tools, memory, and session state. Gated behind <code>--features full</code>.</li>
+        <li><code>embedded</code> &mdash; runs an in-process <code>AiAssistant</code> that keeps the session between jobs. It has no RAG, tools or memory. Gated behind <code>--features full</code>.</li>
       </ul>
 
       <p>The manifest is <strong>JSON</strong> (parallel schema to the core <code>scheduler</code> module, so no new Serde dependencies are pulled into the core crate):</p>
@@ -518,12 +520,12 @@ cargo run --bin ai_jobs --features scheduler -- run       examples/jobs.json</pr
     },
     {
       "id": "rag_daily_brief",
-      "name": "RAG-enhanced daily brief",
+      "name": "Daily brief",
       "cron": "0 8 * * 1-5",
       "runtime": "embedded",
       "session_id": "daily_brief",
       "type": "agent",
-      "task": "Generate today's daily brief using the team knowledge base"
+      "task": "Write three questions to open today's team meeting"
     }
   ]
 }</pre>
@@ -531,7 +533,7 @@ cargo run --bin ai_jobs --features scheduler -- run       examples/jobs.json</pr
       <div class="info-box success">
         <strong>Security properties:</strong>
         <ul>
-          <li>Per-job <code>timeout_secs</code> (default 60s) enforced via <code>Child::kill()</code>.</li>
+          <li>Per-job <code>timeout_secs</code> (default 60s) enforced via <code>Child::kill()</code>. An embedded job is only no longer waited for.</li>
           <li><code>MAX_JOBS = 1000</code> hard cap at load time.</li>
           <li><code>std::panic::catch_unwind</code> protects the daemon from job panics.</li>
           <li>Unknown providers downgrade to Ollama with a warning.</li>
@@ -541,7 +543,7 @@ cargo run --bin ai_jobs --features scheduler -- run       examples/jobs.json</pr
       </div>
 
       <h4>ai_logs</h4>
-      <p>Collector / aggregator for distributed logs produced by other binaries.</p>
+      <p>Lists, shows, follows and exports the JSONL logs of a local folder (<code>./logs</code> by default). It collects nothing over the network.</p>
     </div>
   </div>
 </section>
@@ -553,13 +555,13 @@ cargo run --bin ai_jobs --features scheduler -- run       examples/jobs.json</pr
 
     <div class="group">
       <h4>ai_virtual_mic</h4>
-      <p>Virtual microphone with configurable voice effects (anonymizer, distorter, snore detector, pitch shifter, &hellip;).</p>
+      <p>Voice effects for your microphone (anonymizer, distorter, snore detector, pitch shifter, &hellip;). It plays the result on an audio device you already have, such as VB-Cable: it does not create one.</p>
 
       <h4>ai_virtual_mic_host</h4>
-      <p>Host driver that other processes can use to send audio to the virtual mic.</p>
+      <p>A small TCP server that gives turns and priorities to the programs that want to use the mic. It carries no audio.</p>
 
       <h4>ai_virtual_cam</h4>
-      <p>Virtual camera with 19 video effects (blur, edge detect, sepia, &hellip;) and a small egui control panel.</p>
+      <p>Preview of your webcam with 19 video effects (blur, edge detect, sepia, &hellip;). It does not create a virtual camera device yet.</p>
     </div>
   </div>
 </section>
@@ -571,7 +573,7 @@ cargo run --bin ai_jobs --features scheduler -- run       examples/jobs.json</pr
 
     <div class="group">
       <h4>kpkg_tool</h4>
-      <p>Create, read, and verify encrypted knowledge packages (<code>.kpkg</code>) used by the RAG pipeline. AES-256-GCM with optional signatures.</p>
+      <p>Create, list, inspect and extract encrypted knowledge packages (<code>.kpkg</code>). AES-256-GCM; they are not signed.</p>
     </div>
   </div>
 </section>
@@ -583,7 +585,7 @@ cargo run --bin ai_jobs --features scheduler -- run       examples/jobs.json</pr
 
     <div class="group">
       <h4>ai_gpu_share</h4>
-      <p>CLI for participating in an <code>ai_assistant</code> GPU sharing network (credit system, dynamic pricing, collusion detection). Requires <code>full</code> + <code>gpu-sharing</code>.</p>
+      <p>CLI for the local state of the GPU sharing design: identity, config and credits. It does not join any network or serve inference yet. Requires <code>full</code> + <code>gpu-sharing</code>.</p>
     </div>
   </div>
 </section>
@@ -616,20 +618,19 @@ cargo run --bin ai_jobs --features scheduler -- run       examples/jobs.json</pr
     <p class="section-sub">
       V96 introduces three on-device learning subsystems &mdash; Skill Forge,
       Fragment Synthesis, and Feedback Loop &mdash; each persisting state as an
-      append-only Blake3 hash-chained JSONL. Every subsystem ships a matched pair
+      Blake3 hash-chained ledger in memory, which your program writes out as JSONL. Every subsystem ships a matched pair
       of auditor binaries: a headless CLI for CI/scripting and an egui dashboard
-      for interactive review. All six honour the global freeze switch and verify
-      chain integrity on demand.
+      for interactive review. All six verify the chain on demand.
     </p>
 
     <div class="group">
       <h4>ai_skills <span class="tag-new">NEW V96</span></h4>
       <p>Read-only auditor for the Skill Forge registry. Lists skills in a directory, inspects a single <code>.skill.json</code>, verifies content + WASM Blake3 hashes, verifies the <code>SkillLedger</code> chain, or exports a skill bundle for offline review.</p>
       <span class="code-label bash">bash</span>
-<pre>ai_skills list &lt;SKILLS_DIR&gt;
+<pre>ai_skills list --dir &lt;SKILLS_DIR&gt;
 ai_skills inspect &lt;SKILL.skill.json&gt;
 ai_skills ledger-verify &lt;LEDGER_JSONL&gt;
-ai_skills export &lt;SKILL.skill.json&gt; &lt;OUT_DIR&gt;</pre>
+ai_skills export &lt;SKILL.skill.json&gt; --out &lt;BUNDLE.json&gt;</pre>
 
       <h4>ai_skills_gui <span class="tag-new">NEW V96</span></h4>
       <p>Desktop companion to <code>ai_skills</code>. Browses a directory of skills, shows metadata, live-verifies hashes, and renders the ledger chain with colour-coded integrity status.</p>
@@ -645,7 +646,7 @@ ai_prompt_synth arms-summary   &lt;LEDGER_JSONL&gt;</pre>
       <p>Dashboard that replays a fragment ledger into per-cluster + per-arm views: selection counts, mean reward, retirement status, and per-arm reward-history sparklines.</p>
 
       <h4>ai_feedback <span class="tag-new">NEW V96</span></h4>
-      <p>Read-only auditor for the <code>FeedbackDispatcher</code> <code>DispatchLedger</code> and <code>RetractionLedger</code>. Aggregates per-sink dispatch / failure counts and drop-reason stats (including the <code>InsufficientSources</code> reward-hacking gate), and lists the full GDPR-style retraction trail.</p>
+      <p>Read-only auditor for the <code>FeedbackDispatcher</code> <code>DispatchLedger</code> and <code>RetractionLedger</code>. Aggregates per-sink dispatch / failure counts and drop-reason stats (including the <code>insufficient_sources</code> reward-hacking gate), and lists the full GDPR-style retraction trail.</p>
       <span class="code-label bash">bash</span>
 <pre>ai_feedback ledger-show     &lt;DISPATCH_JSONL&gt; [--last N]
 ai_feedback ledger-verify   &lt;DISPATCH_JSONL&gt;
@@ -671,9 +672,9 @@ ai_breeder compare-runs      &lt;CKPT_A&gt; &lt;CKPT_B&gt;</pre>
       <div class="info-box success">
         <strong>Shared contract across all auditable subsystems:</strong>
         <ul>
-          <li>Append-only JSONL with Blake3 <code>prev_hash &rarr; this_hash</code> chain.</li>
-          <li>Optional Ed25519 signatures via the <code>DispatchSigner</code> trait (default: <code>NoopDispatchSigner</code>).</li>
-          <li>Global freeze switch honoured by every learner (<code>set_frozen(true)</code> short-circuits ingestion).</li>
+          <li>Records with a Blake3 <code>prev_hash_hex &rarr; self_hash_hex</code> chain.</li>
+          <li>Ed25519 signatures in Skill Forge. The others define a trait for signing and only bring a signer that does nothing.</li>
+          <li>Each learner has its own <code>set_frozen(true)</code>, which stops it from learning.</li>
           <li>Each subsystem has its own event enum, but the ledger record layout is uniform &mdash; so one mental model audits all three.</li>
         </ul>
       </div>
@@ -686,8 +687,8 @@ ai_breeder compare-runs      &lt;CKPT_A&gt; &lt;CKPT_B&gt;</pre>
   <div class="container">
     <h2 class="section-title">Library Artifacts <span style="font-size:0.7em; color:var(--accent);">(V79, new)</span></h2>
     <p class="section-sub">
-      Beyond the binaries, V79 ships <code>ai_assistant</code> itself as a shared
-      <strong>and</strong> static library via the new <code>ffi</code> Cargo feature.
+      Beyond the binaries, <code>ai_assistant</code> itself builds as a shared
+      <strong>and</strong> static library with the <code>ffi</code> Cargo feature.
       Downstream C / C++ / C# / Unity / Unreal / Bevy consumers can link directly
       against these outputs without cargo or Rust tooling.
     </p>
@@ -714,10 +715,9 @@ ai_breeder compare-runs      &lt;CKPT_A&gt; &lt;CKPT_B&gt;</pre>
     <pre>cargo build --features ffi --profile release-fast</pre>
 
     <div class="info-box">
-      The profile <code>release-fast</code> is recommended because the default
-      <code>release</code> profile uses <code>panic = "abort"</code>, which turns the FFI's
-      <code>catch_unwind</code> panic boundary into a no-op. <code>build.rs</code> emits a
-      <code>cargo:warning</code> if it detects the dangerous combo.
+      <code>release</code> and <code>release-fast</code> both unwind on a panic, which is what the
+      <code>catch_unwind</code> boundary of the FFI needs; <code>release-fast</code> compiles sooner.
+      Do not use <code>release-protected</code> here: it aborts, and a panic would close your program.
     </div>
 
     <p>
@@ -725,11 +725,11 @@ ai_breeder compare-runs      &lt;CKPT_A&gt; &lt;CKPT_B&gt;</pre>
       <code>build.rs</code> via <code>cbindgen</code>) declares:
     </p>
     <ul>
-      <li><strong>20</strong> <code>extern "C"</code> functions
+      <li><strong>23</strong> <code>extern "C"</code> functions
           (<code>ai_assistant_new</code>, <code>ai_assistant_send_message</code>, &hellip;)</li>
       <li><strong>9</strong> return-code <code>extern const int</code> statics
           (<code>AI_OK</code>, <code>AI_ERR_NULL_PTR</code>, &hellip;)</li>
-      <li>Flat <code>AiProviderKind</code> C enum (17 variants)</li>
+      <li>Flat <code>AiProviderKind</code> C enum (18 variants)</li>
       <li>Opaque <code>struct AiAssistantHandle</code></li>
     </ul>
 

@@ -19,7 +19,8 @@
   </dl>
 
   <h2>Purpose</h2>
-  <p>Graphical setup wizard &mdash; guides first-time users through provider detection, API-key entry, and smoke tests. Graphical sibling of <a href="ai_setup.html"><code>ai_setup</code></a>.</p>
+  <p>Graphical setup, with tabs for setup, configuration, nodes, Docker, models, hardware and backup. Graphical sibling of <code>ai_setup</code>.</p>
+  <p>The configuration tab shows thirteen settings. Saving writes the ones you changed and leaves the rest of the file as it is, comments included. An API key typed there is written in the file as plain text. Deleting a model and restoring a backup ask first.</p>
 
   <h2>Build</h2>
   <pre><code>cargo build --release --bin ai_setup_gui --features gui</code></pre>

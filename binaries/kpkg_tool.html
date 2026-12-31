@@ -19,7 +19,7 @@
   </dl>
 
   <h2>Purpose</h2>
-  <p>Create, read, inspect, and extract encrypted knowledge packages (<code>.kpkg</code>) used by the RAG pipeline. Uses AES-256-GCM and supports optional Ed25519 signatures for tamper evidence.</p>
+  <p>Create, list, inspect and extract encrypted knowledge packages (<code>.kpkg</code>) for the knowledge search. AES-256-GCM; the packages are not signed. From a folder it takes the <code>.md</code> and <code>.txt</code> files.</p>
 
   <h2>Build</h2>
   <pre><code>cargo build --release --bin kpkg_tool --features rag</code></pre>
@@ -30,7 +30,7 @@
     <tbody>
       <tr><td><code>create</code></td><td>Build a <code>.kpkg</code> from a directory</td></tr>
       <tr><td><code>list</code></td><td>List entries in a package</td></tr>
-      <tr><td><code>inspect</code></td><td>Show metadata + signature info</td></tr>
+      <tr><td><code>inspect</code></td><td>Show the metadata</td></tr>
       <tr><td><code>extract</code></td><td>Decrypt a package into a directory</td></tr>
     </tbody>
   </table>

@@ -29,7 +29,7 @@
 ai_acp_audit show   &lt;FILE&gt;
 ai_acp_audit audit  [--dir D] [--strict]</code></pre>
 
-  <p>Default <code>--dir</code>: <code>./.ai_assistant/acp_logs</code>. <code>--strict</code> makes <code>audit</code> exit 1 on any breach &mdash; drops directly into CI as a regression gate.</p>
+  <p>Default <code>--dir</code>: <code>./.ai_assistant/acp_logs</code>. <code>--strict</code> makes <code>audit</code> exit 1 on any breach, when part of the logs could not be read and when there is nothing to judge &mdash; drops directly into CI as a regression gate.</p>
 
   <h2>SLO targets</h2>
   <ul>

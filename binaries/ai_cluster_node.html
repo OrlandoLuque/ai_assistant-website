@@ -19,18 +19,24 @@
   </dl>
 
   <h2>Purpose</h2>
-  <p>Spawns a distributed node that joins a QUIC mesh for cluster-wide RAG, agent federation, and CRDT-based shared memory. Multiple nodes gossip state via a Kademlia DHT and stay eventually consistent.</p>
+  <p>Starts one node of a cluster. The nodes join over QUIC through a list of peers and a join token, find each other and check who is alive. The shared counters are not merged between nodes yet, and there is no distributed search or agent pool in this binary.</p>
 
   <h2>Build</h2>
   <pre><code>cargo build --release --bin ai_cluster_node --features "full,server-cluster"</code></pre>
 
   <h2>Usage</h2>
-  <pre><code># First node
-ai_cluster_node --node-id node1 --port 8091 --quic-port 9001
+  <pre><code># First node: makes the CA of the cluster in ./ca
+ai_cluster_node --node-id node1 --host 0.0.0.0 --port 8091 --quic-port 9001 \
+    --ca-dir ./ca --join-token "$AI_JOIN_TOKEN"
 
-# Joining node (bootstrap from a known peer)
-ai_cluster_node --node-id node2 --port 8092 --quic-port 9002 \
-    --bootstrap-peers 192.168.1.10:9001</code></pre>
+# Another machine, with ca.der and ca_key.der copied to ./ca
+ai_cluster_node --node-id node2 --host 0.0.0.0 --port 8092 --quic-port 9002 \
+    --ca-dir ./ca --join-token "$AI_JOIN_TOKEN" --bootstrap-peers 192.168.1.10:9001</code></pre>
+  <ul>
+    <li><code>--host</code> is where HTTP and QUIC listen, <code>127.0.0.1</code> by default.</li>
+    <li>Two nodes accept each other if the same CA signed their certificates. Without <code>--ca-dir</code> each one makes its own and stays alone. Whoever has <code>ca_key.der</code> can add nodes: keep it as a password.</li>
+    <li><code>--assistant-config</code> is a TOML or JSON file with the provider and the model.</li>
+  </ul>
 
   <h2>See also</h2>
   <ul>

@@ -262,7 +262,7 @@ footer {
       <h3>Enable the feature flag</h3>
       <span class="code-label toml">Cargo.toml</span>
       <pre>[dependencies]
-ai_assistant = { version = "0.2.23", features = ["prompt-fragments"] }</pre>
+ai_assistant = { git = "https://github.com/OrlandoLuque/ai_assistant", features = ["prompt-fragments"] }</pre>
     </div>
 
     <div class="step">
@@ -467,19 +467,19 @@ println!("{}", rec.justification);
       Command-line equivalent:
     </p>
     <p class="code-label bash">bash</p>
-<pre>ai_cli butler recommend-prompt --intent "help me refactor this Rust codebase and add tests"</pre>
+<pre># ai_cli built with --features "butler,prompt-fragments": prompt-fragments is not in `full`
+ai_cli butler recommend-prompt --intent "help me refactor this Rust codebase and add tests"</pre>
     <p class="section-sub" style="margin-top:16px;">
       Keyword dispatch picks the preset (research / code / RAG / autonomous /
       chat), with a project-type fallback. Extras overlay on top:
-      <code>git_commit_conventions</code> when a VCS is detected,
-      <code>rust_idioms</code> for Rust projects, and the platform shell notes
+      <code>git_commit_conventions</code> when a VCS is detected and <code>rust_idioms</code> for Rust projects, if the preset does not have them already, and the platform shell notes
       (the fragment self-gates by host OS, so overlaying both
       <code>windows_shell_note</code> and <code>unix_shell_note</code> is safe).
     </p>
     <div class="info-box success">
       <strong>Example output.</strong> &ldquo;Recommended preset: CodeDeveloper.
-      Reasons: intent mentions coding / development; git repository detected →
-      add git_commit_conventions; Rust project detected → add rust_idioms.&rdquo;
+      Extras: windows_shell_note, unix_shell_note.&rdquo; That preset already has the git and Rust fragments,
+      so they are not added twice.
     </div>
   </div>
 </section>

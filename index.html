@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ai-assistant.runawaybrains.com/">
 <meta property="og:title" content="ai_assistant — One Binary. Complete AI Infrastructure.">
-<meta property="og:description" content="A single Rust crate that replaces 5-10 Python/Node services. LLM orchestration, RAG, multi-agent, security, streaming, and distributed computing. 591K LoC, 9,400 tests, 99 feature flags.">
+<meta property="og:description" content="A single Rust crate that replaces 5-10 Python/Node services. LLM orchestration, RAG, multi-agent, security, streaming, and distributed computing. 605K LoC, 9,400 tests, 99 feature flags.">
 <meta property="og:image" content="https://ai-assistant.runawaybrains.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -30,7 +30,7 @@
 <meta name="twitter:image" content="https://ai-assistant.runawaybrains.com/og-image.png">
 
 <!-- General SEO -->
-<meta name="description" content="ai_assistant: A complete AI infrastructure library in Rust. LLM orchestration, RAG, multi-agent, security, streaming, distributed computing. 591K LoC, 99 feature flags, 19 LLM providers. PolyForm Noncommercial License.">
+<meta name="description" content="ai_assistant: A complete AI infrastructure library in Rust. LLM orchestration, RAG, multi-agent, security, streaming, distributed computing. 605K LoC, 99 feature flags, 19 LLM providers. PolyForm Noncommercial License.">
 <style>
 /* ── Theme Variables ──────────────────────────────────────── */
 :root {
@@ -368,26 +368,26 @@ footer {
     <p class="tagline">
       A single Rust crate that replaces 5&ndash;10 Python/Node services.
       LLM orchestration, RAG, multi-agent, security, streaming, and distributed
-      computing &mdash; compiled to one static binary.
+      computing &mdash; compiled to native executables.
     </p>
     <p class="sub-tagline">
       No Python. No Node. No Docker compose with 12 services.
-      Just <code style="background:var(--surface);padding:2px 8px;border-radius:4px;font-size:0.85em;">cargo build --release</code> and deploy.
+      Just <code style="background:var(--surface);padding:2px 8px;border-radius:4px;font-size:0.85em;">cargo build --release</code> and a model to talk to.
     </p>
     <div class="stat-row">
-      <div class="stat-badge"><span class="num">591K</span><span class="label">Lines of Rust</span></div>
-      <div class="stat-badge"><span class="num">582</span><span class="label">Source Files</span></div>
+      <div class="stat-badge"><span class="num">605K</span><span class="label">Lines of Rust</span></div>
+      <div class="stat-badge"><span class="num">588</span><span class="label">Source Files</span></div>
       <div class="stat-badge"><span class="num">9,400</span><span class="label">Tests</span></div>
       <div class="stat-badge"><span class="num">99</span><span class="label">Feature Flags</span></div>
       <div class="stat-badge"><span class="num">55</span><span class="label">Examples</span></div>
-      <div class="stat-badge"><span class="num">42</span><span class="label">Benchmarks</span></div>
+      <div class="stat-badge"><span class="num">49</span><span class="label">Benchmarks</span></div>
     </div>
     <div class="experimental-banner">
       <strong>Status: Experimental</strong> &mdash;
       It compiles and passes 9,400 tests, and it has never run in production or had an external
       user. Treat every capability as unproven in the field.
       <br><br>
-      <strong>What there is instead of a promise:</strong> <strong>17 automated gates</strong> in
+      <strong>What there is instead of a promise:</strong> <strong>19 automated gates</strong> in
       CI that hold the documentation to the code &mdash; every documented <code>ai_cli</code> flag
       is accepted by the binary, every example import names a type that exists, every intra-doc
       link resolves &mdash; plus
@@ -426,7 +426,7 @@ footer {
         <h3 style="font-size: 1.2rem; color: var(--text-bright); margin-bottom: 12px;">Open the app and talk</h3>
         <p style="color: var(--text-dim); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px;">
           Double-click <strong>ai_gui</strong>. It auto-detects your local LLM (Ollama, LM Studio),
-          shows available models, and you start chatting. No terminal, no config files, no API keys.
+          shows available models, and you start chatting. No terminal, no config files, no API keys, once you have a local model.
           Load documents for context, switch models mid-conversation, save sessions.
         </p>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -442,7 +442,7 @@ footer {
         <p style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; margin-bottom: 8px;">I'm building an app</p>
         <h3 style="font-size: 1.2rem; color: var(--text-bright); margin-bottom: 12px;">Start the server, call it from any language</h3>
         <p style="color: var(--text-dim); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px;">
-          Run <strong>ai_assistant_server</strong> &mdash; you get an OpenAI-compatible HTTP API on port 8090.
+          Run <strong>ai_assistant_server</strong> &mdash; you get an HTTP API on port 8090, with the basic chat format of OpenAI.
           Use it from Python, Java, Node.js, Go, C#, curl, or any HTTP client.
           No Rust in your project. Just change <code>base_url</code> to <code>localhost:8090</code> in your existing OpenAI SDK code.
         </p>
@@ -457,14 +457,14 @@ footer {
       <!-- ── PERSONA 3: Researcher ─────────────────────────── -->
       <a href="guide_research.html" class="persona-card" style="border-top: 4px solid var(--cyan);">
         <p style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cyan); font-weight: 700; margin-bottom: 8px;">I'm a researcher</p>
-        <h3 style="font-size: 1.2rem; color: var(--text-bright); margin-bottom: 12px;">Search papers, verify claims, export BibTeX</h3>
+        <h3 style="font-size: 1.2rem; color: var(--text-bright); margin-bottom: 12px;">Search papers, export BibTeX</h3>
         <p style="color: var(--text-dim); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px;">
-          Search arXiv, Semantic Scholar, and PubMed with one command. Generate a verified literature
-          review &mdash; the anti-hallucination pipeline checks every claim against the source papers.
-          Export citations as BibTeX. No other framework does this.
+          Search arXiv, Semantic Scholar, PubMed, OpenAlex and Crossref with one command, and choose which with
+          <code>--providers</code>. Get the papers grouped by field, with their bibliography in BibTeX. It lists
+          them; checking a text against its sources is another command, <code>verify</code>.
         </p>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(6,182,212,0.12); color: var(--cyan);">3 academic APIs</span>
+          <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(6,182,212,0.12); color: var(--cyan);">5 academic APIs</span>
           <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(6,182,212,0.12); color: var(--cyan);">Anti-hallucination</span>
           <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(6,182,212,0.12); color: var(--cyan);">BibTeX export</span>
         </div>
@@ -474,16 +474,16 @@ footer {
       <!-- ── PERSONA 4: Team / Infra lead ──────────────────── -->
       <a href="binaries.html" class="persona-card" style="border-top: 4px solid var(--pink);">
         <p style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pink); font-weight: 700; margin-bottom: 8px;">I run infrastructure for a team</p>
-        <h3 style="font-size: 1.2rem; color: var(--text-bright); margin-bottom: 12px;">Deploy, scale, and protect</h3>
+        <h3 style="font-size: 1.2rem; color: var(--text-bright); margin-bottom: 12px;">Deploy and protect</h3>
         <p style="color: var(--text-dim); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px;">
-          Put <strong>ai_proxy</strong> in front for rate limiting, PII redaction, budget caps, and audit logging.
-          Scale with <strong>ai_cluster_node</strong> &mdash; nodes auto-discover, sync via CRDTs over QUIC/TLS 1.3.
-          Let <strong>butler</strong> scan your environment and <strong>ai_optimize</strong> auto-tune your config with a multi-armed bandit.
+          Put <strong>ai_proxy</strong> in front for rate limiting, PII filtering, budget caps, and audit logging, each switched on in its configuration.
+          Join machines with <strong>ai_cluster_node</strong> &mdash; nodes find each other on the LAN over QUIC/TLS 1.3.
+          Let <strong>butler</strong> look at your environment and suggest changes.
         </p>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(236,72,153,0.12); color: var(--pink);">RBAC + PII + audit</span>
-          <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(236,72,153,0.12); color: var(--pink);">Auto-scaling cluster</span>
-          <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(236,72,153,0.12); color: var(--pink);">Auto-tuning</span>
+          <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(236,72,153,0.12); color: var(--pink);">PII + budget + audit</span>
+          <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(236,72,153,0.12); color: var(--pink);">Multi-node cluster</span>
+          <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(236,72,153,0.12); color: var(--pink);">Configuration advice</span>
         </div>
         <span class="persona-cta" style="color: var(--pink);">Binary Catalogue &rarr;</span>
       </a>
@@ -494,13 +494,12 @@ footer {
         <h3 style="font-size: 1.2rem; color: var(--text-bright); margin-bottom: 12px;">One crate, 99 feature flags, full control</h3>
         <p style="color: var(--text-dim); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px;">
           Add <code>ai_assistant</code> to your <code>Cargo.toml</code>. Pick only the features you need &mdash;
-          providers, RAG, agents, verification, research, distributed. Compile-time dead code elimination.
-          Type-safe API. 9,400 tests. Zero <code>.unwrap()</code> in production code.
+          providers, RAG, agents, verification, research, distributed. Type-safe API. 9,400 tests.
         </p>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(139,92,246,0.12); color: var(--accent2);">99 feature flags</span>
           <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(139,92,246,0.12); color: var(--accent2);">Type-safe</span>
-          <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(139,92,246,0.12); color: var(--accent2);">Zero overhead</span>
+          <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(139,92,246,0.12); color: var(--accent2);">Compile what you use</span>
         </div>
         <span class="persona-cta" style="color: var(--accent2);">Developer Guide &rarr;</span>
       </a>
@@ -508,8 +507,7 @@ footer {
     </div>
 
     <p style="text-align: center; margin-top: 32px; font-size: 0.92rem; color: var(--text-dim);">
-      Not sure where to start? Run <code style="font-size: 0.85em;">ai_setup</code> &mdash; it scans your environment,
-      detects providers, and writes your config in 30 seconds. &nbsp;
+      Not sure where to start? Run <code style="font-size: 0.85em;">ai_setup</code> &mdash; it looks for the engines you have and writes a first configuration. &nbsp;
       <a href="quickstart.html">Full Quickstart &rarr;</a>
     </p>
   </div>
@@ -539,14 +537,14 @@ footer {
     </div>
     <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">
       <strong>Note:</strong> The crates.io package (<code>ai_assistant_core</code>) contains only basic LLM provider integration.
-      The full project (591K LoC, RAG, multi-agent, distributed, autonomous, etc.) is on GitHub.
+      The full project (605K LoC, RAG, multi-agent, distributed, autonomous, etc.) is on GitHub.
     </p>
 
-    <h3 style="margin-top:40px; font-size:1.1rem; color:var(--text);">6 of 37 Included Binaries <span style="font-size:0.8rem; color:var(--text-muted); font-weight:400;">&mdash; <a href="binaries.html">see all 37 &rarr;</a></span></h3>
+    <h3 style="margin-top:40px; font-size:1.1rem; color:var(--text);">6 of the 42 Binaries <span style="font-size:0.8rem; color:var(--text-muted); font-weight:400;">&mdash; <a href="binaries.html">see all &rarr;</a></span></h3>
     <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">
-      The full project includes 20 ready-to-run executables. Download them from
-      <a href="https://github.com/OrlandoLuque/ai_assistant/releases">GitHub Releases</a>
-      or build from source with <code>cargo build --release</code>.
+      <a href="https://github.com/OrlandoLuque/ai_assistant/releases">GitHub Releases</a> has fourteen of them built
+      for Windows, <code>ai_cli</code>, <code>ai_setup</code> and <code>ai_proxy</code> among them. The rest are built from source, each with
+      <code>cargo build --release --bin &lt;name&gt;</code>.
     </p>
     <div class="link-grid">
       <div class="link-card" style="border-color: var(--green);">
@@ -567,7 +565,7 @@ footer {
         <img class="icon-img" src="favicons/server.svg" alt="">
         <div class="info">
           <h4>ai_assistant_server</h4>
-          <p>Start the server, use it from any language. OpenAI-compatible API &mdash; works with Python, Node.js, curl, Continue.dev, and Cursor.</p>
+          <p>Start the server, use it from any language. The basic chat format of OpenAI, from Python, Node.js, curl or any HTTP client.</p>
         </div>
       </div>
       <div class="link-card" style="border-color: var(--accent2);">
@@ -581,14 +579,14 @@ footer {
         <img class="icon-img" src="favicons_refined/setup_gui.svg" alt="">
         <div class="info">
           <h4>ai_setup</h4>
-          <p>Guided setup wizard. Auto-detects Ollama, LM Studio, and cloud APIs. Writes your config in 30 seconds &mdash; zero manual editing.</p>
+          <p>Looks for the engines you have, helps you install one, and writes a first configuration. Check the model name in it.</p>
         </div>
       </div>
       <div class="link-card" style="border-color: var(--red);">
         <img class="icon-img" src="favicons/shield.svg" alt="">
         <div class="info">
           <h4>ai_proxy</h4>
-          <p>Production API gateway with rate limiting, PII detection, toxicity filtering, budget caps, and audit logging. Deploy in front of any LLM.</p>
+          <p>API gateway with rate limiting, PII detection, toxicity filtering, budget caps, and audit logging, each one optional. For servers that speak the format of OpenAI.</p>
         </div>
       </div>
     </div>
@@ -597,23 +595,17 @@ footer {
     <p style="color:var(--text-dim); margin-bottom:16px;">Use the library directly from Rust, or connect to the server from any language.</p>
 
     <h4 style="margin-top:24px; color:var(--cyan);">Rust &mdash; Using the Library</h4>
-    <pre style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px; overflow-x:auto; font-size:0.85rem; line-height:1.5;"><code>use ai_assistant::{AiAssistant, AiConfig, AiProvider};
+    <pre style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px; overflow-x:auto; font-size:0.85rem; line-height:1.5;"><code>use ai_assistant::{AiAssistant, AiProvider};
 
-let config = AiConfig {
-    provider: AiProvider::Ollama,
-    selected_model: "llama3.2:1b".to_string(),
-    ollama_url: "http://localhost:11434".to_string(),
-    ..Default::default()
-};
+fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    let mut assistant = AiAssistant::new();
+    assistant.config.provider = AiProvider::Ollama;
+    assistant.config.selected_model = "llama3.2:1b".to_string();
+    assistant.set_system_prompt("You are a helpful assistant.");
 
-let mut assistant = AiAssistant::new();
-assistant.load_config(config);
-assistant.set_system_prompt("You are a helpful assistant.");
-assistant.fetch_models();
-assistant.send_message_simple("What is Rust?".to_string());
-
-for msg in &amp;assistant.conversation {
-    println!("[{}] {}", msg.role, msg.content);
+    let answer = assistant.generate_sync("What is Rust?".to_string(), "")?;
+    println!("{answer}");
+    Ok(())
 }</code></pre>
 
     <h4 style="margin-top:24px; color:var(--yellow);">Python &mdash; Using the Server</h4>
@@ -621,17 +613,14 @@ for msg in &amp;assistant.conversation {
 
 BASE = "http://localhost:8090"
 
-# Simple chat with system prompt
+# Simple chat with extra instructions
 r = requests.post(f"{BASE}/chat", json={
-    "messages": [
-        {"role": "system", "content": "You are a concise assistant."},
-        {"role": "user", "content": "What is Rust?"},
-    ],
-    "temperature": 0.3,
+    "message": "What is Rust?",
+    "system_prompt": "You are a concise assistant.",
 })
-print(r.json()["response"])
+print(r.json()["content"])
 
-# Or use the OpenAI SDK — our server is a drop-in replacement!
+# Or use the OpenAI SDK — the server takes its basic chat format
 from openai import OpenAI
 client = OpenAI(base_url="http://localhost:8090/v1", api_key="not-needed")
 
@@ -646,22 +635,19 @@ print(response.choices[0].message.content)</code></pre>
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
-    messages: [
-      { role: "system", content: "Reply in one sentence." },
-      { role: "user", content: "What is WebAssembly?" },
-    ],
-    temperature: 0.5,
+    message: "What is WebAssembly?",
+    system_prompt: "Reply in one sentence.",
   }),
 });
 const data = await r.json();
-console.log(data.response);</code></pre>
+console.log(data.content);</code></pre>
 
     <h4 style="margin-top:24px; color:var(--pink);">curl</h4>
     <pre style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px; overflow-x:auto; font-size:0.85rem; line-height:1.5;"><code>curl -X POST http://localhost:8090/chat \
   -H "Content-Type: application/json" \
-  -d '{"messages": [{"role": "user", "content": "Hello!"}]}'
+  -d '{"message": "Hello!"}'
 
-# OpenAI-compatible endpoint (works with Continue.dev, Cursor, LangChain...)
+# The same, in the format of OpenAI
 curl -X POST http://localhost:8090/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{"model": "llama3.2:1b", "messages": [{"role": "user", "content": "Hi!"}]}'</code></pre>
@@ -696,33 +682,33 @@ curl -X POST http://localhost:8090/v1/chat/completions \
           <li>Local LLM via Ollama / LM Studio / llama.cpp (incl. the PrismML fork, needed for ternary Bonsai; 1-bit is upstream)</li>
           <li>GGUF auto-downloader with zero-copy Ollama hard-link registration (V102)</li>
           <li>Conversational memory with persistence</li>
-          <li>FreshContext: auto-generated session summaries for LLM continuity</li>
+          <li>FreshContext: sends the knowledge and memory that matter instead of the whole history</li>
           <li>Document ingestion (PDF, DOCX, HTML, code)</li>
-          <li>MCP knowledge tools for structured context injection</li>
-          <li>Zero telemetry, zero network calls</li>
+          <li>MCP tools to search your knowledge base</li>
+          <li>No telemetry. The programs ask GitHub whether there is a newer version; your conversations go only to the model you choose</li>
         </ul>
       </div>
 
       <div class="card">
         <span class="card-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><rect x="8" y="10" width="16" height="18" rx="1" fill="none" stroke="#34d399" stroke-width="1.5"/><line x1="8" y1="8" x2="24" y2="8" stroke="#34d399" stroke-width="2" stroke-linecap="round"/><rect x="11" y="13" width="3" height="3" rx=".5" fill="#34d399" opacity=".5"/><rect x="18" y="13" width="3" height="3" rx=".5" fill="#34d399" opacity=".5"/><rect x="11" y="19" width="3" height="3" rx=".5" fill="#34d399" opacity=".5"/><rect x="18" y="19" width="3" height="3" rx=".5" fill="#34d399" opacity=".5"/><rect x="14" y="24" width="4" height="4" rx=".5" fill="#34d399" opacity=".7"/></svg></span>
         <h3>Enterprise RAG Platform</h3>
-        <p>Production-grade Retrieval-Augmented Generation with 5-tier adaptive routing, 7 vector DB backends, and built-in guardrails.</p>
+        <p>Search in your documents by words (BM25 over SQLite), with embeddings if you turn them on. The rest is in the library for your program to connect.</p>
         <ul>
-          <li>Self-RAG, CRAG, Graph RAG, RAPTOR</li>
-          <li>PII detection, toxicity filtering, RBAC</li>
-          <li>Multi-provider fallback (OpenAI, Anthropic, Gemini, Bedrock, Azure OpenAI)</li>
-          <li>Audit logging, OpenTelemetry traces</li>
+          <li>Self-RAG, CRAG, Graph RAG, RAPTOR and 9 vector stores, as pieces of the library</li>
+          <li>PII and toxicity filters you turn on; an RBAC module your program calls</li>
+          <li>Fallback between providers, in the order you say</li>
+          <li>Audit log in ai_proxy; an OpenTelemetry exporter you can attach</li>
         </ul>
       </div>
 
       <div class="card">
         <span class="card-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><circle cx="16" cy="8" r="3" fill="#2dd4bf"/><circle cx="7" cy="20" r="3" fill="#2dd4bf" opacity=".7"/><circle cx="25" cy="20" r="3" fill="#2dd4bf" opacity=".7"/><line x1="16" y1="11" x2="7" y2="17" stroke="#2dd4bf" stroke-width="1.2" opacity=".5"/><line x1="16" y1="11" x2="25" y2="17" stroke="#2dd4bf" stroke-width="1.2" opacity=".5"/><line x1="10" y1="20" x2="22" y2="20" stroke="#2dd4bf" stroke-width="1.2" opacity=".5"/><circle cx="16" cy="26" r="2" fill="#2dd4bf" opacity=".5"/><line x1="7" y1="23" x2="16" y2="26" stroke="#2dd4bf" stroke-width=".8" opacity=".3"/><line x1="25" y1="23" x2="16" y2="26" stroke="#2dd4bf" stroke-width=".8" opacity=".3"/></svg></span>
         <h3>Distributed AI Cluster</h3>
-        <p>Horizontal scaling without Redis, Kafka, or Kubernetes. Built-in CRDTs, Kademlia DHT, MapReduce, and QUIC/TLS 1.3 transport.</p>
+        <p>The pieces to work on several machines without Redis, Kafka, or Kubernetes: CRDTs, Kademlia DHT, MapReduce, and QUIC/TLS 1.3 transport.</p>
         <ul>
           <li>Conflict-free replicated data types (CRDTs)</li>
-          <li>P2P discovery, anti-entropy sync</li>
-          <li>Distributed task execution</li>
+          <li>Peer discovery on the LAN, comparison and exchange of data between nodes</li>
+          <li>MapReduce over the nodes that register the job</li>
           <li>No external infrastructure required</li>
         </ul>
       </div>
@@ -730,35 +716,35 @@ curl -X POST http://localhost:8090/v1/chat/completions \
       <div class="card">
         <span class="card-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><path d="M18 4 L10 17 L15 17 L13 28 L23 14 L17 14 Z" fill="#f59e0b" stroke="#f59e0b" stroke-width=".5" stroke-linejoin="round"/></svg></span>
         <h3>AI-Powered Application Backend</h3>
-        <p>Drop-in OpenAI-compatible HTTP server with SSE streaming, authentication, rate limiting, and gzip compression out of the box.</p>
+        <p>HTTP server with the basic chat format of OpenAI, streaming on /chat/stream, gzip, and authentication when you give it a key.</p>
         <ul>
           <li>REST API with /api/v1/ versioning</li>
           <li>SSE streaming (POST /chat/stream)</li>
           <li>WebSocket chat endpoint (/ws)</li>
-          <li>TLS, CORS, Prometheus /metrics</li>
+          <li>CORS, Prometheus /metrics, TLS (feature server-tls)</li>
         </ul>
       </div>
 
       <div class="card">
         <span class="card-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><circle cx="12" cy="10" r="5" fill="none" stroke="#a78bfa" stroke-width="1.5"/><line x1="16" y1="14" x2="24" y2="22" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="10" r="2" fill="#a78bfa" opacity=".3"/><line x1="24" y1="20" x2="26" y2="24" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round"/></svg></span>
         <h3>Research &amp; Evaluation</h3>
-        <p>Built-in benchmark suites, multi-model comparison, ablation studies, and trajectory analysis for systematic AI research.</p>
+        <p>Benchmark suites, multi-model comparison and ablation studies, and types to record and analyse what an agent did.</p>
         <ul>
           <li>Eval suite with configurable benchmarks</li>
           <li>Dataset benchmarks: TruthfulQA, HaluEval, FActScore, RAGAS, FEVER</li>
           <li>Multi-model A/B comparison</li>
-          <li>Red teaming &amp; adversarial probing</li>
-          <li>Distillation &amp; training data export</li>
+          <li>Attack prompts, and a scorer for the answers you collect</li>
+          <li>Export of the conversations you choose as training data</li>
         </ul>
       </div>
 
       <div class="card">
         <span class="card-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><path d="M16 4 L26 9 L26 17 Q26 25 16 29 Q6 25 6 17 L6 9 Z" fill="none" stroke="#f43f5e" stroke-width="1.5"/><line x1="11" y1="16" x2="21" y2="16" stroke="#f43f5e" stroke-width="2" stroke-linecap="round"/><line x1="16" y1="11" x2="16" y2="21" stroke="#f43f5e" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="16" r="4" fill="none" stroke="#f43f5e" stroke-width="1" opacity=".4"/></svg></span>
         <h3>Anti-Hallucination</h3>
-        <p>7-strategy pipeline to detect and mitigate LLM hallucinations, with calibrated abstention and faithfulness scoring.</p>
+        <p>Checks for what a model invents: claims without support, abstention and faithfulness to the sources. Your program decides where they run.</p>
         <ul>
           <li>7 strategies: Omit, Mark, Warn, Footnote, VerifyThenMark, VerifyThenOmit, Ask</li>
-          <li>Calibrated abstention (knows when to say "I don't know")</li>
+          <li>Abstention: says it does not know below the confidence you set</li>
           <li>Faithfulness scoring against source documents</li>
           <li>Chain-of-Verification for factual claims</li>
           <li>Quality gates with configurable thresholds</li>
@@ -768,11 +754,11 @@ curl -X POST http://localhost:8090/v1/chat/completions \
       <div class="card">
         <span class="card-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><rect x="7" y="4" width="18" height="24" rx="2" fill="none" stroke="#06b6d4" stroke-width="1.5"/><line x1="11" y1="9" x2="21" y2="9" stroke="#06b6d4" stroke-width="1.2" stroke-linecap="round"/><line x1="11" y1="13" x2="21" y2="13" stroke="#06b6d4" stroke-width="1.2" stroke-linecap="round"/><line x1="11" y1="17" x2="17" y2="17" stroke="#06b6d4" stroke-width="1.2" stroke-linecap="round"/><line x1="11" y1="21" x2="19" y2="21" stroke="#06b6d4" stroke-width="1.2" stroke-linecap="round"/><circle cx="22" cy="22" r="5" fill="none" stroke="#06b6d4" stroke-width="1.2"/><line x1="25" y1="25" x2="28" y2="28" stroke="#06b6d4" stroke-width="1.5" stroke-linecap="round"/></svg></span>
         <h3>Academic Research</h3>
-        <p>Built-in academic paper discovery and literature review pipeline with structured metadata extraction and citation management.</p>
+        <p>Search of academic papers, extraction of their metadata, and handling of the citations.</p>
         <ul>
-          <li>arXiv, Semantic Scholar, PubMed API integration</li>
+          <li>arXiv, Semantic Scholar, PubMed, OpenAlex and Crossref</li>
           <li>BibTeX parser and generator</li>
-          <li>Automated literature review pipeline</li>
+          <li>Lists of papers grouped by field, with their bibliography</li>
           <li>Paper metadata extraction and indexing</li>
         </ul>
       </div>
@@ -786,8 +772,7 @@ curl -X POST http://localhost:8090/v1/chat/completions \
   <div class="container">
     <h2 class="section-title">Why Rust Changes Everything</h2>
     <p class="section-sub">
-      Compiled, memory-safe, zero-cost abstractions.
-      The performance characteristics of ai_assistant vs. typical Python/Node stacks.
+      Compiled and memory-safe. How ai_assistant compares with a typical Python or Node stack.
     </p>
     <div class="table-wrap">
       <table>
@@ -802,21 +787,9 @@ curl -X POST http://localhost:8090/v1/chat/completions \
         <tbody>
           <tr>
             <td>Deployable artifact</td>
-            <td class="highlight-col val-good">~5 MB static binary</td>
+            <td class="highlight-col val-good">~15 MB, estimated</td>
             <td class="val-bad">300+ MB (venv + deps)</td>
             <td class="val-bad">200+ MB (node_modules)</td>
-          </tr>
-          <tr>
-            <td>RAM at idle</td>
-            <td class="highlight-col val-good">~10 MB</td>
-            <td class="val-bad">200&ndash;400 MB</td>
-            <td class="val-ok">80&ndash;150 MB</td>
-          </tr>
-          <tr>
-            <td>Cold start</td>
-            <td class="highlight-col val-good">&lt;100 ms</td>
-            <td class="val-bad">5&ndash;10 s</td>
-            <td class="val-ok">1&ndash;3 s</td>
           </tr>
           <tr>
             <td>GC pauses</td>
@@ -826,7 +799,7 @@ curl -X POST http://localhost:8090/v1/chat/completions \
           </tr>
           <tr>
             <td>Runtime dependencies</td>
-            <td class="highlight-col val-good">None</td>
+            <td class="highlight-col val-good">No Python or Node</td>
             <td class="val-bad">pip, venv, system libs</td>
             <td class="val-bad">npm, node runtime</td>
           </tr>
@@ -838,13 +811,13 @@ curl -X POST http://localhost:8090/v1/chat/completions \
           </tr>
           <tr>
             <td>Memory safety</td>
-            <td class="highlight-col val-good">Borrow checker (no CVEs)</td>
+            <td class="highlight-col val-good">Checked by the compiler in safe Rust</td>
             <td class="val-ok">Runtime (segfaults in C exts)</td>
             <td class="val-ok">Runtime (V8 manages)</td>
           </tr>
           <tr>
             <td>Modules in one package</td>
-            <td class="highlight-col val-good">316 (one crate)</td>
+            <td class="highlight-col val-good">353 (one crate)</td>
             <td class="val-bad">10&ndash;30 separate packages</td>
             <td class="val-bad">15&ndash;40 separate packages</td>
           </tr>
@@ -856,7 +829,7 @@ curl -X POST http://localhost:8090/v1/chat/completions \
           </tr>
           <tr>
             <td>Services to deploy</td>
-            <td class="highlight-col val-good">1 binary</td>
+            <td class="highlight-col val-good">1, plus the model's server</td>
             <td class="val-bad">5&ndash;10 (API, workers, Redis, Celery...)</td>
             <td class="val-bad">3&ndash;8 (API, queue, cache...)</td>
           </tr>
@@ -879,41 +852,32 @@ curl -X POST http://localhost:8090/v1/chat/completions \
       <div class="card">
         <span class="card-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><rect x="4" y="8" width="24" height="16" rx="3" fill="none" stroke="#10b981" stroke-width="1.5"/><line x1="10" y1="14" x2="10" y2="20" stroke="#10b981" stroke-width="2" stroke-linecap="round"/><line x1="16" y1="12" x2="16" y2="20" stroke="#10b981" stroke-width="2" stroke-linecap="round"/><line x1="22" y1="16" x2="22" y2="20" stroke="#10b981" stroke-width="2" stroke-linecap="round"/></svg></span>
         <h3>ContextBudgetAllocator</h3>
-        <p>Smart allocation distributes token budgets across system prompt, conversation history,
-           RAG context, and tool results. Reduces input tokens significantly by compressing or
-           trimming lower-priority segments before they reach the LLM.</p>
+        <p>Fits notes, memory, search results and the graph into the tokens the conversation leaves free, trimming or leaving out what scores lowest.</p>
       </div>
 
       <div class="card">
         <span class="card-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><rect x="5" y="5" width="22" height="22" rx="3" fill="none" stroke="#3b82f6" stroke-width="1.5"/><path d="M10 20 L14 14 L18 17 L24 10" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="14" r="1.2" fill="#3b82f6"/><circle cx="18" cy="17" r="1.2" fill="#3b82f6"/><circle cx="24" cy="10" r="1.2" fill="#3b82f6"/></svg></span>
         <h3>CostDashboard</h3>
-        <p>Real-time cost tracking with daily and monthly budget limits. View per-provider,
-           per-model, and per-session spend at a glance. Get alerts before hitting budget
-           thresholds.</p>
+        <p>Tracks what the calls cost, by model and by type of request, against daily and monthly limits. It says when you pass 80% of one.</p>
       </div>
 
       <div class="card">
         <span class="card-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><path d="M16 4 L26 9 L26 17 Q26 25 16 29 Q6 25 6 17 L6 9 Z" fill="none" stroke="#f59e0b" stroke-width="1.5"/><line x1="11" y1="16" x2="21" y2="16" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/></svg></span>
         <h3>CostMiddleware</h3>
-        <p>Pre-request gating that estimates the cost of each LLM call before it executes.
-           Blocks expensive requests that would exceed configured limits, preventing
-           unexpected bills.</p>
+        <p>Estimates the cost of a call before it is made and refuses it over the limit. <code>ai_proxy</code> uses it when you set a budget; in your own program, you call it.</p>
       </div>
 
       <div class="card">
         <span class="card-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><rect x="8" y="6" width="16" height="20" rx="2" fill="none" stroke="#8b5cf6" stroke-width="1.5"/><circle cx="16" cy="16" r="5" fill="none" stroke="#8b5cf6" stroke-width="1.5"/><line x1="16" y1="13" x2="16" y2="16" stroke="#8b5cf6" stroke-width="1.5" stroke-linecap="round"/><line x1="16" y1="16" x2="18.5" y2="17.5" stroke="#8b5cf6" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-        <h3>Local LLM Fallback</h3>
+        <h3>Local First</h3>
         <p>Route requests to Ollama, LM Studio, llama.cpp, Kobold, or LocalAI for zero-cost
-           inference. Use cloud providers only when local models cannot handle the task,
-           keeping API spend to a minimum.</p>
+           inference. With a fallback set, a cloud provider answers when the local one fails.</p>
       </div>
 
       <div class="card">
         <span class="card-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><path d="M6 24 L12 10 L18 18 L24 6 L28 14" fill="none" stroke="#ec4899" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="1.5" fill="#ec4899"/><circle cx="24" cy="6" r="1.5" fill="#ec4899"/></svg></span>
         <h3>StrategyBandit</h3>
-        <p>ML-powered multi-armed bandit that learns which context compression strategy
-           works best for each use case. Automatically selects the most efficient approach
-           over time, reducing token usage without sacrificing quality.</p>
+        <p>Optional. Tries the ways of trimming the context and keeps the one that fills the budget best. It does not measure the quality of the answers.</p>
       </div>
 
     </div>
@@ -947,25 +911,25 @@ curl -X POST http://localhost:8090/v1/chat/completions \
         <h3>Standalone Server</h3>
         <p>Build the included HTTP server binary. Get a full REST + WebSocket API with a single <code>cargo build</code>.</p>
         <ul>
-          <li>OpenAI-compatible chat API</li>
+          <li>Chat API in the basic format of OpenAI</li>
           <li>SSE streaming, gzip compression</li>
-          <li>Auth middleware, RBAC, rate limiting</li>
-          <li>TLS (rustls), CORS, Prometheus metrics</li>
-          <li>Graceful shutdown, request correlation IDs</li>
-          <li>Dockerfile included</li>
+          <li>Authentication by key; rate limiting through ai_proxy</li>
+          <li>TLS (rustls, feature server-tls), CORS, Prometheus metrics</li>
+          <li>Request correlation IDs</li>
+          <li>A Dockerfile to start from</li>
         </ul>
       </div>
 
       <div class="tier-card">
         <span class="tier-label">Tier 3</span>
         <h3>Distributed Cluster</h3>
-        <p>Enable <code>distributed-network</code> and <code>p2p</code> features. Nodes discover each other and sync automatically.</p>
+        <p>Enable <code>distributed-network</code> and <code>p2p</code> features. Nodes discover each other on the LAN, or from a list you give.</p>
         <ul>
           <li>QUIC/TLS 1.3 transport (Quinn)</li>
-          <li>Kademlia DHT for peer discovery</li>
-          <li>CRDTs for conflict-free replication</li>
+          <li>Discovery by LAN broadcast and peer exchange; a Kademlia DHT to store data</li>
+          <li>CRDT types for your program to share state</li>
           <li>Anti-entropy Merkle sync</li>
-          <li>Reputation tracking, join tokens</li>
+          <li>Join tokens; a record of how each peer behaves</li>
           <li>No Redis, no Kafka, no ZooKeeper</li>
         </ul>
       </div>
@@ -979,33 +943,32 @@ curl -X POST http://localhost:8090/v1/chat/completions \
   <div class="container">
     <h2 class="section-title">Security at Every Layer</h2>
     <p class="section-sub">
-      Not bolted on as an afterthought. Security is woven into the architecture
-      from input validation to encrypted persistence.
+      From checks on what comes in to encrypted session files. Most of it is off until you turn it on.
     </p>
     <div class="security-grid">
 
       <div class="sec-badge">
         <span class="icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><path d="M16 4 L26 9 L26 17 Q26 25 16 29 Q6 25 6 17 L6 9 Z" fill="none" stroke="#f43f5e" stroke-width="1.5"/><path d="M12 16 L15 19 L21 12" fill="none" stroke="#f43f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <h4>Constitutional AI Guardrails</h4>
+        <h4>Input and Output Guardrails</h4>
         <p>Configurable input/output guardrail pipeline with streaming support. Block, warn, or redact.</p>
       </div>
 
       <div class="sec-badge">
         <span class="icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><circle cx="13" cy="13" r="6" fill="none" stroke="#fbbf24" stroke-width="1.5"/><line x1="18" y1="18" x2="26" y2="26" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="13" r="2.5" fill="#fbbf24" opacity=".2"/></svg></span>
         <h4>PII Detection</h4>
-        <p>Real-time detection of emails, phones, SSNs, credit cards, and custom patterns. Auto-redaction on output.</p>
+        <p>Finds emails, phones, SSNs, credit cards, and patterns of your own. When enabled, the server can mask them in its answers.</p>
       </div>
 
       <div class="sec-badge">
         <span class="icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><rect x="9" y="14" width="14" height="12" rx="2" fill="none" stroke="#6366f1" stroke-width="1.5"/><path d="M12 14 L12 10 Q12 5 16 5 Q20 5 20 10 L20 14" fill="none" stroke="#6366f1" stroke-width="1.5"/><circle cx="16" cy="20" r="2" fill="#818cf8"/></svg></span>
         <h4>RBAC Access Control</h4>
-        <p>Role-based access with MFA, CIDR IP ranges, usage limits, and time-based policies.</p>
+        <p>A module for your program: roles, IP ranges, usage limits, validity dates and an "MFA done" mark that you set.</p>
       </div>
 
       <div class="sec-badge">
         <span class="icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><circle cx="11" cy="12" r="5" fill="none" stroke="#e879f9" stroke-width="1.5"/><line x1="16" y1="12" x2="27" y2="12" stroke="#e879f9" stroke-width="1.5" stroke-linecap="round"/><line x1="24" y1="12" x2="24" y2="17" stroke="#e879f9" stroke-width="1.5" stroke-linecap="round"/><line x1="21" y1="12" x2="21" y2="16" stroke="#e879f9" stroke-width="1.5" stroke-linecap="round"/><circle cx="11" cy="12" r="2" fill="#e879f9" opacity=".3"/></svg></span>
         <h4>AES-256-GCM Encryption</h4>
-        <p>Content encryption at rest with authenticated encryption. Key management built in.</p>
+        <p>Authenticated encryption for what you store, with key expiry and rotation. Keeping the keys is up to you.</p>
       </div>
 
       <div class="sec-badge">
@@ -1017,13 +980,13 @@ curl -X POST http://localhost:8090/v1/chat/completions \
       <div class="sec-badge">
         <span class="icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><path d="M13 6 L13 20 Q13 26 16 26 Q19 26 19 20 L19 6" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round"/><line x1="11" y1="6" x2="21" y2="6" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round"/><path d="M13 17 Q16 15 19 17" fill="#22c55e" opacity=".3"/></svg></span>
         <h4>Red Teaming</h4>
-        <p>Built-in adversarial testing suite. Probe your deployment for prompt injection, jailbreaks, and data leakage.</p>
+        <p>Generates attack prompts (injection, jailbreaks, data leakage) and scores the answers you collect.</p>
       </div>
 
       <div class="sec-badge">
         <span class="icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle"><circle cx="16" cy="16" r="10" fill="none" stroke="#22c55e" stroke-width="1.5"/><path d="M11 16 L14.5 19.5 L22 12" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <h4>Security Audited</h4>
-        <p>2-pass comprehensive audit. 32 vulnerabilities identified and fixed across all modules.</p>
+        <p>Reviewed several times by the project itself; what was found and how it was fixed is in the repository. No external audit.</p>
       </div>
 
     </div>
@@ -1043,7 +1006,7 @@ curl -X POST http://localhost:8090/v1/chat/completions \
         <img class="icon-img" src="favicons/quickstart.svg" alt="">
         <div class="info">
           <h4>Getting Started</h4>
-          <p>From zero to working AI assistant in 30 seconds. Download binaries from GitHub, install the core library from crates.io, or build from source.</p>
+          <p>Download binaries from GitHub or build from source, and have your first chat.</p>
         </div>
       </a>
 
@@ -1083,7 +1046,7 @@ curl -X POST http://localhost:8090/v1/chat/completions \
         <img class="icon-img" src="favicons/concepts.svg" alt="">
         <div class="info">
           <h4>Concepts Reference</h4>
-          <p>235 concepts covering architecture, patterns, and design decisions in depth.</p>
+          <p>313 concepts covering architecture, patterns, and design decisions in depth.</p>
         </div>
       </a>
 
@@ -1091,7 +1054,7 @@ curl -X POST http://localhost:8090/v1/chat/completions \
         <img class="icon-img" src="favicons/mcp_catalog.svg" alt="">
         <div class="info">
           <h4>MCP Tool Catalog</h4>
-          <p>Model Context Protocol tools, resources, prompts, and knowledge tools. Full MCP v2 spec with Streamable HTTP.</p>
+          <p>Model Context Protocol tools, resources, prompts, and knowledge tools. Server and client.</p>
         </div>
       </a>
 
@@ -1099,7 +1062,7 @@ curl -X POST http://localhost:8090/v1/chat/completions \
         <img class="icon-img" src="favicons/vector_db.svg" alt="">
         <div class="info">
           <h4>Vector DB Comparison</h4>
-          <p>7 backends compared: in-memory HNSW, SQLite, LanceDB, Qdrant, ChromaDB, pgvector, Milvus.</p>
+          <p>Vector stores compared, and which ones ai_assistant can use.</p>
         </div>
       </a>
 
@@ -1115,7 +1078,7 @@ curl -X POST http://localhost:8090/v1/chat/completions \
         <img class="icon-img" src="favicons/quickstart.svg" alt="">
         <div class="info">
           <h4>Binary Catalogue</h4>
-          <p>Twenty-six first-class executables: CLI, servers, GUIs, the <code>ai_jobs</code> daemon, virtual mic/cam, the test harness, and six V96 Self-Learning auditors.</p>
+          <p>Every executable: CLIs, servers, GUIs, the <code>ai_jobs</code> daemon, the test harness, and the auditors of what each part stores.</p>
         </div>
       </a>
 
@@ -1131,7 +1094,7 @@ curl -X POST http://localhost:8090/v1/chat/completions \
         <img class="icon-img" src="favicons/shield.svg" alt="">
         <div class="info">
           <h4>Anti-Hallucination Guide</h4>
-          <p>Eliminate LLM hallucinations: 11-step pipeline, 7 strategies, faithfulness scoring, quality gates. One command.</p>
+          <p>What there is against invented answers, who runs each piece and what it does not see.</p>
         </div>
       </a>
 
@@ -1139,7 +1102,7 @@ curl -X POST http://localhost:8090/v1/chat/completions \
         <img class="icon-img" src="favicons_refined/microscope.svg" alt="">
         <div class="info">
           <h4>Academic Research Guide</h4>
-          <p>Search arXiv, Semantic Scholar, PubMed &mdash; generate verified literature reviews with BibTeX export.</p>
+          <p>Search arXiv, Semantic Scholar, PubMed &mdash; and get them grouped by field, with BibTeX export.</p>
         </div>
       </a>
 
@@ -1179,7 +1142,7 @@ curl -X POST http://localhost:8090/v1/chat/completions \
         <img class="icon-img" src="favicons/shield.svg" alt="">
         <div class="info">
           <h4>Agent Visualization Dashboard</h4>
-          <p>What the multi-agent orchestration looks like while it runs &mdash; roles, messages and task flow.</p>
+          <p>A page to look at an exported team of agents &mdash; roles, messages and task flow.</p>
         </div>
       </a>
 
@@ -1195,7 +1158,7 @@ curl -X POST http://localhost:8090/v1/chat/completions \
         <img class="icon-img" src="favicons/quickstart.svg" alt="">
         <div class="info">
           <h4>Runtime Comparison</h4>
-          <p>Workload-by-workload speedup table. vLLM delivers 2&ndash;10x throughput under concurrent load &mdash; see when each runtime wins.</p>
+          <p>Workload-by-workload speedup table. Published estimates, not measurements of ours: when each runtime is worth it.</p>
         </div>
       </a>
 

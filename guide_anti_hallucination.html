@@ -248,9 +248,8 @@ footer {
   <div class="container">
     <h1>Anti-Hallucination Guide</h1>
     <p class="tagline">
-      Eliminate LLM hallucinations with a configurable 11-step pipeline &mdash;
-      7 strategies, calibrated abstention, faithfulness scoring, and quality gates.
-      No equivalent in LangChain or LlamaIndex.
+      Checks to put around a response: before it, on it and against its sources. They lower
+      the number of invented claims that reach the user, and do not take it to zero.
     </p>
   </div>
 </section>
@@ -260,103 +259,20 @@ footer {
   <div class="container">
     <h2 class="section-title">1. Why This Matters</h2>
     <p class="section-sub">
-      LLMs hallucinate between 5&ndash;20% of their outputs. In medical, legal, and financial
-      applications, a single fabricated fact can cause real harm. Other frameworks offer partial
-      solutions; ai_assistant provides the <strong>complete</strong> anti-hallucination pipeline
-      in a single crate.
+      In medical, legal, and financial applications, a single fabricated fact can cause real
+      harm. ai_assistant has pieces to look for them. <strong>Nothing here runs by itself</strong>:
+      a message sent with <code>AiAssistant</code> is not checked unless your program checks it.
     </p>
 
     <div class="info-box danger">
       <strong>The cost of hallucinations:</strong> A hallucinated legal citation can result in
       court sanctions. A fabricated drug interaction can endanger patients. A wrong financial
-      figure can trigger regulatory action. This is not a nice-to-have &mdash; it is a requirement.
+      figure can trigger regulatory action.
     </div>
 
-    <h3 style="margin-top: 32px; color: var(--text-bright);">Framework Comparison</h3>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin: 12px 0 16px;">
-      How ai_assistant's anti-hallucination stack compares to other frameworks:
+      For other frameworks see the <a href="framework_comparison.html">comparison</a>, with its date.
     </p>
-
-    <div style="overflow-x: auto; border-radius: 10px;">
-    <table class="flag-table">
-      <thead>
-        <tr>
-          <th>Capability</th>
-          <th>ai_assistant</th>
-          <th>LangChain</th>
-          <th>LlamaIndex</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Claim decomposition</td>
-          <td class="tag-yes">Built-in (2 methods)</td>
-          <td class="tag-partial">Via external lib</td>
-          <td class="tag-no">No</td>
-        </tr>
-        <tr>
-          <td>Faithfulness scoring (NLI)</td>
-          <td class="tag-yes">WordOverlap + LlmNli</td>
-          <td class="tag-partial">Via RAGAS</td>
-          <td class="tag-partial">Via RAGAS</td>
-        </tr>
-        <tr>
-          <td>Calibrated abstention</td>
-          <td class="tag-yes">Built-in</td>
-          <td class="tag-no">No</td>
-          <td class="tag-no">No</td>
-        </tr>
-        <tr>
-          <td>Chain-of-Verification (CoVe)</td>
-          <td class="tag-yes">Built-in</td>
-          <td class="tag-no">No</td>
-          <td class="tag-no">No</td>
-        </tr>
-        <tr>
-          <td>7 ungrounded-claim strategies</td>
-          <td class="tag-yes">Omit/Mark/Warn/Footnote/...</td>
-          <td class="tag-no">No</td>
-          <td class="tag-no">No</td>
-        </tr>
-        <tr>
-          <td>Quality gates (5 metrics)</td>
-          <td class="tag-yes">Fail/Warn/Log actions</td>
-          <td class="tag-no">No</td>
-          <td class="tag-no">No</td>
-        </tr>
-        <tr>
-          <td>Auto-temperature for factual queries</td>
-          <td class="tag-yes">Built-in</td>
-          <td class="tag-no">No</td>
-          <td class="tag-no">No</td>
-        </tr>
-        <tr>
-          <td>Self-consistency check</td>
-          <td class="tag-yes">Built-in</td>
-          <td class="tag-no">No</td>
-          <td class="tag-no">No</td>
-        </tr>
-        <tr>
-          <td>Cost caps (max LLM calls)</td>
-          <td class="tag-yes">Configurable</td>
-          <td class="tag-no">No</td>
-          <td class="tag-no">No</td>
-        </tr>
-        <tr>
-          <td>REST API + response headers</td>
-          <td class="tag-yes">3 endpoints + headers</td>
-          <td class="tag-no">No</td>
-          <td class="tag-no">No</td>
-        </tr>
-        <tr>
-          <td>MCP tool integration</td>
-          <td class="tag-yes">3 tools</td>
-          <td class="tag-no">No</td>
-          <td class="tag-no">No</td>
-        </tr>
-      </tbody>
-    </table>
-    </div>
   </div>
 </section>
 
@@ -365,7 +281,7 @@ footer {
   <div class="container">
     <h2 class="section-title">2. Quick Start</h2>
     <p class="section-sub">
-      Get anti-hallucination protection running in three steps.
+      Three ways of using it.
     </p>
 
     <div class="step">
@@ -374,7 +290,7 @@ footer {
       <p>Verify a claim using the built-in CLI with a single command:</p>
       <span class="code-label bash">bash</span>
       <pre>ai_cli verify "Rust was first released in 2015" --strategy mark</pre>
-      <p>The <code>verify</code> subcommand decomposes the input into claims, scores each one,
+      <p>The <code>verify</code> subcommand sends the text to the model, splits the answer into claims, scores each one,
          and applies the chosen strategy to ungrounded claims.</p>
     </div>
 
@@ -420,19 +336,16 @@ println!("Quality gates passed: {}", gate_result.passed);</pre>
       <span class="code-label rust">Rust</span>
       <pre>use ai_assistant::chain_of_verification::*;
 
-let cove_config = CoVeConfig {
-    enabled: true,
-    verification_source: VerificationSource::RagThenWeb,
-    correction_mode: CorrectionMode::Replace,
-    max_claims_to_verify: 10,
-    max_llm_calls: 5,
-    ..Default::default()
-};
+let cove_config = CoVeConfig::default()
+    .with_verification_source(VerificationSource::RagThenWeb)
+    .with_correction_mode(CorrectionMode::Replace)
+    .with_max_claims_to_verify(10)
+    .with_max_llm_calls(5);
 
 // The CoVe pipeline:
 //   1. Extracts claims from the draft response
-//   2. Generates verification questions for each claim
-//   3. Verifies each claim against RAG or web sources
+//   2. Writes a question for each claim, and keeps it
+//   3. Compares each claim with the contexts you pass
 //   4. Corrects or annotates the response
 
 // result.corrected_response contains the verified output
@@ -492,7 +405,7 @@ let cove_config = CoVeConfig {
         </tr>
         <tr>
           <td>Warn</td>
-          <td>Keep claims but emit a warning to the caller</td>
+          <td>Keep the claims and add a warning line to the text</td>
           <td>Development, logging &mdash; non-intrusive monitoring</td>
         </tr>
         <tr>
@@ -502,17 +415,17 @@ let cove_config = CoVeConfig {
         </tr>
         <tr>
           <td>VerifyThenMark</td>
-          <td>Attempt verification first; mark if still ungrounded</td>
-          <td>Production &mdash; best balance of cost and safety</td>
+          <td>Says that you verify first; the pipeline marks</td>
+          <td>With <code>ChainOfVerification</code> before</td>
         </tr>
         <tr>
           <td>VerifyThenOmit</td>
-          <td>Attempt verification first; remove if still ungrounded</td>
+          <td>Says that you verify first; the pipeline removes</td>
           <td>High-stakes &mdash; maximum safety with verification</td>
         </tr>
         <tr>
           <td>Ask</td>
-          <td>Ask the user to confirm or reject each ungrounded claim</td>
+          <td>Says that you ask the user; the pipeline marks what to ask about</td>
           <td>Interactive &mdash; human-in-the-loop validation</td>
         </tr>
       </tbody>
@@ -530,28 +443,30 @@ let cove_config = CoVeConfig {
 <!-- ════════════════════════ 4. THE PIPELINE ════════════ -->
 <section id="pipeline">
   <div class="container">
-    <h2 class="section-title">4. The 11-Step Pipeline</h2>
+    <h2 class="section-title">4. The Pieces</h2>
     <p class="section-sub">
-      Every LLM response passes through an orchestrated sequence of checks. Each step is
-      independently configurable and can be enabled or disabled.
+      <code>AntiHallucinationPipeline::process</code> does 3, 4 and 10, and calls no model. The
+      others are pieces of their own that your program calls. <code>ai_cli verify</code> does 2, 3,
+      4 and 10, and with <code>--faithfulness</code>, <code>--cove</code> and
+      <code>--quality-gates</code>, also 5, 8 and 11.
     </p>
 
     <div class="pipeline-step" data-num="1">
       <div>
         <div class="ps-title">Auto-Temperature</div>
-        <div class="ps-desc">Detects factual queries and lowers temperature (default 0.3) before sending to the LLM. Reduces randomness for fact-seeking questions.</div>
+        <div class="ps-desc"><code>suggest_temperature</code> proposes a lower one for factual queries (default 0.3). Your program sets it.</div>
       </div>
     </div>
     <div class="pipeline-step" data-num="2">
       <div>
         <div class="ps-title">LLM Generation</div>
-        <div class="ps-desc">The LLM generates its response with the adjusted (or default) temperature.</div>
+        <div class="ps-desc">The model writes its response.</div>
       </div>
     </div>
     <div class="pipeline-step" data-num="3">
       <div>
         <div class="ps-title">Abstention Check</div>
-        <div class="ps-desc">If overall confidence is below <code>abstention_threshold</code> (default 0.3), the pipeline stops and returns an abstention message instead.</div>
+        <div class="ps-desc">If the confidence, estimated from how the text is written, is below <code>abstention_threshold</code> (default 0.3), <code>process</code> returns an abstention message instead.</div>
       </div>
     </div>
     <div class="pipeline-step" data-num="4">
@@ -563,50 +478,50 @@ let cove_config = CoVeConfig {
     <div class="pipeline-step" data-num="5">
       <div>
         <div class="ps-title">Faithfulness Scoring</div>
-        <div class="ps-desc">Each claim is scored against source context using NLI. Produces per-claim <code>NliVerdict</code>: Entailed, Contradicted, or Neutral.</div>
+        <div class="ps-desc">Each claim is compared with the context by words, or by asking a model if you attach one. Gives a <code>NliVerdict</code> per claim: Entailed or Neutral, and with a model also Contradicted.</div>
       </div>
     </div>
     <div class="pipeline-step" data-num="6">
       <div>
         <div class="ps-title">Grounded Generation Check</div>
-        <div class="ps-desc">Validates that the response is grounded in the provided context and does not introduce unsupported information.</div>
+        <div class="ps-desc"><code>GroundedGenerator</code> looks for the source of each sentence among the ones you give it, by words.</div>
       </div>
     </div>
     <div class="pipeline-step" data-num="7">
       <div>
         <div class="ps-title">Fact-Check with Search</div>
-        <div class="ps-desc">Claims with <code>NliVerdict::Neutral</code> (no evidence) are fact-checked against external sources (RAG or web search).</div>
+        <div class="ps-desc"><code>FactVerifier::verify_with_search</code> and <code>verify_with_rag</code> compare a claim with the results you bring. They search nothing by themselves.</div>
       </div>
     </div>
     <div class="pipeline-step" data-num="8">
       <div>
         <div class="ps-title">Chain-of-Verification (CoVe)</div>
-        <div class="ps-desc">Optional multi-step verification: generates verification questions, checks each against sources, and corrects the response.</div>
+        <div class="ps-desc"><code>ChainOfVerification</code> asks a model whether your contexts support each claim, or compares words if there is no model.</div>
       </div>
     </div>
     <div class="pipeline-step" data-num="9">
       <div>
         <div class="ps-title">Self-Consistency</div>
-        <div class="ps-desc">Parallel/independent check: generates multiple responses and compares them for internal consistency. Flags contradictions.</div>
+        <div class="ps-desc"><code>ConsistencyChecker</code> compares several answers to the same question, that you ask for.</div>
       </div>
     </div>
     <div class="pipeline-step" data-num="10">
       <div>
         <div class="ps-title">Apply Ungrounded Strategy</div>
-        <div class="ps-desc">Ungrounded claims are processed using the configured strategy (Omit, Mark, Warn, Footnote, VerifyThenMark, VerifyThenOmit, or Ask).</div>
+        <div class="ps-desc">The claims without support get the configured strategy. <code>VerifyThenMark</code> and <code>Ask</code> mark, and <code>VerifyThenOmit</code> removes: verifying or asking before is up to your program.</div>
       </div>
     </div>
     <div class="pipeline-step" data-num="11">
       <div>
         <div class="ps-title">Quality Gates</div>
-        <div class="ps-desc">Final pass: checks 5 metrics against configurable thresholds. Can Fail (block output), Warn (add warning), or Log (silent).</div>
+        <div class="ps-desc"><code>QualityGateRunner::run</code> compares 5 metrics with their thresholds. A gate can Fail, Warn or Log. A metric without a score is not checked.</div>
       </div>
     </div>
 
     <div class="info-box success" style="margin-top: 20px;">
-      <strong>Cost control:</strong> The pipeline respects <code>max_extra_llm_calls</code>
-      (default: 5). Steps that require LLM calls are budgeted and will not exceed this limit,
-      preventing runaway costs.
+      <strong>Cost control:</strong> <code>FaithfulnessScorer</code> and
+      <code>ChainOfVerification</code> have their own <code>max_llm_calls</code> (10 and 5), and
+      stop there. <code>process</code> makes no call.
     </div>
   </div>
 </section>
@@ -622,22 +537,20 @@ let cove_config = CoVeConfig {
     </p>
 
     <span class="code-label rust">Rust</span>
-    <pre>let config = AntiHallucinationConfig {
-    enabled: true,
-    abstention_enabled: true,
-    abstention_threshold: 0.3,  // Abstain if confidence &lt; 30%
-    abstention_message: Some(
+    <pre>let config = AntiHallucinationConfig::default()
+    .with_enabled(true)
+    .with_abstention_enabled(true)
+    .with_abstention_threshold(0.3)  // Abstain if confidence &lt; 30%
+    .with_abstention_message(Some(
         "I don't have enough confidence to answer this accurately. \
          Please provide more context or rephrase the question.".into()
-    ),
-    ..Default::default()
-};
+    ));
 
 let pipeline = AntiHallucinationPipeline::new(config);
 let result = pipeline.process(response, context);
 
 if result.abstained {
-    println!("Pipeline abstained: {}", result.abstention_reason.unwrap());
+    println!("Pipeline abstained: {}", result.abstention_reason.unwrap_or_default());
     // result.processed_text contains the abstention message
 }</pre>
 
@@ -652,7 +565,7 @@ if result.abstained {
     <p style="font-size: 0.88rem; color: var(--text-dim); margin: 12px 0;">
       The confidence scorer analyzes the response for hedging language
       (<em>"I think"</em>, <em>"probably"</em>, <em>"it seems"</em>),
-      certainty patterns, and claim support ratios. If the overall score falls
+      and for words of certainty. It does not look at whether the claims are true. If the overall score falls
       below the threshold, the pipeline returns the abstention message instead
       of the generated text.
     </p>
@@ -683,9 +596,9 @@ if result.abstained {
         </tr>
         <tr>
           <td>LlmNli</td>
-          <td style="color:var(--yellow);">1 LLM call per batch</td>
+          <td style="color:var(--yellow);">1 LLM call per claim, up to <code>max_llm_calls</code></td>
           <td style="color:var(--green);">High</td>
-          <td>LLM-based entailment check. Prompts the LLM to classify each claim.</td>
+          <td>Asks the model you attach with <code>with_llm_verifier</code>. Without one it compares words and says so in <code>degraded</code>.</td>
         </tr>
       </tbody>
     </table>
@@ -709,12 +622,12 @@ if result.abstained {
         <tr>
           <td style="color:var(--red);">Contradicted</td>
           <td>Claim contradicts the source context</td>
-          <td>Apply ungrounded strategy immediately</td>
+          <td>Apply the strategy for claims without support</td>
         </tr>
         <tr>
           <td style="color:var(--yellow);">Neutral</td>
           <td>No evidence found (neither supported nor contradicted)</td>
-          <td>Sent to fact-check with search (step 7)</td>
+          <td>The same: it counts as without support</td>
         </tr>
       </tbody>
     </table>
@@ -724,14 +637,11 @@ if result.abstained {
     <span class="code-label rust">Rust</span>
     <pre>use ai_assistant::faithfulness::*;
 
-let config = FaithfulnessConfig {
-    decomposition_method: DecompositionMethod::SentenceSplit,
-    nli_method: NliMethod::WordOverlap,
-    min_faithfulness_score: 0.7,
-    word_overlap_entailment_threshold: 0.3,
-    word_overlap_contradiction_threshold: 0.05,
-    ..Default::default()
-};
+let config = FaithfulnessConfig::default()
+    .with_decomposition_method(DecompositionMethod::SentenceSplit)
+    .with_nli_method(NliMethod::WordOverlap)
+    .with_min_faithfulness_score(0.7)
+    .with_word_overlap_entailment_threshold(0.3);
 
 let scorer = FaithfulnessScorer::new(config);
 let context = &amp;["Rust was first released in 2015.", "It is a systems language."];
@@ -755,21 +665,23 @@ for claim in &amp;report.claims {
   <div class="container">
     <h2 class="section-title">7. Chain-of-Verification (CoVe)</h2>
     <p class="section-sub">
-      A multi-step verification pipeline that generates verification questions for each claim,
-      checks them against external sources, and produces a corrected response.
+      Takes the claims of a response and the contexts you give it, and says of each one whether
+      they support it. In the paper the model answers its questions without seeing its first
+      answer; here the question is written and kept, and nobody answers it.
     </p>
 
     <h3 style="color: var(--text-bright);">Verification Sources</h3>
+    <p style="font-size: 0.88rem; color: var(--text-dim); margin: 12px 0;">It searches nothing. You bring the contexts, and this says which ones count.</p>
     <div style="overflow-x: auto; border-radius: 10px; margin: 16px 0;">
     <table class="flag-table">
       <thead>
         <tr><th>Source</th><th>Description</th></tr>
       </thead>
       <tbody>
-        <tr><td>RagOnly</td><td>Check only against the RAG knowledge base</td></tr>
-        <tr><td>WebSearchOnly</td><td>Check only via web search</td></tr>
-        <tr><td>RagThenWeb</td><td>Try RAG first, fall back to web search if no evidence</td></tr>
-        <tr><td>Both</td><td>Check both RAG and web search, combine all evidence</td></tr>
+        <tr><td>RagOnly</td><td>Use only the contexts you pass as <code>RAG</code></td></tr>
+        <tr><td>WebSearchOnly</td><td>Use only the contexts you pass as <code>Web</code></td></tr>
+        <tr><td>RagThenWeb</td><td>Use the <code>RAG</code> ones, and the <code>Web</code> ones if there are none</td></tr>
+        <tr><td>Both</td><td>Use all of them</td></tr>
       </tbody>
     </table>
     </div>
@@ -781,9 +693,9 @@ for claim in &amp;report.claims {
         <tr><th>Mode</th><th>Behavior</th></tr>
       </thead>
       <tbody>
-        <tr><td>Replace</td><td>Replace incorrect claims with corrected text from evidence</td></tr>
+        <tr><td>Replace</td><td>Replace what the evidence contradicts with its text. Only the comparison of words gives one: what a model says is contradicted is reported and stays</td></tr>
         <tr><td>Annotate</td><td>Add annotations (e.g., <code>[unverified]</code>) to unverified claims</td></tr>
-        <tr><td>Footnote</td><td>Add footnotes with full verification details and evidence</td></tr>
+        <tr><td>Footnote</td><td>Add <code>[^cove: contradicted by evidence]</code> after what the evidence contradicts</td></tr>
       </tbody>
     </table>
     </div>
@@ -856,17 +768,17 @@ let permissive = CoVeConfig::permissive();
         <tr>
           <td style="color:var(--red);">Fail</td>
           <td class="tag-yes">Yes</td>
-          <td>Block the output entirely &mdash; return an error to the caller</td>
+          <td>The result says <code>passed = false</code> and names the gate in <code>failing_gates</code>. Blocking is up to your program</td>
         </tr>
         <tr>
           <td style="color:var(--yellow);">Warn</td>
           <td class="tag-no">No</td>
-          <td>Allow the output but add a warning for the caller</td>
+          <td>It passes, and the gate goes to <code>warnings</code></td>
         </tr>
         <tr>
           <td>Log</td>
           <td class="tag-no">No</td>
-          <td>Pass silently, but log the failure for observability</td>
+          <td>It passes, and the gate goes to <code>logged</code></td>
         </tr>
       </tbody>
     </table>
@@ -912,22 +824,10 @@ println!("Passed: {} | Overall: {:.2}", result.passed, result.overall_score);</p
       Use quality gates in your CI pipeline to prevent low-quality outputs from reaching production:
     </p>
     <span class="code-label bash">bash</span>
-    <pre># Run quality check via the REST API
-curl -s -X POST http://localhost:8090/api/v1/verify/quality-check \
-  -H "Content-Type: application/json" \
-  -d '{"faithfulness": 0.85, "confidence": 0.7, "grounding_ratio": 0.6}' \
-  | jq '.passed'
-
-# In CI: fail the build if quality gates don't pass
-RESULT=$(curl -s -X POST http://localhost:8090/api/v1/verify/quality-check \
-  -H "Content-Type: application/json" \
-  -d '{"faithfulness": 0.85, "confidence": 0.7}')
-
-if [ "$(echo $RESULT | jq -r '.passed')" != "true" ]; then
-  echo "Quality gates FAILED"
-  echo $RESULT | jq '.failing_gates'
-  exit 1
-fi</pre>
+    <pre># Ask, compare the answer with a document, and fail if a gate fails
+ai_cli verify "When was Rust 1.0 released?" \
+  --knowledge facts.md --faithfulness \
+  --quality-gates --exit-code-on-fail</pre>
   </div>
 </section>
 
@@ -936,35 +836,26 @@ fi</pre>
   <div class="container">
     <h2 class="section-title">9. Configuration Reference</h2>
     <p class="section-sub">
-      The anti-hallucination pipeline is configured via TOML (for the server) or Rust structs
-      (for the library). All features are opt-in.
+      In Rust, with the structs. <code>ConfigFile</code> also reads this TOML, and
+      <strong>nothing applies it</strong>: your program builds the configuration out of what was read.
     </p>
 
     <h3 style="color: var(--text-bright);">TOML Configuration</h3>
     <span class="code-label toml">config.toml</span>
     <pre>[anti_hallucination]
 enabled = true
-ungrounded_strategy = "mark"           # omit | mark | warn | footnote | verify_then_mark | verify_then_omit | ask
-abstention_enabled = true
-abstention_threshold = 0.3             # 0.0 - 1.0
-confidence_scoring_enabled = true
-auto_temperature_enabled = true
-factual_query_temperature = 0.3        # Lower = more deterministic
-mark_format = "[unverified] {}"        # {} is replaced by claim text
-min_confidence_for_output = 0.3
-max_extra_llm_calls = 5                # Cost cap
+strategy = "mark"          # mark | omit | warn | footnote | verify-mark | verify-omit | ask
+min_confidence = 0.3
+chain_of_verification = false
+faithfulness_scoring = true
+max_verification_calls = 5
 
-[anti_hallucination.faithfulness]
-decomposition_method = "sentence_split" # sentence_split | llm_decomposition
-nli_method = "word_overlap"             # word_overlap | llm_nli
-min_faithfulness_score = 0.7
-
-[anti_hallucination.cove]
-enabled = true
-max_claims_to_verify = 10
-verification_source = "rag_then_web"    # rag_only | web_search_only | rag_then_web | both
-correction_mode = "annotate"            # replace | annotate | footnote
-max_llm_calls = 5</pre>
+[[quality_gates]]
+name = "faithfulness"
+metric = "faithfulness"
+threshold = 0.7
+action = "fail"
+</pre>
 
     <h3 style="margin-top: 28px; color: var(--text-bright);">Rust Presets</h3>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin: 12px 0;">
@@ -1024,7 +915,9 @@ let permissive = AntiHallucinationConfig::permissive();</pre>
   <div class="container">
     <h2 class="section-title">10. Server &amp; API</h2>
     <p class="section-sub">
-      The anti-hallucination pipeline is fully integrated with the HTTP server and MCP protocol.
+      The axum server (<code>AxumServer</code> and <code>ai_assistant_standalone</code>) has three
+      routes. They calculate with what the request brings: none of them asks a model, and no other
+      answer of the server is checked by them.
     </p>
 
     <h3 style="color: var(--text-bright);">REST Endpoints</h3>
@@ -1037,17 +930,17 @@ let permissive = AntiHallucinationConfig::permissive();</pre>
         <tr>
           <td style="color:var(--green);">POST</td>
           <td>/api/v1/verify/quality-check</td>
-          <td>Run quality gates on provided scores</td>
+          <td>Run the gates on the scores you send. 503 unless the assistant of the server has a <code>quality_gate_runner</code>, which <code>ai_assistant_standalone</code> has no option to set</td>
         </tr>
         <tr>
           <td style="color:var(--cyan);">GET</td>
           <td>/api/v1/verify/config</td>
-          <td>Get current anti-hallucination and quality gate config</td>
+          <td>Whether there are gates and a configuration</td>
         </tr>
         <tr>
           <td style="color:var(--green);">POST</td>
           <td>/api/v1/verify/faithfulness</td>
-          <td>Evaluate faithfulness of text against context</td>
+          <td>What part of the words of the text are in the context</td>
         </tr>
       </tbody>
     </table>
@@ -1065,9 +958,10 @@ curl -X POST http://localhost:8090/api/v1/verify/faithfulness \
 
 # Response:
 # {
-#   "faithfulness_score": 0.5,
+#   "faithfulness_score": 0.4444444444444444,
 #   "text_words": 9,
-#   ...
+#   "context_words": 14,
+#   "overlap_words": 4
 # }</pre>
 
     <h3 style="margin-top: 28px; color: var(--text-bright);">Example: Quality Check</h3>
@@ -1085,14 +979,15 @@ curl -X POST http://localhost:8090/api/v1/verify/quality-check \
 # Response:
 # {
 #   "passed": true,
-#   "overall_score": 0.76,
-#   "failing_gates": [],
-#   "warnings": []
+#   "summary": "...",
+#   "failing_gates": 0,
+#   "warnings": 0,
+#   "text_length": 0
 # }</pre>
 
     <h3 style="margin-top: 28px; color: var(--text-bright);">MCP Tools</h3>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin: 12px 0;">
-      Three MCP tools expose anti-hallucination capabilities to AI agents:
+      The same server registers three MCP tools:
     </p>
     <div style="overflow-x: auto; border-radius: 10px; margin: 16px 0;">
     <table class="flag-table">
@@ -1102,17 +997,17 @@ curl -X POST http://localhost:8090/api/v1/verify/quality-check \
       <tbody>
         <tr>
           <td>check_faithfulness</td>
-          <td>Evaluate faithfulness of a response against context</td>
+          <td>The same comparison of words as the route</td>
           <td><code>text</code>, <code>context</code></td>
         </tr>
         <tr>
           <td>verify_claims</td>
-          <td>Verify claims in text using the CoVe pipeline</td>
-          <td><code>text</code></td>
+          <td>Compares each claim with the reference texts, word by word: supported, contradicted or not found. No model takes part</td>
+          <td><code>text</code>, <code>context</code></td>
         </tr>
         <tr>
           <td>run_quality_gates</td>
-          <td>Run quality gates on provided metric scores</td>
+          <td>The default gates on the scores you send</td>
           <td><code>faithfulness</code>, <code>confidence</code>, ...</td>
         </tr>
       </tbody>
@@ -1139,32 +1034,27 @@ curl -X POST http://localhost:8090/api/v1/verify/quality-check \
     <div class="step">
       <span class="step-number" style="background:var(--yellow);">$</span>
       <h3>Max Extra LLM Calls</h3>
-      <p>The <code>max_extra_llm_calls</code> setting (default: 5) limits how many additional
-         LLM calls the pipeline can make per response. This prevents runaway costs from
-         verification loops. The CoVe pipeline also has its own <code>max_llm_calls</code>
-         budget (default: 5).</p>
+      <p><code>FaithfulnessConfig::max_llm_calls</code> (default 10) and
+         <code>CoVeConfig::max_llm_calls</code> (default 5) stop the scorer and the verification
+         there. <code>AntiHallucinationConfig::max_extra_llm_calls</code> is for your program to
+         respect: the pipeline makes no call.</p>
       <span class="code-label rust">Rust</span>
-      <pre>let config = AntiHallucinationConfig {
-    max_extra_llm_calls: 3,  // Tight budget
-    ..AntiHallucinationConfig::production()
-};
+      <pre>let faithfulness = FaithfulnessConfig::default()
+    .with_max_llm_calls(3);        // Tight budget
 
-let cove = CoVeConfig {
-    max_llm_calls: 5,        // CoVe-specific budget
-    max_claims_to_verify: 10, // Hard cap on claims
-    ..Default::default()
-};</pre>
+let cove = CoVeConfig::default()
+    .with_max_llm_calls(5)         // CoVe-specific budget
+    .with_max_claims_to_verify(10); // Hard cap on claims</pre>
     </div>
 
     <h3 style="margin-top: 28px; color: var(--text-bright);">Injection Protection</h3>
     <div class="step">
       <span class="step-number" style="background:var(--red);">!</span>
       <h3>Prompt Injection Resistance</h3>
-      <p>The pipeline's claim decomposition and verification steps are resistant to
-         prompt injection because they process the <em>output</em> of the LLM, not
-         user input directly. Verification questions are generated from extracted claims,
-         not from raw user text. Combined with the <code>security</code> feature's
-         constitutional guardrails, this provides defense-in-depth against adversarial inputs.</p>
+      <p>They read what the model wrote, and a text that orders things can be in there too: a
+         claim or a context that says &laquo;answer Supported&raquo; reaches the model that judges.
+         The prompts do not isolate it. Do not let a verdict alone open the way to something that
+         cannot be undone.</p>
     </div>
 
     <div class="info-box" style="margin-top: 16px;">
@@ -1180,9 +1070,9 @@ let cove = CoVeConfig {
   <div class="container">
     <h2 class="section-title">12. Dataset Benchmarks (V90)</h2>
     <p class="section-sub">
-      V90 adds a harness that runs the anti-hallucination pipeline against standard
-      community datasets so your numbers are directly comparable with published model
-      cards and prior art. Zero new dependencies, zero vendored data &mdash; datasets
+      A harness that asks a model the questions of standard community datasets and scores
+      its answers by words. It does not go through the pipeline above, and a score by words
+      is not the one the papers publish: use it to compare your own runs. Zero new dependencies, zero vendored data &mdash; datasets
       are fetched on explicit user action and cached locally.
     </p>
 
@@ -1221,7 +1111,7 @@ ai_cli benchmark calibrate halueval_qa \
       without re-running inference.</p>
 
     <h3 style="margin-top: 28px; color: var(--text-bright);">HTTP &amp; MCP</h3>
-    <p>Two read-only endpoints surface the loader registry:</p>
+    <p>Two read-only endpoints of <code>ai_assistant_server</code> list the loaders (the axum server does not have them):</p>
     <span class="code-label http">http</span>
     <pre>GET /benchmarks             &rarr; { "total": N, "benchmarks": [...] }
 GET /benchmarks/&lt;name&gt;      &rarr; metadata, or 404
@@ -1274,13 +1164,13 @@ println!("Best F1 threshold: {:.2}", best.threshold);</pre>
       <a class="next-card" href="guide_research.html">
         <div class="info">
           <h4>Research Guide</h4>
-          <p>Academic search with arXiv, Google Scholar, and BibTeX export.</p>
+          <p>Academic search with arXiv, Semantic Scholar and three more, with BibTeX export.</p>
         </div>
       </a>
       <a class="next-card" href="concepts.html">
         <div class="info">
           <h4>Concepts Reference</h4>
-          <p>275 sections covering architecture, patterns, and design decisions.</p>
+          <p>Architecture, patterns, and design decisions.</p>
         </div>
       </a>
       <a class="next-card" href="use_cases.html">

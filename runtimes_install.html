@@ -233,7 +233,7 @@ footer {
     <p style="margin-top:20px; font-size:0.9rem; color:var(--text-dim);">Pick one with:</p>
     <span class="code-label bash">terminal</span>
 <pre>ai_setup recommend --workload &lt;kind&gt;</pre>
-    <p style="font-size:0.9rem; color:var(--text-dim);">Then install with:</p>
+    <p style="font-size:0.9rem; color:var(--text-dim);">It prints the steps to install one:</p>
     <span class="code-label bash">terminal</span>
 <pre>ai_setup install &lt;ollama|vllm|llamacpp&gt;</pre>
   </div>
@@ -270,8 +270,10 @@ ollama serve   # (most distros run this automatically via systemd)</pre>
     <div class="step">
       <h3>Point ai_assistant at Ollama</h3>
       <span class="code-label toml">ai_config.toml</span>
-<pre>provider = "ollama"
-selected_model = "llama3.1:8b"
+<pre>[provider]
+type = "ollama"
+model = "llama3.1:8b"
+
 [urls]
 ollama = "http://localhost:11434"</pre>
     </div>
@@ -295,8 +297,10 @@ ollama = "http://localhost:11434"</pre>
     <div class="step">
       <h3>Point ai_assistant at LM Studio</h3>
       <span class="code-label toml">ai_config.toml</span>
-<pre>provider = "lm_studio"
-selected_model = "TheBloke/Llama-3.1-8B-Instruct-GGUF"
+<pre>[provider]
+type = "lm_studio"
+model = "TheBloke/Llama-3.1-8B-Instruct-GGUF"
+
 [urls]
 lm_studio = "http://localhost:1234"</pre>
     </div>
@@ -353,35 +357,36 @@ cmake --build build --config Release -j</pre>
     <div class="step">
       <h3>Point ai_assistant at llama.cpp</h3>
       <span class="code-label toml">ai_config.toml</span>
-<pre>provider = "llama_cpp"
-selected_model = "my-model"
+<pre>[provider]
+type = "llama_cpp"
+model = "my-model"
+
 [urls]
 llama_cpp = "http://localhost:8080"</pre>
     </div>
 
     <div class="step">
       <h3>Or let ai_assistant supervise <code>llama-server</code> for you (v0.2.52+)</h3>
-      <p>The <code>vision</code> feature ships an opt-in process supervisor that
-      spawns and watches a local <code>llama-server</code>, validates its
+      <p>The <code>vision</code> and <code>local-inference</code> features bring a supervisor that starts a local <code>llama-server</code>, validates its
       <code>--mmproj</code> path, polls <code>/health</code>, and kills the child
       on <code>Drop</code> &mdash; so a panicking caller never leaks the
-      process. For vision workloads, the catalog and router now prefer
+      process. It does not start it again if it crashes. For vision workloads, the catalog and router now prefer
       <strong>Qwen2.5-VL</strong> over Gemma 3 (Gemma 3 is reserved for the
       edge / on-device tier).</p>
       <span class="code-label rust">rust</span>
 <pre>use ai_assistant::embedded_server::{LlamaServerConfig, EmbeddedLlamaServer};
 
-let config = LlamaServerConfig::builder()
-    .binary_path("/usr/local/bin/llama-server")
-    .model_path("/models/Qwen_Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf")
+let config = LlamaServerConfig::builder(
+        "/usr/local/bin/llama-server",
+        "/models/Qwen_Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+    )
     .mmproj("/models/mmproj-Qwen_Qwen2.5-VL-7B-Instruct-f16.gguf")
     .port(0)               // 0 = auto-pick a free port
-    .gpu_layers(99)
-    .build()?;
+    .n_gpu_layers(99)
+    .build();
 
-let mut server = EmbeddedLlamaServer::new(config);
-server.start()?;
-server.wait_until_ready(std::time::Duration::from_secs(60))?;
+let mut server = EmbeddedLlamaServer::start(config)?;
+server.wait_until_ready(Some(std::time::Duration::from_secs(60)))?;
 // server is killed cleanly when it goes out of scope</pre>
     </div>
   </div>
@@ -452,14 +457,16 @@ pip install vllm</pre>
       <span class="code-label bash">terminal</span>
 <pre>export HF_TOKEN=hf_...
 vllm serve meta-llama/Llama-3.1-8B-Instruct --port 8000</pre>
-      <p><code>ai_setup recommend</code> and the curated catalog flag which models are gated.</p>
+      <p>The curated catalog flags which models are gated.</p>
     </div>
 
     <div class="step">
       <h3>Point ai_assistant at vLLM</h3>
       <span class="code-label toml">ai_config.toml</span>
-<pre>provider = "vllm"
-selected_model = "Qwen/Qwen2.5-7B-Instruct"
+<pre>[provider]
+type = "vllm"
+model = "Qwen/Qwen2.5-7B-Instruct"
+
 [urls]
 vllm = "http://localhost:8000"</pre>
     </div>

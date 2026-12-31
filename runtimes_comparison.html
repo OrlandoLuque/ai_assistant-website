@@ -205,8 +205,7 @@ footer {
     <h2 class="section-title">2. Speedup Table (rough, single-GPU)</h2>
     <p class="section-sub">
       Aggregate-throughput estimates vs. Ollama on the same hardware. Order-of-magnitude,
-      not benchmarks &mdash; run <code>ai_assistant eval_benchmarks</code> against your
-      own workload for exact numbers.
+      not benchmarks &mdash; nobody has measured them here. Try your own load on your machine before you decide.
     </p>
 
     <div style="overflow-x: auto; border-radius: 10px;">
@@ -229,7 +228,7 @@ footer {
     <div class="info-box" style="margin-top:16px;">
       The vLLM wins come from <strong>continuous batching</strong>: new requests fuse into
       the in-flight batch instead of queueing. Ollama, LM Studio, and llama.cpp
-      process requests sequentially by default.
+      serve a small fixed number of requests at once.
     </div>
   </div>
 </section>
@@ -272,11 +271,11 @@ footer {
         <li><strong>Continuous batching.</strong> Requests fuse into the in-flight batch.</li>
         <li><strong>Tensor parallelism.</strong> <code>--tensor-parallel-size N</code> shards a large model across N GPUs. Butler auto-suggests the power-of-two size &le; <code>gpu_count</code>.</li>
         <li><strong>Prefix caching.</strong> <code>--enable-prefix-caching</code> re-uses KV cache across turns with the same system prompt (5&ndash;30% latency win for agentic loops). Butler auto-suggests this for agentic workloads.</li>
-        <li><strong>LoRA hot-swap.</strong> <code>--enable-lora</code> + <code>/v1/load_lora_adapter</code> swaps adapters without restarting. Wired as <code>load_lora_adapter / unload_lora_adapter</code>.</li>
-        <li><strong>Structured output.</strong> <code>guided_json / guided_regex / guided_choice</code> constrain generation. Wired as <code>VLlmGuidedOptions</code> + <code>apply_guided</code>.</li>
+        <li><strong>LoRA hot-swap.</strong> <code>--enable-lora</code> + <code>/v1/load_lora_adapter</code> swaps adapters without restarting. Your program can call it with <code>load_lora_adapter</code> and <code>unload_lora_adapter</code>.</li>
+        <li><strong>Structured output.</strong> <code>guided_json / guided_regex / guided_choice</code> constrain generation. Your program can add it with <code>VLlmGuidedOptions</code> and <code>apply_guided</code>.</li>
         <li><strong>KV-cache fp8.</strong> <code>--kv-cache-dtype fp8</code> halves cache memory with negligible quality loss &mdash; ~2x more concurrent sequences on the same GPU.</li>
         <li><strong>Speculative decoding.</strong> Big base + tiny draft model (70B + 1B) for 2&ndash;3x lower latency on easy tokens.</li>
-        <li><strong>Prometheus metrics.</strong> <code>/metrics</code> exposes queue depth + cache usage + token counters. Wired as <code>scrape_vllm_metrics</code> + <code>VLlmMetrics::saturated()</code>.</li>
+        <li><strong>Prometheus metrics.</strong> <code>/metrics</code> exposes queue depth + cache usage + token counters. Your program can read it with <code>scrape_vllm_metrics</code> and <code>VLlmMetrics::saturated()</code>.</li>
       </ul>
     </div>
   </div>
@@ -289,7 +288,7 @@ footer {
     <div class="step">
       <h3>Ollama</h3>
       <ul>
-        <li><strong>Concurrent load.</strong> Sequential request handling. A second request waits for the first to finish.</li>
+        <li><strong>Concurrent load.</strong> It serves a few requests at once at most (<code>OLLAMA_NUM_PARALLEL</code>); the others wait.</li>
         <li><strong>Large context.</strong> KV-cache fragmentation limits how many long prompts you can keep resident.</li>
       </ul>
     </div>
@@ -298,14 +297,13 @@ footer {
       <h3>LM Studio</h3>
       <ul>
         <li><strong>Automation.</strong> The GUI is a feature for interactive use and a liability for unattended pipelines.</li>
-        <li><strong>Not available everywhere.</strong> No Linux server install &mdash; macOS / Windows GUI only.</li>
       </ul>
     </div>
 
     <div class="step">
       <h3>llama.cpp</h3>
       <ul>
-        <li><strong>Raw GPU throughput.</strong> Under concurrent load, vLLM wins. The llama.cpp server processes requests sequentially.</li>
+        <li><strong>Raw GPU throughput.</strong> Under concurrent load, vLLM wins. The llama.cpp server shares a fixed number of slots (<code>--parallel</code>) and splits the context between them.</li>
         <li><strong>vRAM efficiency.</strong> Without PagedAttention, KV-cache fragmentation wastes GPU memory on long-context multi-agent workloads.</li>
       </ul>
     </div>
@@ -326,10 +324,10 @@ footer {
 <section id="decision-tree">
   <div class="container">
     <h2 class="section-title">5. Decision Tree (what the butler uses)</h2>
-<pre>workload is multi-agent / eval / autonomous / agentic / research?
+<pre>workload is multi-agent (2 or more) / eval (20 prompts or more) / autonomous / agentic / research?
 ├── GPU available?
-│   ├── yes → vLLM  (install hint: pip install vllm)
-│   └── no  → llama.cpp  (caveat: vLLM would be 5-10x faster with a GPU)
+│   ├── yes → vLLM  (install hint: ai_setup install vllm)
+│   └── no  → llama.cpp  (caveat: vLLM would give the biggest win but requires CUDA)
 │
 workload is interactive chat or code assist?
 ├── Ollama already running?     → Ollama
@@ -346,9 +344,8 @@ workload is Auto (unknown)?
 └── nothing running      → Ollama</pre>
 
     <div class="info-box" style="margin-top:16px;">
-      Every branch returns a fallback in case the primary isn't installed, plus caveats
-      surfaced in <code>RuntimeRecommendation.caveats</code> (e.g. "vLLM does not support
-      Windows natively").
+      Most answers bring a second option in case the first one isn't installed, and the caveats go in
+      <code>RuntimeRecommendation.caveats</code> (e.g. "vLLM does not support Windows natively").
     </div>
   </div>
 </section>
@@ -364,8 +361,7 @@ workload is Auto (unknown)?
     <p style="color:var(--text-dim); font-size:0.92rem;">
       The provider is per-<code>AiConfig</code>, so different agents or sessions can
       point at different runtimes. <code>Butler::recommend_runtime</code> is called
-      once per workload &mdash; pass the right <code>WorkloadHint</code> and the butler
-      picks the right port.
+      once per workload &mdash; it says which runtime suits each one; you set its address.
     </p>
   </div>
 </section>

@@ -21,6 +21,8 @@
   <h2>Purpose</h2>
   <p>Desktop dashboard for the Feedback Loop. Five tabs: <strong>Overview</strong> (totals + chain status), <strong>Sinks</strong> (per-sink dispatch + failure counts), <strong>Drops</strong> (drop-reason breakdown), <strong>Retractions</strong> (GDPR-style retraction trail), <strong>Events</strong> (most recent 500 raw events).</p>
 
+  <p>It reads on opening: give the dispatch ledger and the retractions on the command line, or write it in the window and press Enter. What cannot be read is told in the window.</p>
+
   <h2>Build</h2>
   <pre><code>cargo build --release --bin ai_feedback_gui --features "feedback-loop gui-pro"</code></pre>
 

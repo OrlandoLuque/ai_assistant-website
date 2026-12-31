@@ -11,7 +11,7 @@
 <style>pre code.hljs{background:transparent;padding:0}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Developer Guide &mdash; ai_assistant</title>
-<meta name="description" content="Developer guide for ai_assistant: architecture, the 582-file module layout, 99 feature flags, the public API surface, and how to extend the crate.">
+<meta name="description" content="Developer guide for ai_assistant: architecture, the 588-file module layout, 99 feature flags, the public API surface, and how to extend the crate.">
 <style>
 /* ── Theme Variables ──────────────────────────────────────── */
 :root {
@@ -279,8 +279,8 @@ footer {
         <a href="#architecture">Architecture Overview</a>
         <a href="#modules">Module Map</a>
         <a href="#features">Feature Flags Deep Dive</a>
-        <a href="#providers">Provider System (13+ LLMs)</a>
-        <a href="#rag">RAG Pipeline (5 Tiers)</a>
+        <a href="#providers">Provider System</a>
+        <a href="#rag">RAG Pipeline</a>
         <a href="#agents">Multi-Agent System</a>
         <a href="#autonomous">Autonomous Agents</a>
         <a href="#security">Security Model</a>
@@ -304,7 +304,7 @@ footer {
     <h2 class="section-title">Architecture Overview</h2>
     <div class="prose">
       <p>
-        ai_assistant is a <strong>single Rust crate</strong> (591K LOC, 582 source files) organized as a modular
+        ai_assistant is a <strong>single Rust crate</strong> (605K LOC, 588 source files) organized as a modular
         library with feature-flag-based compilation. The central type is <code>AiAssistant</code>, which provides
         a unified interface to all subsystems.
       </p>
@@ -314,20 +314,20 @@ footer {
       <pre>
                          ┌─────────────────────────┐
                          │      AiAssistant         │  &larr; Main entry point
-                         │  (assistant.rs)          │
+                         │  (assistant/)            │
                          └──────────┬──────────────┘
                                     │
           ┌─────────────┬───────────┼───────────┬──────────────┐
           │             │           │           │              │
     ┌─────┴─────┐ ┌─────┴─────┐ ┌──┴───┐ ┌────┴────┐ ┌───────┴──────┐
     │ Providers │ │    RAG    │ │Server│ │ Agents  │ │  Security    │
-    │ 13+ LLMs │ │ 5 tiers   │ │ HTTP │ │ Multi + │ │ RBAC, PII,   │
-    │           │ │ 7 VecDBs  │ │ WS   │ │ Auto    │ │ Guardrails   │
+    │ 19 LLMs  │ │ BM25 +    │ │ HTTP │ │ Multi + │ │ RBAC, PII,   │
+    │           │ │ 9 VecDBs  │ │ WS   │ │ Auto    │ │ Guardrails   │
     └─────┬─────┘ └─────┬─────┘ └──┬───┘ └────┬────┘ └───────┬──────┘
           │             │           │           │              │
     ┌─────┴─────┐ ┌─────┴─────┐ ┌──┴───┐ ┌────┴────┐ ┌───────┴──────┐
     │ Streaming │ │ Documents │ │ MCP  │ │ Tools   │ │ Encryption   │
-    │ SSE + WS  │ │ PDF, EPUB │ │ v2   │ │ OS, Web │ │ AES-256-GCM  │
+    │ SSE + WS  │ │ PDF, EPUB │ │      │ │ OS, Web │ │ AES-256-GCM  │
     └───────────┘ │ DOCX, etc │ └──────┘ │ Code    │ └──────────────┘
                   └───────────┘          └─────────┘
           ┌─────────────┬───────────────┬──────────────┐
@@ -343,9 +343,9 @@ footer {
       <p><strong>Key design principles:</strong></p>
       <ul>
         <li><strong>Single crate, feature-gated</strong> &mdash; No workspace, no sub-crates. Feature flags control what compiles.</li>
-        <li><strong>Zero <code>.unwrap()</code></strong> in production code &mdash; all errors propagated via <code>Result</code></li>
+        <li><strong>Errors as <code>Result</code></strong> &mdash; <code>.unwrap()</code> is not used for anything that can fail; a few remain on locks and on values just checked</li>
         <li><strong>Zero clippy warnings</strong> &mdash; clean builds across all feature combinations</li>
-        <li><strong>Sync-first API</strong> &mdash; <code>AiAssistant</code> owns a <code>tokio::runtime::Runtime</code> internally; callers use synchronous polling</li>
+        <li><strong>Sync-first API</strong> &mdash; <code>AiAssistant</code> works with threads and channels, without an async runtime; callers poll</li>
         <li><strong>No external state</strong> &mdash; Everything can run embedded, no mandatory external services</li>
       </ul>
     </div>
@@ -357,49 +357,49 @@ footer {
   <div class="container">
     <h2 class="section-title">Module Map</h2>
     <div class="prose">
-      <p>The crate is organized into functional modules, each behind a feature flag. Here are the major ones:</p>
+      <p>The crate is organized into functional modules, many of them behind a feature flag. Here are the major ones:</p>
     </div>
 
     <div class="card-grid">
       <div class="card">
-        <h4>assistant.rs</h4>
+        <h4>assistant/</h4>
         <p>Central orchestrator. Owns providers, config, conversation, streaming, sessions. All public API methods.</p>
-        <span class="tag tag-core">core</span>
+        <span class="tag tag-core">always</span>
       </div>
       <div class="card">
         <h4>providers.rs</h4>
-        <p>13+ LLM provider implementations. Ollama, LM Studio, OpenAI, Anthropic, Gemini, Bedrock, HuggingFace, DeepSeek, xAI, and more.</p>
-        <span class="tag tag-core">core</span>
+        <p>19 providers by name: Ollama, LM Studio, OpenAI, Anthropic, Gemini, Bedrock, DeepSeek, Mistral and more, plus any server that speaks the format of OpenAI.</p>
+        <span class="tag tag-core">always</span>
       </div>
       <div class="card">
         <h4>server.rs</h4>
         <p>Embedded HTTP server. REST + SSE + WebSocket + OpenAI-compatible + Prometheus metrics + Auth + CORS.</p>
-        <span class="tag tag-core">core</span>
+        <span class="tag tag-core">always</span>
       </div>
       <div class="card">
         <h4>rag.rs / rag_methods.rs</h4>
-        <p>5-tier RAG pipeline. Vector search, reranking, Self-RAG, CRAG, Graph RAG, RAPTOR. 7 vector DB backends.</p>
+        <p>Keyword search over SQLite FTS5 by default, with embeddings if you turn them on. Self-RAG, CRAG, Graph RAG and RAPTOR for your program to call. 9 vector stores.</p>
         <span class="tag tag-core">rag</span>
       </div>
       <div class="card">
         <h4>multi_agent.rs</h4>
-        <p>5-role agent orchestration (Researcher, Analyst, Writer, Reviewer, Coordinator). Shared memory, delegation.</p>
+        <p>Agents with a role each (11 roles), tasks with dependencies, a shared board and conversation patterns.</p>
         <span class="tag tag-core">multi-agent</span>
       </div>
       <div class="card">
         <h4>guardrail_pipeline.rs</h4>
-        <p>Constitutional AI guardrails. Input/output guards, PII detection, toxicity filtering, attack detection.</p>
+        <p>Input and output guards: PII detection, toxicity filtering, attack detection.</p>
         <span class="tag tag-core">security</span>
       </div>
       <div class="card">
         <h4>autonomous_loop.rs</h4>
-        <p>Autonomous agent with 5 autonomy levels. Task planning, tool execution, self-correction, human approval gates.</p>
+        <p>Autonomous agent with 3 autonomy levels: tool execution, a policy, and approval of what the policy says.</p>
         <span class="tag tag-opt">autonomous</span>
       </div>
       <div class="card">
         <h4>mcp_protocol/</h4>
-        <p>Model Context Protocol v2. 40+ tools, resources, prompts, sampling, OAuth, Streamable HTTP transport.</p>
-        <span class="tag tag-core">core</span>
+        <p>Model Context Protocol server and client: tools, resources and prompts, over stdio or HTTP.</p>
+        <span class="tag tag-core">tools</span>
       </div>
       <div class="card">
         <h4>distributed_network.rs</h4>
@@ -413,7 +413,7 @@ footer {
       </div>
       <div class="card">
         <h4>voice_agent.rs</h4>
-        <p>Real-time voice conversations. STT/TTS pipeline, WebRTC integration, turn detection.</p>
+        <p>Real-time voice conversations. Speech to text, model and text to speech with the services you plug in; turn detection.</p>
         <span class="tag tag-opt">voice-agent</span>
       </div>
       <div class="card">
@@ -425,7 +425,7 @@ footer {
 
     <div class="info-box">
       <strong>Full module list:</strong> See the <a href="feature_matrix.html">Feature Matrix</a> for the complete list
-      of 582 source files with their feature gates and test counts.
+      of 588 source files with their feature gates and test counts.
     </div>
   </div>
 </section>
@@ -445,33 +445,25 @@ footer {
     <h3 class="sub-title">Dependency Graph</h3>
     <div class="arch-diagram">
       <pre>
-full ─┬─ core ─┬─ multi-agent
-      │        ├─ security
-      │        ├─ analytics
-      │        ├─ vision
-      │        ├─ embeddings
-      │        ├─ streaming (advanced-streaming)
-      │        ├─ adapters
-      │        ├─ tools
-      │        ├─ documents
-      │        └─ eval
-      ├─ rag
-      ├─ distributed (CRDTs, DHT, MapReduce)
-      ├─ binary-storage
-      ├─ async-runtime
-      └─ advanced-memory
+full ─┬─ multi-agent, security, analytics, vision, embeddings
+      ├─ advanced-streaming, adapters, tools, documents, eval
+      ├─ rag, advanced-memory, research, binary-storage
+      ├─ distributed (CRDTs, DHT, MapReduce), async-runtime
+      ├─ butler ── autonomous ── multi-agent
+      ├─ hardware-detection, hardware-nvml, model-recommender
+      └─ backup, gdpr, auto-download, models-dev-fetcher, self-correction
 
-autonomous ──┬── scheduler (cron + triggers)
-             ├── butler (auto-detection + advisor)
-             ├── browser (CDP automation)
-             └── distributed-agents ── distributed-network (QUIC/TLS)
+Not in full, on top of autonomous:
+  scheduler (cron + triggers), browser (CDP automation), distributed-agents
 
-containers (Docker/bollard) ── standalone
+Not in full, with heavier dependencies:
+  distributed-network (QUIC/TLS), containers (Docker), server-axum, server-tls
+  audio ── whisper-local (whisper.cpp native)
+  webrtc ── voice-agent ── audio
 
-audio ── whisper-local (whisper.cpp native)
-
-voice-agent, media-generation, distillation,
-constrained-decoding, hitl, webrtc, devtools ── standalone</pre>
+Not in full, light:
+  media-generation, distillation, constrained-decoding, hitl, devtools,
+  workflows, a2a, eval-suite, prompt-signatures, home-automation</pre>
     </div>
 
     <h3 class="sub-title">Build Profiles</h3>
@@ -483,22 +475,22 @@ constrained-decoding, hitl, webrtc, devtools ── standalone</pre>
     <table class="doc-table">
       <thead><tr><th>Profile</th><th>Features</th><th>Use Case</th></tr></thead>
       <tbody>
-        <tr><td>Minimal</td><td><code>core</code></td><td>Just LLM providers + config</td></tr>
-        <tr><td>Chat App</td><td><code>core, streaming, rag</code></td><td>Chat with RAG knowledge</td></tr>
+        <tr><td>Minimal</td><td><code>--no-default-features</code></td><td>Just LLM providers + config</td></tr>
+        <tr><td>Chat App</td><td><code>--no-default-features</code>, <code>rag, advanced-streaming</code></td><td>Chat with RAG knowledge</td></tr>
         <tr><td>Full Library</td><td><code>full</code></td><td>All lightweight features</td></tr>
-        <tr><td>Autonomous</td><td><code>full, autonomous, scheduler, butler</code></td><td>Self-driving agent with cron</td></tr>
+        <tr><td>Autonomous</td><td><code>full, scheduler</code></td><td>Self-driving agent with cron</td></tr>
         <tr><td>Distributed</td><td><code>full, distributed-network</code></td><td>Multi-node cluster</td></tr>
-        <tr><td>Everything</td><td><code>full, autonomous, scheduler, butler, browser, distributed-agents, containers, audio, workflows, ...</code></td><td>All features compiled</td></tr>
+        <tr><td>Everything</td><td><code>full, scheduler, browser, distributed-agents, containers, audio, workflows, ...</code></td><td>What CI compiles</td></tr>
       </tbody>
     </table>
     </div>
 
     <span class="code-label bash">bash</span>
     <pre># Minimal build (fast compile, small binary)
-cargo build --features core
+cargo build --no-default-features
 
 # Chat app with RAG
-cargo build --features "core,streaming,rag"
+cargo build --no-default-features --features "rag,advanced-streaming"
 
 # Full library
 cargo build --release --features full
@@ -516,9 +508,9 @@ distillation,constrained-decoding,hitl,webrtc,devtools,eval-suite"</pre>
     <h2 class="section-title">Provider System</h2>
     <div class="prose">
       <p>
-        ai_assistant supports 13+ LLM providers through a unified <code>LlmProvider</code> trait.
-        All providers share the same API for generating text, streaming, and fetching models.
-        Provider switching is a runtime operation &mdash; no recompilation needed.
+        ai_assistant knows 19 LLM providers by name (<code>AiProvider</code>) and reaches any other that speaks the
+        format of OpenAI through <code>OpenAICompatible</code>. Changing provider is a runtime operation: no
+        recompilation. The models can be listed on the local servers; for a cloud provider you name the model.
       </p>
     </div>
 
@@ -532,13 +524,12 @@ distillation,constrained-decoding,hitl,webrtc,devtools,eval-suite"</pre>
         <tr><td>Anthropic</td><td>Cloud</td><td>api.anthropic.com</td><td>API Key</td></tr>
         <tr><td>Google Gemini</td><td>Cloud</td><td>generativelanguage.googleapis.com</td><td>API Key</td></tr>
         <tr><td>AWS Bedrock</td><td>Cloud</td><td>bedrock-runtime.*.amazonaws.com</td><td>AWS Credentials</td></tr>
-        <tr><td>HuggingFace</td><td>Cloud</td><td>api-inference.huggingface.co</td><td>API Token</td></tr>
+        <tr><td>HuggingFace (separate connector)</td><td>Cloud</td><td>api-inference.huggingface.co</td><td>API Token</td></tr>
         <tr><td>DeepSeek</td><td>Cloud</td><td>api.deepseek.com</td><td>API Key</td></tr>
-        <tr><td>xAI (Grok)</td><td>Cloud</td><td>api.x.ai</td><td>API Key</td></tr>
         <tr><td>Mistral</td><td>Cloud</td><td>api.mistral.ai</td><td>API Key</td></tr>
-        <tr><td>Cohere</td><td>Cloud</td><td>api.cohere.ai</td><td>API Key</td></tr>
         <tr><td>Together AI</td><td>Cloud</td><td>api.together.xyz</td><td>API Key</td></tr>
         <tr><td>OpenRouter</td><td>Aggregator</td><td>openrouter.ai/api</td><td>API Key</td></tr>
+        <tr><td colspan="4">Also: Groq, Fireworks, Perplexity, Azure OpenAI, llama.cpp, vLLM, LocalAI, Kobold.cpp and text-generation-webui</td></tr>
       </tbody>
     </table>
     </div>
@@ -546,13 +537,13 @@ distillation,constrained-decoding,hitl,webrtc,devtools,eval-suite"</pre>
     <h3 class="sub-title">Provider Failover</h3>
     <div class="prose">
       <p>
-        The <code>auto_model_selection</code> module provides intelligent routing with failover:
+        Off until you say where to go: <code>configure_fallback</code> takes the list and <code>enable_fallback</code>
+        turns it on. The rest is there for your program to call, and no request goes through it by itself:
       </p>
       <ul>
-        <li><strong>Bandit algorithms</strong> &mdash; Epsilon-greedy and UCB for model selection based on response quality</li>
-        <li><strong>NFA/DFA routing</strong> &mdash; State-machine-based provider selection with configurable rules</li>
-        <li><strong>Composite rewards</strong> &mdash; Multi-objective optimization (quality, latency, cost)</li>
-        <li><strong>Automatic failover</strong> &mdash; If a provider is down, traffic routes to the next available one</li>
+        <li><strong>Selection by prompt</strong> &mdash; <code>AutoModelSelector</code> suggests a model for a question</li>
+        <li><strong>Bandits</strong> &mdash; <code>advanced_routing</code> learns from the outcomes you report, with quality, latency and cost</li>
+        <li><strong>NFA/DFA routing</strong> &mdash; rules compiled into a state machine</li>
       </ul>
     </div>
 
@@ -561,17 +552,15 @@ distillation,constrained-decoding,hitl,webrtc,devtools,eval-suite"</pre>
 
 let mut assistant = AiAssistant::new();
 
-// Configure multiple providers
-assistant.set_provider(AiProvider::Ollama);
-assistant.set_provider_url("http://localhost:11434");
+// Ollama, on this machine
+assistant.config.provider = AiProvider::Ollama;
+assistant.config.selected_model = "llama3.2".to_string();
 
-// Switch at runtime
-assistant.set_provider(AiProvider::OpenAi);
-assistant.set_api_key("sk-...");
-
-// Auto-selection based on query complexity
-// (requires auto_model_selection module)
-let response = assistant.generate_with_auto_selection("Complex analysis query...");</pre>
+// If it fails, the next in the list
+assistant.configure_fallback(vec![
+    (AiProvider::OpenAI, "gpt-4o-mini".to_string()),
+]);
+assistant.enable_fallback();</pre>
   </div>
 </section>
 
@@ -581,9 +570,9 @@ let response = assistant.generate_with_auto_selection("Complex analysis query...
     <h2 class="section-title">RAG Pipeline</h2>
     <div class="prose">
       <p>
-        The RAG (Retrieval-Augmented Generation) pipeline is one of the most comprehensive features.
-        It implements 5 progressive tiers, from simple vector search to self-correcting retrieval
-        with knowledge graphs.
+        By default <code>AiAssistant</code> searches your documents by words (BM25 over SQLite FTS5) and, if you
+        turn it on, by embeddings too. <code>RagPipeline</code> and the functions around it add the rest, for your
+        program to call; <code>RagTier</code> says how much of it to use.
       </p>
     </div>
 
@@ -593,21 +582,21 @@ User Query
     │
     ▼
 ┌──────────────────────┐
-│  Query Analysis      │  Complexity routing (T1-T5)
-│  (QueryComplexity)   │
+│  Tier                │  You choose it, or ask
+│  (RagTier)           │  auto_select_tier
 └──────────┬───────────┘
            │
      ┌─────┴─────┐
      │           │
-   Simple    Complex
+   Fast      Thorough
      │           │
      ▼           ▼
 ┌─────────┐ ┌──────────────┐
-│ T1/T2   │ │ T3-T5        │
-│ Vector  │ │ Self-RAG     │
-│ Search  │ │ CRAG         │
-│ Rerank  │ │ Graph RAG    │
-└────┬────┘ │ RAPTOR       │
+│ Words,  │ │ Several      │
+│ vectors │ │ queries,     │
+│ and     │ │ graph,       │
+│ rerank  │ │ a look back  │
+└────┬────┘ │ at the result│
      │      └──────┬───────┘
      │             │
      └──────┬──────┘
@@ -630,11 +619,11 @@ User Query
     <div class="card-grid">
       <div class="card">
         <h4>Text Formats</h4>
-        <p>Markdown (.md), Plain text (.txt), CSV (.csv), JSON (.json)</p>
+        <p>Markdown (.md), Plain text (.txt), CSV (.csv)</p>
       </div>
       <div class="card">
         <h4>Office Formats</h4>
-        <p>DOCX, PPTX, XLSX, ODT (via XML parsing, no external dependencies)</p>
+        <p>DOCX, PPTX, XLSX, ODT (read from the XML inside)</p>
       </div>
       <div class="card">
         <h4>Web &amp; Publishing</h4>
@@ -642,7 +631,7 @@ User Query
       </div>
       <div class="card">
         <h4>Communication</h4>
-        <p>EML (email with attachment extraction)</p>
+        <p>EML (the text of the message; attachments are counted, not extracted)</p>
       </div>
     </div>
 
@@ -650,23 +639,23 @@ User Query
     <div class="prose">
       <p>
         Encrypted knowledge packages bundle multiple documents with AES-256-GCM encryption.
-        Distribute domain knowledge securely:
+        Give it a key of your own: without one, a key built into the library is used, and that keeps out a glance, not an attacker.
       </p>
     </div>
     <span class="code-label rust">Rust</span>
-    <pre>use ai_assistant::{KpkgBuilder, KpkgReader};
+    <pre>use ai_assistant::{CustomKeyProvider, KpkgBuilder, KpkgReader};
 
 // Create an encrypted package
-let mut writer = KpkgBuilder::new("my-secret-key");
-writer.add_document("guide.md", &content);
-writer.add_document("faq.txt", &faq_content);
-let package_bytes = writer.finish()?;
+let package = KpkgBuilder::with_key_provider(CustomKeyProvider::new("my-secret-key"))
+    .name("guides")
+    .add_document("guide.md", content, None)
+    .add_document("faq.txt", faq_content, None)
+    .build()?;
 
 // Read and decrypt
-let reader = KpkgReader::new("my-secret-key");
-let docs = reader.read(&package_bytes)?;
-for doc in &docs {
-    println!("{}: {} bytes", doc.name, doc.content.len());
+let reader = KpkgReader::with_key_provider(CustomKeyProvider::new("my-secret-key"));
+for doc in &amp;reader.read(&amp;package)? {
+    println!("{}: {} bytes", doc.path, doc.content.len());
 }</pre>
   </div>
 
@@ -761,8 +750,8 @@ match outcome.server {
     <h2 class="section-title">Multi-Agent System</h2>
     <div class="prose">
       <p>
-        The multi-agent module provides 5 specialized roles that collaborate on complex tasks.
-        Agents share memory, delegate subtasks, and consolidate results.
+        The multi-agent module gives each agent a role and shares out the tasks between them. There are 11 roles
+        (<code>AgentRole</code>); these are the most general:
       </p>
     </div>
 
@@ -780,22 +769,23 @@ match outcome.server {
     </div>
 
     <span class="code-label rust">Rust</span>
-    <pre>use ai_assistant::{AiAssistant, MultiAgentSession, AgentRole};
+    <pre>use ai_assistant::{AgentRole, AgentTask, AutonomousAgent, MultiAgentSession, OrchestrationStrategy};
 
-let mut assistant = AiAssistant::new();
-// ... configure provider
+// `generator` is the function that asks your model
+let researcher = AutonomousAgent::builder("researcher", generator.clone()).build();
+let writer = AutonomousAgent::builder("writer", generator).build();
 
-// Create a multi-agent session
-let mut session = MultiAgentSession::new();
-session.add_agent(AgentRole::Researcher);
-session.add_agent(AgentRole::Analyst);
-session.add_agent(AgentRole::Writer);
+// `None`: nobody answers the agents' questions, and what needs approval is refused
+let mut session = MultiAgentSession::new("report", OrchestrationStrategy::Sequential, None);
+session.add_agent(researcher, AgentRole::Researcher);
+session.add_agent(writer, AgentRole::Writer);
 
-// Execute a collaborative task
-let result = session.execute_task(
-    &assistant,
-    "Research and write a report on Rust adoption in 2025"
-)?;</pre>
+session.add_task(AgentTask::new("find", "Find data on Rust adoption"));
+session.add_task(AgentTask::new("write", "Write a report on Rust adoption"));
+
+for (task, result) in session.run_tasks() {
+    println!("{task}: {result:?}");
+}</pre>
   </div>
 </section>
 
@@ -806,7 +796,7 @@ let result = session.execute_task(
     <div class="prose">
       <p>
         The autonomous agent system (feature: <code>autonomous</code>) provides self-driving agents
-        with 5 autonomy levels, tool execution, and human-in-the-loop approval gates.
+        with 3 autonomy levels, tool execution, and approval by a person.
       </p>
     </div>
 
@@ -814,11 +804,9 @@ let result = session.execute_task(
     <table class="doc-table">
       <thead><tr><th>Level</th><th>Name</th><th>Behavior</th></tr></thead>
       <tbody>
-        <tr><td>L1</td><td>Supervised</td><td>Every action requires human approval</td></tr>
-        <tr><td>L2</td><td>Assisted</td><td>Low-risk actions auto-approved, high-risk need approval</td></tr>
-        <tr><td>L3</td><td>Semi-autonomous</td><td>Most actions auto-approved, critical actions need approval</td></tr>
-        <tr><td>L4</td><td>Autonomous</td><td>All actions auto-approved, humans notified of critical ones</td></tr>
-        <tr><td>L5</td><td>Fully autonomous</td><td>No human oversight (not recommended for production)</td></tr>
+        <tr><td>1</td><td>Paranoid</td><td>Everything asks</td></tr>
+        <tr><td>2</td><td>Normal</td><td>The default: what is of medium risk or more asks</td></tr>
+        <tr><td>3</td><td>Autonomous</td><td>Only what is critical asks</td></tr>
       </tbody>
     </table>
     </div>
@@ -827,7 +815,7 @@ let result = session.execute_task(
     <div class="prose">
       <p>
         The <code>butler</code> module auto-detects the environment (OS, GPU, Docker, installed providers)
-        and provides 30+ actionable recommendations for optimal configuration. It analyzes feature flags,
+        and gives advice on the configuration. It analyzes feature flags,
         suggests compilation profiles, and recommends deployment scenarios.
       </p>
     </div>
@@ -836,7 +824,7 @@ let result = session.execute_task(
     <div class="prose">
       <p>
         The <code>scheduler</code> module adds cron-based scheduling for recurring tasks.
-        Agents can be triggered by time, events, or custom conditions.
+        The clock starts them by itself; the triggers for files, feeds or events answer when your program reports the event.
       </p>
     </div>
 
@@ -863,7 +851,7 @@ let result = session.execute_task(
   "guardrails": {
     "block_pii": true,
     "max_turns": 50,
-    "forbidden_patterns": ["rm -rf", "DROP TABLE"]
+    "blocked_patterns": ["rm -rf", "DROP TABLE"]
   }
 }</pre>
     <div class="prose">
@@ -880,11 +868,11 @@ let result = session.execute_task(
         chunks composed by <code>PromptBuilder</code>. Each fragment carries a
         <code>FragmentCategory</code> (<code>Safety</code>, <code>ToolGuidance</code>,
         <code>Context</code>, <code>Style</code>, <code>ModeSpecific</code>,
-        <code>PlatformSpecific</code>, <code>Custom</code>) and optional
-        <code>Platform</code> gating (<code>ClaudeCode</code>, <code>Gui</code>,
-        <code>Server</code>, <code>Any</code>). The builder filters by
-        <code>PromptContext</code>, sorts by priority, and returns the final prompt
-        plus an <code>AppliedFragments</code> manifest showing exactly what went in.
+        <code>PlatformSpecific</code>, <code>Domain</code>) and optional
+        <code>Platform</code> gating (<code>Windows</code>, <code>Linux</code>,
+        <code>MacOS</code>, <code>Other</code>). The builder filters by
+        <code>PromptContext</code>, sorts by priority, and <code>build_with_trace</code> returns the
+        final prompt with the list of the fragments that went in.
       </p>
       <p>
         Ships <strong>11 catalog fragments</strong> and <strong>6 presets</strong>:
@@ -892,26 +880,28 @@ let result = session.execute_task(
         <code>AgenticLoop</code>, <code>ResearchAgent</code>, <code>CodeDeveloper</code>.
         Priority ranges are conventionalised: 0-9 Safety, 10-19 ToolGuidance,
         20-29 Context, 30-39 Style, 40-49 ModeSpecific, 50-59 PlatformSpecific,
-        100+ Custom. <code>Butler::recommend_prompt_fragments()</code> maps keyword
+        100+ yours. <code>Butler::recommend_prompt_fragments()</code> maps keyword
         intents ("search papers", "write code") to a suggested preset + extras.
       </p>
     </div>
     <span class="code-label rust">rust</span>
     <pre>use ai_assistant::{
-    PromptBuilder, PromptContext, PromptPreset, Platform,
+    FragmentCategory, Platform, PromptBuilder, PromptContext, PromptFragment, PromptPreset,
 };
 
-let ctx = PromptContext::new()
-    .with_platform(Platform::Server)
-    .with_has_tools(true);
+let ctx = PromptContext::default()
+    .with_platform(Platform::Linux)
+    .with_tools(vec!["read_file".into()]);
 
-let (prompt, applied) = PromptBuilder::from_preset(PromptPreset::AgenticLoop)
-    .with_context(ctx)
-    .with_custom_fragment("project", "You are working on the ai_assistant crate.", 100)
-    .build();
+let (prompt, applied) = PromptBuilder::new()
+    .with_preset(PromptPreset::AgenticLoop)
+    .add_fragment(PromptFragment::always(
+        "project", "You are working on the ai_assistant crate.", FragmentCategory::Domain, 100,
+    ))
+    .build_with_trace(&amp;ctx);
 
 // prompt: final system prompt string
-// applied: AppliedFragments { fragments: [...], total_priority_ordered: [...] }</pre>
+// applied: the fragments that went in, in order</pre>
 
     <h3 class="sub-title">Agent Policy (Permissions)</h3>
     <div class="prose">
@@ -925,8 +915,8 @@ let (prompt, applied) = PromptBuilder::from_preset(PromptPreset::AgenticLoop)
       <thead><tr><th>Preset</th><th>Autonomy</th><th>Internet</th><th>Cost Limit</th><th>Approval</th></tr></thead>
       <tbody>
         <tr><td><code>::paranoid()</code></td><td>Paranoid</td><td>Disabled</td><td>$0.10</td><td>Everything</td></tr>
-        <tr><td><code>::default()</code></td><td>Normal</td><td>SearchOnly</td><td>$1.00</td><td>High risk+</td></tr>
-        <tr><td><code>::autonomous()</code></td><td>Autonomous</td><td>Full</td><td>$10.00</td><td>Critical only</td></tr>
+        <tr><td><code>::default()</code></td><td>Normal</td><td>SearchOnly</td><td>$1.00</td><td>Medium risk and above</td></tr>
+        <tr><td><code>::autonomous()</code></td><td>Autonomous</td><td>FullAccess</td><td>$10.00</td><td>Critical only</td></tr>
       </tbody>
     </table>
     </div>
@@ -937,8 +927,8 @@ let (prompt, applied) = PromptBuilder::from_preset(PromptPreset::AgenticLoop)
     .allow_path("/home/user/project")
     .deny_command("rm")
     .max_cost(5.0)         // $5 USD
-    .max_runtime_secs(600) // 10 minutes
-    .require_approval_above(RiskLevel::High)
+    .max_runtime(600)      // 10 minutes
+    .require_approval_above(AgentRiskLevel::High)
     .build();</pre>
 
     <h4 class="sub-title" style="font-size:1.05rem;margin-top:20px;">Claude Code permission-label adapter (v0.2.24)</h4>
@@ -962,7 +952,7 @@ let policy = AgentPolicy::default();
 let action = ActionDescriptor::new(ActionType::FileWrite, "/tmp/notes.md");
 let req = PermissionRequirement::from_policy(&amp;policy, &amp;action);
 
-assert_eq!(req.to_claude_code_label(), "Prompt"); // approved above Medium
+assert_eq!(req.to_claude_code_label(), "Prompt"); // medium risk and above asks
 // req.default_decision, req.risk, req.action_type remain available</pre>
 
     <h4 class="sub-title" style="font-size:1.05rem;margin-top:20px;">StallHeuristic robustness &mdash; Overheating, multi-language, LLM-assisted (v0.2.27)</h4>
@@ -1052,7 +1042,8 @@ assert_eq!(result.status, LoopStatus::UserStalled);
       <p>
         True filesystem or process isolation (git worktree, subprocess, remote
         worker) stays a caller concern. The crate ships the declarative model,
-        a pluggable trait, and a default <code>InProcessSubAgentRunner</code>.
+        a pluggable trait, and <code>InProcessSubAgentRunner</code>, which does no work: it acknowledges the
+        task, for tests. Plug in your own to run a model.
         Specs with <code>IsolationLevel::ExternalProcess</code> return
         <code>SubAgentStatus::Deferred</code> so callers can route them to
         their own runner without ambiguity.
@@ -1079,8 +1070,8 @@ assert_eq!(result.spec_id, "review-1");</pre>
     <h3 class="sub-title">Agent Profiles (Pre-made)</h3>
     <div class="prose">
       <p>
-        <code>ProfileRegistry::with_defaults()</code> provides 8 agent profiles, 4 conversation profiles,
-        and 3 workflow profiles ready to use.
+        <code>ProfileRegistry::with_defaults()</code> provides 10 agent profiles, 4 conversation profiles,
+        and 4 workflow profiles. The main ones:
       </p>
     </div>
     <div style="overflow-x: auto;">
@@ -1088,12 +1079,12 @@ assert_eq!(result.spec_id, "review-1");</pre>
       <thead><tr><th>Profile</th><th>Internet</th><th>Key Tools</th><th>Use Case</th></tr></thead>
       <tbody>
         <tr><td>coding-assistant</td><td>SearchOnly</td><td>filesystem, shell, git</td><td>Software development</td></tr>
-        <tr><td>research-agent</td><td>Full</td><td>read-only FS, web search</td><td>Information gathering</td></tr>
-        <tr><td>devops-agent</td><td>Full</td><td>docker, k8s, terraform</td><td>Infrastructure automation</td></tr>
+        <tr><td>research-agent</td><td>FullAccess</td><td>read-only FS, web search</td><td>Information gathering</td></tr>
+        <tr><td>devops-agent</td><td>SearchOnly</td><td>shell with docker, kubectl, terraform</td><td>Infrastructure automation</td></tr>
         <tr><td>data-analyst</td><td>SearchOnly</td><td>python, data tools</td><td>Data analysis</td></tr>
-        <tr><td>code-reviewer</td><td>Disabled</td><td>read-only FS, git</td><td>Code review</td></tr>
-        <tr><td>sysadmin</td><td>Disabled</td><td>systemctl, monitoring</td><td>System administration</td></tr>
-        <tr><td>paranoid</td><td>Disabled</td><td>none (approval for all)</td><td>Maximum safety</td></tr>
+        <tr><td>code-reviewer</td><td>SearchOnly</td><td>read-only FS, git</td><td>Code review</td></tr>
+        <tr><td>sysadmin</td><td>FullAccess</td><td>shell with systemctl, monitoring</td><td>System administration</td></tr>
+        <tr><td>paranoid</td><td>Disabled</td><td>read_file, with approval for everything</td><td>Maximum safety</td></tr>
       </tbody>
     </table>
     </div>
@@ -1101,7 +1092,8 @@ assert_eq!(result.spec_id, "review-1");</pre>
       <p>
         <strong>Workflow profiles:</strong> <code>code-review-pipeline</code> (Analyze→Review→Suggest→Report),
         <code>research-report</code> (Search→Analyze→Synthesize→Write),
-        <code>bug-fix</code> (Reproduce→Diagnose→Fix→Test→Commit).
+        <code>bug-fix</code> (Reproduce→Diagnose→Fix→Test→Commit),
+        <code>opencode-session</code> (Plan→Build).
       </p>
     </div>
 
@@ -1109,16 +1101,16 @@ assert_eq!(result.spec_id, "review-1");</pre>
     <div class="prose">
       <p>
         <code>AgentMethodology</code> defines <em>how</em> an agent approaches tasks — separate from what tools it has.
-        It controls the task approach (PlanFirst / ActFirst / Iterative), reasoning strategy
+        It is a description your program can read and show; the loop does not enforce it yet. It covers the task approach (PlanFirst / ActFirst / Iterative), reasoning strategy
         (ChainOfThought / StepBack / Reflection / Direct), planning policy, review policy,
         recovery strategy, communication style, and risk tolerance.
       </p>
       <p>
         The <code>WorkflowProtocol</code> defines 6 phases — ANALYZE → PLAN → VALIDATE → EXECUTE → REVIEW → CONCLUDE —
         each with <code>PhaseConfig { enabled, mandatory, max_duration_secs }</code>.
-        <code>ReviewTriggers</code> define 8 conditions that force a review cycle (iteration count, milestone,
+        <code>ReviewTriggers</code> describes when a review would be due (iteration count, milestone,
         tool failure, cost threshold, time threshold, user interrupt, periodic self-check).
-        <code>QualityGate</code> checks gate progress between phases (OutputNotEmpty, CostWithinBudget, LlmJudge, etc.).
+        <code>QualityGate</code> names the checks between phases (OutputNotEmpty, CostWithinBudget, LlmJudge, etc.).
       </p>
     </div>
     <div style="overflow-x: auto;">
@@ -1126,8 +1118,8 @@ assert_eq!(result.spec_id, "review-1");</pre>
       <thead><tr><th>Preset</th><th>Approach</th><th>Phases</th><th>Review</th><th>Risk</th></tr></thead>
       <tbody>
         <tr><td>Careful</td><td>PlanFirst</td><td>All mandatory</td><td>Every phase</td><td>Conservative</td></tr>
-        <tr><td>Balanced</td><td>Iterative</td><td>Execute mandatory</td><td>At milestones</td><td>Balanced</td></tr>
-        <tr><td>Fast</td><td>ActFirst</td><td>Execute only</td><td>On failure only</td><td>Bold</td></tr>
+        <tr><td>Balanced</td><td>Iterative</td><td>Analyze, execute and conclude</td><td>At milestones</td><td>Balanced</td></tr>
+        <tr><td>Fast</td><td>ActFirst</td><td>Execute only</td><td>Never</td><td>Bold</td></tr>
         <tr><td>Research</td><td>PlanFirst</td><td>All mandatory</td><td>Every phase</td><td>Conservative</td></tr>
       </tbody>
     </table>
@@ -1137,8 +1129,8 @@ assert_eq!(result.spec_id, "review-1");</pre>
     <div class="prose">
       <p>
         <code>SandboxValidator</code> sits between the agent and every action, validating against the
-        <code>AgentPolicy</code> and maintaining a complete audit trail. Every tool call, file access,
-        and network request passes through the sandbox before execution.
+        <code>AgentPolicy</code> and keeping a record. The agent loop checks every tool call before running it;
+        what a tool does inside is up to the tool.
       </p>
       <p>
         Risk levels: <strong>Safe &lt; Low &lt; Medium &lt; High &lt; Critical</strong>.
@@ -1153,7 +1145,7 @@ assert_eq!(result.spec_id, "review-1");</pre>
         <code>BrowserPolicy</code> controls browser automation security: URL validation (SSRF protection,
         domain allowlist/blocklist, private IP blocking), JavaScript permission levels
         (Disabled / ReadOnly / Mutating / Full), and interaction controls (cookies, forms, downloads).
-        16 dangerous JS patterns are detected and blocked based on the permission level.
+        It knows 16 dangerous JS patterns. A session given a policy applies it.
       </p>
     </div>
 
@@ -1167,18 +1159,18 @@ let policy = AgentPolicyBuilder::new()
     .max_cost(5.0)
     .build();
 
-// Layer 2: Methodology — HOW it works
+// Layer 2: Methodology — HOW it should work
 let methodology = AgentMethodology::careful();
 
 // Layer 3: Build runtime agent
-let agent = AutonomousAgent::builder("auditor", response_gen)
+let mut agent = AutonomousAgent::builder("auditor", response_gen)
     .system_prompt("You are a security auditor...")
     .policy(policy)
     .methodology(methodology)
     .max_iterations(100)
     .tool_registry(tools)
     .with_knowledge_provider(rag_provider)
-    .with_interaction_manager(interaction)
+    .interaction(interaction)
     .build();
 
 // Run
@@ -1193,7 +1185,7 @@ let result = agent.run("Analyze the codebase for vulnerabilities")?;</pre>
       </p>
     </div>
     <span class="code-label rust">rust</span>
-    <pre>let mut session = MultiAgentSession::new("code-review");
+    <pre>let mut session = MultiAgentSession::new("code-review", OrchestrationStrategy::Sequential, None);
 
 // Agent 1: Careful reviewer
 let reviewer = AutonomousAgent::builder("reviewer", gen.clone())
@@ -1207,8 +1199,10 @@ let fixer = AutonomousAgent::builder("fixer", gen.clone())
     .methodology(AgentMethodology::fast())
     .build();
 
-session.add_agent("reviewer", reviewer);
-session.add_agent("fixer", fixer);</pre>
+session.add_agent(reviewer, AgentRole::Reviewer);
+session.add_agent(fixer, AgentRole::Executor);
+
+let review = session.run_agent("reviewer", "Review src/lib.rs")?;</pre>
   </div>
 </section>
 
@@ -1218,8 +1212,8 @@ session.add_agent("fixer", fixer);</pre>
     <h2 class="section-title">Home Automation &amp; IoT</h2>
     <div class="prose">
       <p>
-        The <code>home-automation</code> feature provides 14 MCP tools for controlling smart home
-        devices across 4 backends, plus a universal event system for subscribing to any data source.
+        The <code>home-automation</code> feature provides MCP tools for controlling smart home
+        devices across 4 backends, plus parsers for events from outside.
       </p>
     </div>
 
@@ -1228,9 +1222,9 @@ session.add_agent("fixer", fixer);</pre>
       <thead><tr><th>Backend</th><th>Protocol</th><th>Devices</th><th>Feature Flag</th></tr></thead>
       <tbody>
         <tr><td>Home Assistant</td><td>REST API</td><td>All (300+ integrations)</td><td><code>home-automation</code></td></tr>
-        <tr><td>MQTT Direct</td><td>MQTT 3.1.1</td><td>Zigbee2MQTT, Tasmota, HA Discovery</td><td><code>home-automation</code></td></tr>
+        <tr><td>MQTT Direct</td><td>MQTT 3.1.1, without TLS</td><td>Zigbee2MQTT, Tasmota, HA Discovery</td><td><code>home-automation</code></td></tr>
         <tr><td>OpenHAB</td><td>REST API</td><td>Switch, Dimmer, Number, Contact, Roller</td><td><code>home-automation</code></td></tr>
-        <tr><td>CoAP</td><td>UDP (RFC 7252)</td><td>Industrial sensors, constrained IoT</td><td><code>coap</code></td></tr>
+        <tr><td>CoAP</td><td>UDP (RFC 7252)</td><td>Industrial sensors, constrained IoT; read and write, without OBSERVE</td><td><code>home-automation</code></td></tr>
         <tr><td>Custom</td><td>MQTT/REST/Webhook</td><td>Any user-defined device</td><td><code>home-automation</code></td></tr>
       </tbody>
     </table>
@@ -1239,24 +1233,21 @@ session.add_agent("fixer", fixer);</pre>
     <h3 class="sub-title">Universal Event System</h3>
     <div class="prose">
       <p>
-        Subscribe to 8 event sources: <strong>webhooks</strong> (IFTTT, Zapier, GitHub),
-        <strong>RSS/Atom feeds</strong>, <strong>web scraping</strong> (price drops, availability),
-        <strong>calendar</strong> (iCal reminders), <strong>MQTT topics</strong>,
-        <strong>WebSocket</strong> streams, <strong>REST API polling</strong>, and
-        <strong>email</strong> (IMAP). Each subscription defines an action:
-        prompt the LLM, notify the user, or both. Security: prompt injection defense,
-        runaway loop prevention (max 10 auto-prompts/minute), event prompts never execute tool calls.
+        Changes in the house arrive by themselves from Home Assistant, OpenHAB and MQTT, and from a REST device that is
+        asked every so often. For the rest there are parsers your program calls with what it fetched:
+        <strong>RSS/Atom feeds</strong>, <strong>web pages</strong> (price, availability),
+        <strong>calendars</strong> (iCal), <strong>REST answers</strong> and <strong>webhooks</strong> with their
+        signature. A rule says what to do with an event: ask the model, tell the user, or both, with the text of the
+        event marked as data and at most 10 automatic questions a minute.
       </p>
     </div>
 
-    <h3 class="sub-title">Security (51 Attack Vectors)</h3>
+    <h3 class="sub-title">Security</h3>
     <div class="prose">
       <p>
-        Comprehensive audit with 51 identified attack vectors across 11 iterations.
-        Key defenses: SSRF on all URLs, MQTT topic injection blocking, TLS-by-default,
-        device command rate limiting (10/min/device, 60/min global),
-        event prompt sanitization, RBAC for device access, ConfigLock for home config,
-        SecureString for all credentials. mDNS discovery is not implemented yet.
+        The addresses of cloud metadata services are refused, MQTT topics are checked for wildcards and control
+        characters, and event text is cleaned before it reaches a prompt. MQTT over TLS and mDNS discovery are not
+        implemented: keep the broker inside your network.
       </p>
     </div>
   </div>
@@ -1268,19 +1259,19 @@ session.add_agent("fixer", fixer);</pre>
     <h2 class="section-title">Security Model</h2>
     <div class="prose">
       <p>
-        Security is built into every layer, not bolted on. The crate has been through a comprehensive
-        security audit (300+ attack vectors catalogued and mitigated across multi-pass exhaustive audits).
+        The crate has been through several internal audits; what they found and how it was fixed is in
+        <code>docs/SECURITY_AUDIT.md</code> and the audits after it. These are the pieces, and what applies them:
       </p>
     </div>
 
     <div class="card-grid">
       <div class="card">
         <h4>RBAC Access Control</h4>
-        <p>Role-based access with granular conditions: time ranges, IP ranges, max usage limits, MFA requirements. CIDR notation support.</p>
+        <p>Roles with conditions: a validity period, IPv4 ranges, maximum uses, MFA. For your program to call; the HTTP servers do not apply it.</p>
       </div>
       <div class="card">
         <h4>Constitutional Guardrails</h4>
-        <p>Pre-send and post-receive guardrails. Attack detection (prompt injection, jailbreak), toxicity filtering, content moderation.</p>
+        <p>Guards before sending and after receiving, off by default in the server. Attack detection (prompt injection, jailbreak), toxicity by a list of words.</p>
       </div>
       <div class="card">
         <h4>PII Detection</h4>
@@ -1292,11 +1283,11 @@ session.add_agent("fixer", fixer);</pre>
       </div>
       <div class="card">
         <h4>SSRF Protection</h4>
-        <p>Blocks requests to private IP ranges (127.x, 10.x, 172.16-31.x, 192.168.x, 169.254.x). MCP tool argument scanning.</p>
+        <p>Blocks requests to private IP ranges (127.x, 10.x, 172.16-31.x, 192.168.x, 169.254.x) written in the URL. It does not resolve names.</p>
       </div>
       <div class="card">
         <h4>Command Injection</h4>
-        <p>Shell metacharacter rejection. No <code>sh -c</code>. Commands split into program + args. Docker exec hardened.</p>
+        <p>The agent's shell tool rejects metacharacters and runs a program with its arguments, without a shell. Recipes and <code>ai_jobs</code> do run what you write through one.</p>
       </div>
       <div class="card">
         <h4>Path Traversal</h4>
@@ -1304,13 +1295,13 @@ session.add_agent("fixer", fixer);</pre>
       </div>
       <div class="card">
         <h4>API Security</h4>
-        <p>Constant-time token comparison, per-IP rate limiting, CORS validation, WebSocket origin checks, CRLF sanitization.</p>
+        <p>Constant-time token comparison, CRLF sanitization, CORS and WebSocket origin checks once you list the origins, and a rate limit you turn on.</p>
       </div>
     </div>
 
     <div class="info-box success">
-      <strong>Audit results:</strong> 5 Critical + 12 High + 14 Medium findings &mdash; all resolved.
-      Zero <code>unsafe</code> except volatile zeroization. Zero hardcoded secrets across 582 files.
+      <strong><code>unsafe</code></strong> is kept to the C interface, a few system calls and the wiping of secrets.
+      A CI gate looks for new vulnerabilities in the dependencies.
     </div>
   </div>
 </section>
@@ -1327,26 +1318,27 @@ session.add_agent("fixer", fixer);</pre>
     <table class="doc-table">
       <thead><tr><th>Protocol</th><th>Transport</th><th>Use Case</th><th>Features</th></tr></thead>
       <tbody>
-        <tr><td>SSE</td><td>HTTP (text/event-stream)</td><td>Web frontends, REST APIs</td><td>Auto-reconnect, event IDs, resumable</td></tr>
-        <tr><td>WebSocket</td><td>TCP (RFC 6455)</td><td>Real-time chat UIs, persistent connections</td><td>Bidirectional, binary frames, compression</td></tr>
-        <tr><td>Polling</td><td>In-process</td><td>Library embedding, CLI tools</td><td><code>poll_response()</code> returns <code>StreamEvent</code></td></tr>
+        <tr><td>SSE</td><td>HTTP (text/event-stream)</td><td>Web frontends, REST APIs</td><td>One event per piece; there is no resuming</td></tr>
+        <tr><td>WebSocket</td><td>TCP (RFC 6455)</td><td>Real-time chat UIs, persistent connections</td><td>Several messages per connection; the answer is sent once it is whole</td></tr>
+        <tr><td>Polling</td><td>In-process</td><td>Library embedding, CLI tools</td><td><code>poll_response()</code> returns <code>AiResponse</code></td></tr>
       </tbody>
     </table>
     </div>
 
     <div class="prose">
       <p>
-        The <code>StreamEvent</code> enum unifies all streaming modes:
+        Inside a program, <code>AiResponse</code> says what has arrived:
       </p>
     </div>
     <span class="code-label rust">Rust</span>
-    <pre>pub enum StreamEvent {
-    Chunk(String),           // A token/fragment
-    Complete(String),        // Full response assembled
-    Error(String),           // Error during generation
-    ThinkingStart,           // Model started reasoning
-    ThinkingChunk(String),   // Reasoning token
-    ThinkingEnd,             // Reasoning complete
+    <pre>pub enum AiResponse {
+    Chunk(String),                 // A piece of the answer
+    Complete(String),              // The whole answer
+    Cancelled(String),             // Stopped, with what there was
+    CutAtLimit,                    // Cut at the token limit; Complete follows
+    Error(String),
+    ModelsLoaded(Vec&lt;ModelInfo&gt;),  // The answer to fetch_models
+    Image(ImageData),              // From models that draw
 }</pre>
   </div>
 </section>
@@ -1357,17 +1349,16 @@ session.add_agent("fixer", fixer);</pre>
     <h2 class="section-title">MCP Protocol</h2>
     <div class="prose">
       <p>
-        ai_assistant implements the <strong>Model Context Protocol v2 (2025-03-26)</strong> specification.
-        The MCP server exposes 40+ tools, resources, and prompts that LLM clients can discover and invoke.
+        ai_assistant implements the <strong>Model Context Protocol (2025-03-26)</strong>.
+        The server, <code>ai_mcp_server</code>, publishes tools that LLM clients can discover and use; which ones depends on the features it was built with.
       </p>
       <p>Key capabilities:</p>
       <ul>
-        <li><strong>Tools</strong> &mdash; LLM integration, document processing, web search, code execution, knowledge graph queries</li>
-        <li><strong>Resources</strong> &mdash; Configuration, session data, metrics exposed as MCP resources</li>
-        <li><strong>Prompts</strong> &mdash; Pre-built prompt templates for common tasks</li>
-        <li><strong>Sampling</strong> &mdash; Server-initiated LLM calls through the client</li>
-        <li><strong>OAuth</strong> &mdash; PKCE (SHA-256) authentication flow for secure connections</li>
-        <li><strong>Transport</strong> &mdash; Streamable HTTP (replacing SSE), stdio for local processes</li>
+        <li><strong>Tools</strong> &mdash; configuration, tasks, knowledge search, academic search, benchmark catalogue; Docker, databases and others if you turn them on</li>
+        <li><strong>Resources and prompts</strong> &mdash; your program registers its own; the library brings none</li>
+        <li><strong>Client</strong> &mdash; to use the tools of other MCP servers, with OAuth (PKCE is off unless you ask for it)</li>
+        <li><strong>Transport</strong> &mdash; stdio in <code>ai_mcp_server</code>; HTTP at <code>/mcp</code> in <code>ai_assistant_standalone</code></li>
+        <li><strong>Not there</strong> &mdash; sampling, elicitation and completions</li>
       </ul>
     </div>
 
@@ -1387,7 +1378,7 @@ session.add_agent("fixer", fixer);</pre>
       </p>
       <ul>
         <li><strong><code>distributed</code></strong> (in <code>full</code>) &mdash; CRDTs, DHT Kademlia, MapReduce. Data structures and algorithms for distributed coordination.</li>
-        <li><strong><code>distributed-network</code></strong> (opt-in) &mdash; QUIC/TLS 1.3 networking. Real peer-to-peer connections with peer discovery, anti-entropy sync, Merkle trees, and reputation tracking.</li>
+        <li><strong><code>distributed-network</code></strong> (opt-in) &mdash; QUIC/TLS 1.3 networking. Real peer-to-peer connections with peer discovery, anti-entropy sync and reputation tracking.</li>
       </ul>
     </div>
 
@@ -1399,15 +1390,15 @@ session.add_agent("fixer", fixer);</pre>
       </div>
       <div class="card">
         <h4>Peer Discovery</h4>
-        <p>LAN broadcast, seed nodes, peer exchange, NAT traversal (STUN, UPnP, NAT-PMP, ICE).</p>
+        <p>LAN broadcast, seed nodes, peer exchange, UPnP, and STUN if you give it a server by IP address.</p>
       </div>
       <div class="card">
         <h4>Anti-Entropy Sync</h4>
-        <p>Merkle tree-based delta sync. Efficient state reconciliation between nodes.</p>
+        <p>Nodes compare the root of a Merkle tree and exchange their keys only when it differs.</p>
       </div>
       <div class="card">
         <h4>Security</h4>
-        <p>Join tokens with expiration/usage limits. HMAC-SHA256 challenge-response. Reputation &amp; probation.</p>
+        <p>Join tokens with expiration/usage limits. Mutual TLS between nodes. A reputation for each peer that your program can read.</p>
       </div>
     </div>
   </div>
@@ -1419,8 +1410,8 @@ session.add_agent("fixer", fixer);</pre>
     <h2 class="section-title">Configuration System</h2>
     <div class="prose">
       <p>
-        Configuration supports TOML and JSON formats with hot-reload capability.
-        Runtime changes to model, temperature, and log level take effect without restart.
+        The library reads its configuration from TOML or JSON. The HTTP server has a file of its own, in JSON: see
+        <a href="quickstart.html#server">Getting Started</a>. A name that does not exist is an error.
       </p>
     </div>
 
@@ -1436,45 +1427,26 @@ lm_studio = "http://localhost:1234"
 [generation]
 temperature = 0.7         # 0.0 (deterministic) to 2.0 (creative)
 max_history = 20          # Conversation messages to keep
-system_prompt = "You are a helpful assistant."
 stream_timeout_secs = 1800  # Streaming: total CEILING, not the policy
 stream_stall_secs = 180     # Streaming: seconds of SILENCE before giving up
 
 [rag]
-enabled = true
+knowledge_enabled = true
 knowledge_tokens = 2000   # Max tokens for RAG context
-conversation_tokens = 1500
-
-[server]
-host = "127.0.0.1"        # Bind address (127.0.0.1 = local only)
-port = 8090
-max_body_size = 1048576   # 1MB request body limit
-trust_proxy = false       # Trust X-Forwarded-For headers
-
-[server.auth]
-enabled = false
-bearer_token = ""         # Set a strong token in production
-api_keys = []
-
-[server.cors]
-allowed_origins = ["*"]   # Restrict in production
-allow_credentials = false
-
-[server.rate_limit]
-requests_per_minute = 60  # Global rate limit</pre>
+conversation_tokens = 1500</pre>
 
     <h3 class="sub-title">Programmatic Configuration</h3>
     <span class="code-label rust">Rust</span>
-    <pre>use ai_assistant::{AiAssistant, AiConfig};
+    <pre>use ai_assistant::{config_file::load_config, AiAssistant};
+use std::path::Path;
 
 // Load from file
-let config = AiConfig::from_file("config.toml")?;
-let mut assistant = AiAssistant::from_config(config);
-
-// Or configure programmatically
 let mut assistant = AiAssistant::new();
-assistant.set_temperature(0.7);
-assistant.set_max_history(20);
+assistant.load_config(load_config(Path::new("config.toml"))?);
+
+// Or set the fields yourself
+assistant.config.temperature = 0.7;
+assistant.config.max_history_messages = 20;
 assistant.set_system_prompt("You are a helpful coding assistant.");</pre>
 
     <h3 class="sub-title">Streaming Timeouts: Watch the Silence, Not the Clock</h3>
@@ -1506,9 +1478,9 @@ assistant.set_system_prompt("You are a helpful coding assistant.");</pre>
     <h3 class="sub-title">Hot Reload</h3>
     <div class="prose">
       <p>
-        The <code>ConfigWatcher</code> monitors config files and applies changes at runtime.
-        Only safe fields are hot-reloadable (model, temperature, log level). Structural changes
-        (like enabling new features) require a restart.
+        <code>ConfigWatcher</code> tells your program whether the file has changed and which fields did, each time you
+        call <code>check_and_reload()</code>; applying them is up to you. The <code>POST /config</code> endpoint of the
+        server changes the model and the temperature of the one that is running.
       </p>
     </div>
   </div>
@@ -1520,39 +1492,35 @@ assistant.set_system_prompt("You are a helpful coding assistant.");</pre>
     <h2 class="section-title">Error Handling</h2>
     <div class="prose">
       <p>
-        The crate uses a comprehensive error type hierarchy with no panics in production code.
+        The crate has an error type for each part.
         The top-level <code>AiError</code> enum covers all failure modes:
       </p>
     </div>
 
     <span class="code-label rust">Rust</span>
     <pre>pub enum AiError {
-    // Core errors
-    ProviderError(String),      // LLM provider failures
-    ConfigError(String),        // Configuration problems
-    NetworkError(String),       // HTTP/network issues
-    ParseError(String),         // JSON/response parsing
-    IoError(std::io::Error),    // File system operations
-
-    // Feature-specific errors
-    RagError(String),           // RAG pipeline failures
-    SecurityError(String),      // Auth, RBAC, guardrail violations
-    McpError(String),           // MCP protocol errors
-    AgentError(String),         // Multi-agent coordination
-    StreamingError(String),     // SSE/WebSocket issues
-    // ... and more per feature
+    Config(ConfigError),
+    Provider(ProviderError),            // the model's server
+    Rag(RagError),
+    Network(NetworkError),
+    Validation(ValidationError),
+    ResourceLimit(ResourceLimitError),
+    Io(IoError),
+    Serialization(SerializationError),
+    // ... one for each of the larger subsystems
+    Other(String),
 }
 
 // Contextual errors with ResultExt trait
-use ai_assistant::ResultExt;
+use ai_assistant::{AiError, ResultExt};
 
 let data = std::fs::read("file.txt")
-    .context("reading knowledge file")?;  // Adds context to io::Error</pre>
+    .map_err(AiError::from)
+    .context("reading knowledge file")?;</pre>
 
     <div class="info-box warning">
-      <strong>Rule:</strong> Zero <code>.unwrap()</code> in production code. All errors are propagated
-      via <code>Result&lt;T, AiError&gt;</code>. The <code>?</code> operator handles propagation, and
-      <code>ResultExt::context()</code> adds human-readable context.
+      <strong>Rule:</strong> what can fail returns a
+      <code>Result</code>, <code>?</code> passes it on, and <code>ResultExt::context()</code> adds what was being done.
     </div>
   </div>
 </section>
@@ -1563,7 +1531,7 @@ let data = std::fs::read("file.txt")
     <h2 class="section-title">API Stability</h2>
     <div class="prose">
       <p>
-        ai_assistant marks <strong>454 enums</strong> and <strong>246 structs</strong> with
+        ai_assistant marks more than <strong>600 enums</strong> and <strong>300 structs</strong> with
         <code>#[non_exhaustive]</code>, ensuring that the public API can evolve without
         semver-breaking changes. This section explains the practical implications for
         downstream code.
@@ -1582,9 +1550,9 @@ let data = std::fs::read("file.txt")
     <pre>use ai_assistant::AiError;
 
 match error {
-    AiError::ProviderError(msg) => log::error!("provider: {msg}"),
-    AiError::ConfigError(msg)   => log::error!("config: {msg}"),
-    AiError::NetworkError(msg)  => log::error!("network: {msg}"),
+    AiError::Provider(e) => log::error!("provider: {e}"),
+    AiError::Config(e)   => log::error!("config: {e}"),
+    AiError::Network(e)  => log::error!("network: {e}"),
     // Required: wildcard arm catches current + future variants
     other => log::warn!("other error: {other}"),
 }</pre>
@@ -1608,7 +1576,7 @@ let config = VectorDbConfig::default()
     .with_collection_name("papers".to_string());</pre>
     <div class="prose">
       <p>
-        <strong>204</strong> types work this way; <strong>17</strong> have a dedicated
+        <strong>247</strong> types work this way; <strong>18</strong> have a dedicated
         <code>*Builder</code> instead (used where there are required fields or validation at
         construction) and <strong>15</strong> have a <code>new</code> that takes the values
         with no sensible default &mdash;
@@ -1652,12 +1620,12 @@ config.dimensions = 1536;        // compiles: `pub` field, value you own</pre>
       </p>
     </div>
     <span class="code-label rust">Rust</span>
-    <pre>// Library defines (existing trait, new method added in v0.39):
-pub trait LlmProvider {
-    fn chat(&self, messages: &[Message]) -> Result&lt;Response, AiError&gt;;
+    <pre>pub trait LlmProvider: Send + Sync {
+    fn generate(&amp;self, conversation: &amp;[ChatMessage], system_prompt: &amp;str) -&gt; Result&lt;String&gt;;
+    // ... the two streaming methods
 
-    // New in v0.39 — default impl keeps existing impls compiling
-    fn supports_streaming(&self) -> bool { false }
+    // Has an answer already: an implementation that does not write it still compiles
+    fn backend_name(&amp;self) -&gt; &amp;'static str { "config-dispatch" }
 }</pre>
 
     <div class="info-box">
@@ -1737,9 +1705,8 @@ let models = fetch_ollama_models_with(&amp;my_client, "http://localhost:11434")?
         arrives.
       </p>
       <p>
-        Migrated so far: <code>health_check</code>, <code>vllm_capability</code>,
-        <code>providers</code>. The high-level <code>generate_response</code> and
-        <code>generate_response_streaming</code> are deliberately not in that list: they route
+        Most modules that speak HTTP take one by now. The high-level <code>generate_response</code> and
+        <code>generate_response_streaming</code> deliberately do not: they route
         through the phase-3 adapter factory rather than touching HTTP directly.
       </p>
     </div>
@@ -1754,7 +1721,7 @@ let models = fetch_ollama_models_with(&amp;my_client, "http://localhost:11434")?
     </div>
     <span class="code-label toml">Cargo.toml</span>
     <pre>[dev-dependencies]
-ai_assistant = { version = "0.2", features = ["test-utils"] }</pre>
+ai_assistant = { git = "https://github.com/OrlandoLuque/ai_assistant", features = ["test-utils"] }</pre>
     <div class="prose">
       <ul>
         <li><code>MockHttpServer</code> &mdash; listens on localhost, serves queued
@@ -1813,9 +1780,9 @@ cargo test --features full --lib -- rag::
 cargo test --features "full,autonomous" --lib -- autonomous_loop::
 
 # Test harness (categorized test runner)
-cargo run --bin ai_test_harness -- --all
-cargo run --bin ai_test_harness -- --category=security
-cargo run --bin ai_test_harness -- --category=rag
+cargo run --bin ai_test_harness --features "full,browser" -- --all
+cargo run --bin ai_test_harness --features "full,browser" -- --category=security
+cargo run --bin ai_test_harness --features "full,browser" -- --category=rag
 
 # Benchmarks
 cargo bench --bench core_benchmarks --features full</pre>
@@ -1848,14 +1815,14 @@ cargo bench --bench core_benchmarks --features full</pre>
       <thead><tr><th>Flag</th><th>Description</th><th>Default</th></tr></thead>
       <tbody>
         <tr><td><code>--verbose</code> / <code>-v</code></td><td>Detailed per-test output with timing and scoring</td><td>off</td></tr>
-        <tr><td><code>--filter=PATTERN</code></td><td>Run only tests whose names match a substring or regex</td><td>all</td></tr>
-        <tr><td><code>--timeout &lt;ms&gt;</code></td><td>Per-test deadline in milliseconds</td><td>30000</td></tr>
+        <tr><td><code>--filter=PATTERN</code></td><td>Run only tests whose names contain this text</td><td>all</td></tr>
+        <tr><td><code>--timeout &lt;ms&gt;</code></td><td>Marks as SLOW the tests that take longer; it does not stop them</td><td>30000</td></tr>
         <tr><td><code>--summary-only</code></td><td>Suppress individual results; print aggregate report only</td><td>off</td></tr>
         <tr><td><code>--sort=duration</code></td><td>Order results by elapsed time (slowest first)</td><td>insertion order</td></tr>
-        <tr><td><code>--retry-failed &lt;N&gt;</code></td><td>Re-run failed tests up to N times to detect flaky failures</td><td>0</td></tr>
+        <tr><td><code>--retry-failed &lt;N&gt;</code></td><td>Runs the failed tests again, up to N times</td><td>0</td></tr>
         <tr><td><code>--save-baseline &lt;path&gt;</code></td><td>Serialize scored results to a JSON snapshot file</td><td>&mdash;</td></tr>
         <tr><td><code>--diff &lt;baseline.json&gt;</code></td><td>Compare current run against a saved baseline</td><td>&mdash;</td></tr>
-        <tr><td><code>--regression-threshold &lt;pct&gt;</code></td><td>Max allowed quality drop (%) before flagging a regression</td><td>5</td></tr>
+        <tr><td><code>--regression-threshold &lt;n&gt;</code></td><td>How much a score (0.0&ndash;1.0) may drop before it counts as a regression</td><td>0.10</td></tr>
       </tbody>
     </table>
     </div>
@@ -1865,7 +1832,7 @@ cargo bench --bench core_benchmarks --features full</pre>
       <p>
         The <code>run_test_scored()</code> function returns a numeric score (0.0&ndash;1.0) instead of a boolean.
         Each test declares an <code>expected_min</code> threshold; it passes only when the actual score meets or exceeds it.
-        V40 adds <strong>15 new scored tests</strong> (E1&ndash;E15) bringing the total to <strong>31 precision tests</strong>:
+        They look at:
       </p>
       <ul>
         <li><strong>NLP</strong> &mdash; Sentiment analysis, entity extraction, summarization coherence</li>
@@ -1879,21 +1846,18 @@ cargo bench --bench core_benchmarks --features full</pre>
     <div class="prose">
       <p>
         Save a quality baseline after each release with <code>--save-baseline</code>, then diff against it in pull requests
-        with <code>--diff</code>. The <code>DiffReport</code> produces color-coded output:
-        <span style="color: var(--green); font-weight: 600;">green</span> for improvements,
-        <span style="color: var(--yellow); font-weight: 600;">yellow</span> for minor dips within tolerance, and
-        <span style="color: var(--red); font-weight: 600;">red</span> for regressions exceeding the threshold.
+        with <code>--diff</code>. The <code>DiffReport</code> is in colour: <span style="color: var(--green); font-weight: 600;">green</span> for what improved, <span style="color: var(--red); font-weight: 600;">red</span> for what fell more than the threshold, and <span style="color: var(--yellow); font-weight: 600;">yellow</span> for the tests that are no longer there.
       </p>
     </div>
     <span class="code-label bash">bash</span>
     <pre># Save a baseline after a release
-cargo run --bin ai_test_harness -- --all --save-baseline baseline-v40.json
+cargo run --bin ai_test_harness --features "full,browser" -- --all --save-baseline baseline-v40.json
 
 # Compare current run against the baseline in CI
-cargo run --bin ai_test_harness -- --all --diff baseline-v40.json --regression-threshold 5
+cargo run --bin ai_test_harness --features "full,browser" -- --all --diff baseline-v40.json --regression-threshold 0.05
 
 # Run only scored precision tests
-cargo run --bin ai_test_harness -- --filter=precision --sort=duration --verbose</pre>
+cargo run --bin ai_test_harness --features "full,browser" -- --filter=precision --sort=duration --verbose</pre>
 
     <h4 style="color: var(--accent); margin: 1.2rem 0 0.6rem;">REPL Commands</h4>
     <div class="prose">
@@ -1901,9 +1865,9 @@ cargo run --bin ai_test_harness -- --filter=precision --sort=duration --verbose<
         Three new commands in <code>ai_assistant_cli</code> run tests without leaving the interactive session:
       </p>
       <ul>
-        <li><code>/test</code> &mdash; Run the full test harness inline (accepts all CLI flags)</li>
+        <li><code>/test</code> &mdash; List the categories of the test harness; <code>/test all</code> or <code>/test &lt;category&gt;</code> runs them</li>
         <li><code>/bench</code> &mdash; Trigger criterion benchmarks</li>
-        <li><code>/precision</code> &mdash; Run only scored precision tests with a compact summary</li>
+        <li><code>/precision</code> &mdash; Run the scored precision tests</li>
       </ul>
     </div>
   </div>
@@ -1915,29 +1879,15 @@ cargo run --bin ai_test_harness -- --filter=precision --sort=duration --verbose<
     <h2 class="section-title">Performance &amp; Benchmarks</h2>
     <div class="prose">
       <p>
-        As a compiled Rust binary, ai_assistant provides significant performance advantages
-        over Python/Node.js alternatives:
+        It is a compiled program: it needs no interpreter, there is no garbage collector, and the compiler checks
+        memory and threads. How long an answer takes depends almost entirely on the model.
       </p>
-    </div>
-
-    <div style="overflow-x: auto;">
-    <table class="doc-table">
-      <thead><tr><th>Metric</th><th>ai_assistant (Rust)</th><th>Typical Python</th><th>Typical Node.js</th></tr></thead>
-      <tbody>
-        <tr><td>Binary size</td><td style="color: var(--green); font-weight: 700;">15&ndash;30 MB</td><td>200+ MB (venv)</td><td>150+ MB (node_modules)</td></tr>
-        <tr><td>Cold start</td><td style="color: var(--green); font-weight: 700;">&lt;50 ms</td><td>2&ndash;5 sec</td><td>1&ndash;3 sec</td></tr>
-        <tr><td>RAM (idle)</td><td style="color: var(--green); font-weight: 700;">~12 MB</td><td>80&ndash;200 MB</td><td>50&ndash;120 MB</td></tr>
-        <tr><td>GC pauses</td><td style="color: var(--green); font-weight: 700;">None</td><td>Yes</td><td>Yes</td></tr>
-        <tr><td>Thread safety</td><td style="color: var(--green); font-weight: 700;">Compile-time</td><td>GIL</td><td>Single-threaded*</td></tr>
-        <tr><td>Memory safety</td><td style="color: var(--green); font-weight: 700;">Guaranteed</td><td>Runtime</td><td>Runtime</td></tr>
-      </tbody>
-    </table>
     </div>
 
     <h3 class="sub-title">Benchmark Suite</h3>
     <div class="prose">
       <p>
-        42 criterion benchmarks cover core operations. Run them with:
+        44 criterion benchmarks cover core operations. Run them with:
       </p>
     </div>
     <span class="code-label bash">bash</span>
@@ -1950,9 +1900,9 @@ cargo run --bin ai_test_harness -- --filter=precision --sort=duration --verbose<
         <li>Conversation compaction strategies</li>
         <li>PII detection throughput</li>
         <li>Guardrail pipeline latency</li>
-        <li>Configuration serialization/deserialization</li>
+        <li>RAG search, indexing and reranking</li>
         <li>CRDT merge operations</li>
-        <li>HTTP request routing and parsing</li>
+        <li>Tool-call parsing and grammar compilation</li>
       </ul>
     </div>
   </div>
@@ -1974,12 +1924,12 @@ cargo run --bin ai_test_harness -- --filter=precision --sort=duration --verbose<
       </div>
       <div class="card">
         <h4>Standalone Server</h4>
-        <p>Run the HTTP server binary. OpenAI-compatible API. Docker support. TLS via rustls or reverse proxy.</p>
+        <p>Run the HTTP server binary, with the basic chat format of OpenAI. TLS via rustls or a reverse proxy.</p>
         <span class="tag tag-opt">Most common</span>
       </div>
       <div class="card">
         <h4>Distributed Cluster</h4>
-        <p>Multiple nodes with QUIC/TLS. CRDT sync, peer discovery, load distribution, fault tolerance.</p>
+        <p>Multiple nodes with QUIC/TLS. Peer discovery, shared data types and replication for your program to build on.</p>
         <span class="tag tag-heavy">Advanced</span>
       </div>
     </div>
@@ -1992,8 +1942,8 @@ cargo run --bin ai_test_harness -- --filter=precision --sort=duration --verbose<
         <li>Enable TLS (via <code>server-tls</code> feature or reverse proxy)</li>
         <li>Configure logging (<code>RUST_LOG=info</code>)</li>
         <li>Enable Prometheus metrics (<code>/metrics</code> endpoint)</li>
-        <li>Set up memory persistence (auto-save or manual snapshots)</li>
-        <li>Configure rate limiting</li>
+        <li>Set up memory persistence (call the save functions yourself, for example before closing)</li>
+        <li>Limit the requests: in your reverse proxy, or with <code>with_rate_limiter</code> if you embed the server</li>
         <li>Set request body size limits</li>
         <li>Add health checks (<code>/health</code> for Docker/K8s probes)</li>
         <li>Run as non-root user</li>
@@ -2030,16 +1980,16 @@ cargo run --bin ai_test_harness -- --filter=precision --sort=duration --verbose<
 
     <h3 class="sub-title">Usage</h3>
     <pre><code># KnowledgeGraph structural quality
-cargo run --bin ai_test_harness --features full -- --category=graph_quality --verbose
+cargo run --bin ai_test_harness --features "full,browser" -- --category=graph_quality --verbose
 
 # MultiLayerGraph semantic quality
-cargo run --bin ai_test_harness --features full -- --category=multi_layer_graph --verbose
+cargo run --bin ai_test_harness --features "full,browser" -- --category=multi_layer_graph --verbose
 
 # AgentGraph pipeline quality
-cargo run --bin ai_test_harness --features full -- --category=agent_graph_quality --verbose
+cargo run --bin ai_test_harness --features "full,browser" -- --category=agent_graph_quality --verbose
 
 # Scored precision tests
-cargo run --bin ai_test_harness --features full -- --category=precision --filter=PageRank --verbose</code></pre>
+cargo run --bin ai_test_harness --features "full,browser" -- --category=precision --filter=PageRank --verbose</code></pre>
 
     <h3 class="sub-title">Key Findings</h3>
     <div class="prose">
@@ -2068,7 +2018,7 @@ cargo run --bin ai_test_harness --features full -- --category=precision --filter
         <li>All cryptographic implementations verified as <strong>real</strong> (HMAC-SHA256, HKDF, AES-256-GCM, constant-time comparison)</li>
         <li>Behavioral stubs (select, Summarize, QueueProcessor) all <strong>properly implemented</strong></li>
         <li>Cost tracking, telemetry RNG, smart suggestions, forecasting &mdash; all <strong>using real algorithms</strong></li>
-        <li>Server concurrency uses <strong>Tokio Mutex + DashMap</strong> (granular, not global lock)</li>
+        <li>Server concurrency uses <strong>Tokio Mutex + DashMap</strong> in the axum server</li>
       </ul>
     </div>
 
@@ -2110,9 +2060,9 @@ cargo run --bin ai_test_harness --features full -- --category=precision --filter
 
     <div class="info-box">
       <strong>ContextBudgetConfig:</strong> Fine-tune how FreshContext allocates token budget across knowledge sources.
-      Configure per-source limits (RAG, memory, knowledge graph, procedures), set priority ordering, and define
-      overflow behavior (truncate vs. drop). Accessible via <code>AiAssistant::set_context_budget_config()</code>
-      or the <code>context_budget</code> field in TOML/JSON config files.
+      Give each source a base score (RAG, memory, procedures, references, knowledge graph, notes), limit the tokens
+      of memory and procedures, and choose what happens to what does not fit. Pass it with
+      <code>AiAssistant::with_context_budget_config()</code>.
     </div>
 
     <h3 class="sub-title">Fallback Chains</h3>
@@ -2129,7 +2079,7 @@ cargo run --bin ai_test_harness --features full -- --category=precision --filter
     <div class="prose">
       <p>18 tests in <code>fallback_resilience</code> category covering all fallback paths:</p>
     </div>
-    <pre>cargo run --bin ai_test_harness --features full -- --category=fallback_resilience --verbose</pre>
+    <pre>cargo run --bin ai_test_harness --features "full,browser" -- --category=fallback_resilience --verbose</pre>
   </div>
 </section>
 
@@ -2145,7 +2095,7 @@ cargo run --bin ai_test_harness --features full -- --category=precision --filter
     <div class="prose">
       <ul>
         <li><code>ProceduralStore::find_applicable()</code> &mdash; keyword match with min ratio (30%), the rule of doubt for the conversation's model (V541), max results</li>
-        <li><code>build_procedural_context()</code> &mdash; formats matching procedures as <code>--- WORKFLOW GUIDELINES ---</code> with token budget (500)</li>
+        <li><code>build_procedural_context()</code> &mdash; formats matching procedures as <code>--- WORKFLOW GUIDELINES ---</code> with a token budget (2048 by default)</li>
         <li>Injected in all 5 <code>send_message*</code> variants after memory context, before resolved references</li>
         <li>Outcomes are recorded by whoever knows how the answer went (<code>record_procedure_outcome</code>, <code>last_procedures_used</code>). Until V541 <code>poll_response</code> called any answer longer than 20 characters a success</li>
       </ul>
@@ -2249,26 +2199,23 @@ ai_cli procedures accept deploy.p1 --file procedures.json</pre>
     <div class="prose">
       <ul>
         <li>Versioned procedure libraries with metadata, definitions, and confidence baselines</li>
-        <li>Two import strategies: <strong>merge</strong> (keep higher-confidence duplicates) and <strong>replace</strong> (overwrite all)</li>
-        <li>Version conflicts resolved by semantic version + last-modified timestamp comparison</li>
+        <li>Two import strategies: <strong>merge</strong> (skip or replace the ones with the same id, as you say) and <strong>replace</strong> (overwrite all)</li>
       </ul>
     </div>
 
     <h3 class="sub-title">Multi-User Isolation</h3>
     <div class="prose">
       <ul>
-        <li><strong>Private</strong> scope &mdash; visible only to the owning user, encrypted at rest with user-specific keys</li>
-        <li><strong>Shared</strong> scope &mdash; visible to all users in a workspace, concurrent writes via CRDTs</li>
-        <li><strong>Replicated</strong> scope &mdash; synchronized across distributed nodes via the existing sync protocol</li>
+        <li><code>UserScope</code> labels data as <strong>Private</strong>, <strong>Shared</strong> or <strong>Replicated</strong>. It is a label: who sees it, how it is encrypted and where it is copied is up to your program</li>
       </ul>
     </div>
 
     <h3 class="sub-title">Additional Features</h3>
     <div class="prose">
       <ul>
-        <li><strong>Unified SQLite Persistence:</strong> single database with schema versioning via <code>PRAGMA user_version</code>, write-through caching, WAL mode</li>
-        <li><strong>Disk Spill Buffers:</strong> streaming overflow to disk when in-memory buffers exceed threshold, transparent read API</li>
-        <li><strong>Session Recovery:</strong> cascading format detection (JSON &rarr; JSONL &rarr; MessagePack &rarr; compressed) for interrupted sessions</li>
+        <li><strong>Unified SQLite Persistence:</strong> single database with a <code>schema_versions</code> table, write-through caching, WAL mode</li>
+        <li><strong>Disk Spill Buffers:</strong> what does not fit in memory goes to disk, and <code>drain_all</code> reads it back</li>
+        <li><strong>Session Recovery:</strong> cascading format detection (JSON, JSONL, compressed) for interrupted sessions</li>
       </ul>
     </div>
   </div>
@@ -2279,14 +2226,14 @@ ai_cli procedures accept deploy.p1 --file procedures.json</pre>
   <div class="container">
     <h2 class="section-title">V46 &mdash; Provider Service Mode</h2>
     <div class="prose">
-      <p>V46 turns <code>ai_assistant_core</code> into an OpenAI-compatible proxy for local LLMs, making any machine a shared inference endpoint.</p>
+      <p>V46 is the origin of <code>ai_proxy</code>: one address in front of several servers.</p>
     </div>
 
     <h3 class="sub-title">Key Components</h3>
     <div class="prose">
       <ul>
-        <li><strong>OpenAI-compatible proxy:</strong> translates between local model protocols and the OpenAI chat completions API</li>
-        <li><strong>NAT traversal:</strong> automatic reachability via STUN, UPnP, and NAT-PMP &mdash; no manual port forwarding required</li>
+        <li><strong>OpenAI-compatible proxy:</strong> passes the requests on to the servers behind it, which speak the same format</li>
+        <li><strong>Inside your network:</strong> to reach it from outside, open the port or put a tunnel; it does not do so by itself</li>
         <li>Any OpenAI-compatible client can use the local model transparently</li>
       </ul>
     </div>
@@ -2298,22 +2245,22 @@ ai_cli procedures accept deploy.p1 --file procedures.json</pre>
   <div class="container">
     <h2 class="section-title">V47 &mdash; Distributed Log Correlation</h2>
     <div class="prose">
-      <p>V47 adds end-to-end distributed tracing and log aggregation across nodes.</p>
+      <p>V47 adds the types to follow a request and join the logs of several nodes. Carrying them from one node to another is up to your program.</p>
     </div>
 
     <h3 class="sub-title">Core Types</h3>
     <div class="prose">
       <ul>
-        <li><strong>TraceContext:</strong> propagates <code>trace_id</code> across distributed nodes for end-to-end request tracing</li>
+        <li><strong>TraceContext:</strong> the <code>trace_id</code> to pass along with a request</li>
         <li><strong>DistributedLogEntry:</strong> unified log format combining <code>trace_id</code> + <code>node_id</code> + <code>span_id</code> + <code>level</code></li>
-        <li><strong>LogCollector:</strong> merges remote logs from multiple nodes into a time-sorted view</li>
+        <li><strong>LogCollector:</strong> merges the logs you give it from several nodes into a time-sorted view</li>
       </ul>
     </div>
 
     <h3 class="sub-title">Export &amp; Policy</h3>
     <div class="prose">
       <ul>
-        <li>Configurable sharing policy controls which log levels and categories are shared between nodes</li>
+        <li>Configurable sharing policy says from which level on a log may be shared</li>
         <li>Export formats for aggregated log data</li>
         <li>13 tests covering trace propagation, log merging, and policy enforcement</li>
       </ul>
@@ -2326,15 +2273,14 @@ ai_cli procedures accept deploy.p1 --file procedures.json</pre>
   <div class="container">
     <h2 class="section-title">V48 &mdash; Cache Policies Audit</h2>
     <div class="prose">
-      <p>V48 audits every caching store in the library and enforces bounded growth with configurable eviction policies.</p>
+      <p>V48 reviews the caches of the library and gives them a maximum size.</p>
     </div>
 
     <h3 class="sub-title">Key Changes</h3>
     <div class="prose">
       <ul>
-        <li><strong>Bounded caches:</strong> every store now enforces a <code>max_size</code> parameter, preventing unbounded memory growth</li>
-        <li><strong>LRU / LFU eviction:</strong> least-recently-used and least-frequently-used strategies remove the least valuable entries on overflow</li>
-        <li>Consistent policy applied across embedding caches, prompt caches, RAG chunk caches, and tool-result caches</li>
+        <li><strong>Bounded caches:</strong> the ones reviewed take a maximum number of entries</li>
+        <li><strong>LRU / LFU eviction:</strong> when full, they drop the entry used longest ago; <code>LFU</code> is there for your program</li>
       </ul>
     </div>
   </div>
@@ -2345,18 +2291,18 @@ ai_cli procedures accept deploy.p1 --file procedures.json</pre>
   <div class="container">
     <h2 class="section-title">V49 &mdash; Distributed Systems Hardening</h2>
     <div class="prose">
-      <p>V49 hardens the distributed subsystem with version negotiation, replica management, failure classification, and automatic NAT traversal.</p>
+      <p>V49 adds pieces to the distributed subsystem.</p>
     </div>
 
     <h3 class="sub-title">New Capabilities</h3>
     <div class="prose">
       <ul>
-        <li><strong>Version tracking:</strong> protocol-version negotiation between nodes ensures compatibility across upgrades</li>
+        <li><strong>Version tracking:</strong> each value carries a version, to know which one is newer</li>
         <li><strong>Replica management:</strong> per-key replica sets with configurable replication factors</li>
-        <li><strong>Failure classification:</strong> distinguishes transient from permanent errors to guide retry logic</li>
+        <li><strong>Failure classification:</strong> <code>classify_failure</code> tells a passing failure from a lasting one, for your program to call</li>
         <li><strong>Hinted handoff:</strong> stores writes for temporarily unavailable nodes, replays them on recovery</li>
-        <li><strong>Reputation routing:</strong> scores peers by historical reliability and latency, preferring well-behaved nodes</li>
-        <li><strong>NAT traversal integration:</strong> unified STUN/UPnP/NAT-PMP probing in the distributed bootstrap sequence</li>
+        <li><strong>Reputation:</strong> scores peers by how they behaved; it does not change where requests go</li>
+        <li><strong>NAT traversal integration:</strong> UPnP and STUN are tried when a node starts</li>
       </ul>
     </div>
   </div>
@@ -2382,7 +2328,7 @@ ai_cli procedures accept deploy.p1 --file procedures.json</pre>
         <li><strong>execute_distributed_with_results():</strong> splits chunks between local node (rayon) and remote peers, merges results, runs shuffle + reduce</li>
         <li><strong>Self as worker:</strong> the coordinator always processes its share locally, even when remote peers are available</li>
         <li><strong>No peers:</strong> pass <code>local_chunk_count(1)</code> and all chunks are processed locally. A chunk whose peer never answers is missing from the result: the function does not re-run it</li>
-        <li><strong>Round-robin allocation:</strong> chunks are distributed evenly across all available workers</li>
+        <li><strong>Allocation:</strong> each worker gets a run of consecutive chunks, of about the same size</li>
       </ul>
     </div>
   </div>
@@ -2401,7 +2347,7 @@ ai_cli procedures accept deploy.p1 --file procedures.json</pre>
         <li><strong>Google Custom Search:</strong> API-based provider with configurable CX engine ID</li>
         <li><strong>Bing Web Search:</strong> Azure Cognitive Services API integration</li>
         <li><strong>SerpAPI:</strong> Unified search API supporting Google, Bing, Yahoo engines</li>
-        <li><strong>Tavily:</strong> AI-optimized search with content extraction</li>
+        <li><strong>Tavily:</strong> its basic search, with a snippet of each page</li>
         <li><strong>GUI Web Search tab:</strong> DuckDuckGo search integrated into ai_gui with async thread+channel</li>
         <li><strong>Block D complete:</strong> <code>tool_use</code> and <code>function_calling</code> modules deleted (0 consumers), <code>unified_tools</code> is canonical</li>
       </ul>
@@ -2440,12 +2386,13 @@ ai_cli procedures accept deploy.p1 --file procedures.json</pre>
       <ul>
         <li><strong>ContextItem:</strong> atomic unit with content, token count, relevance score, and source type</li>
         <li><strong>ContextSource trait:</strong> RAG, Memory, Procedural, References, Graph, UserNotes each return scored items</li>
-        <li><strong>Greedy packing:</strong> all items merged, sorted by score, packed into available budget &mdash; no source is privileged</li>
+        <li><strong>Greedy packing:</strong> all items merged, sorted by score, packed into available budget; each source starts from a base score you can change</li>
         <li><strong>Extractive compression:</strong> RECOMP-style sentence selection (Rust-pure, free) for overflow handling</li>
       </ul>
     </div>
     <h3 class="sub-title">LLM-Assisted Compression</h3>
     <div class="prose">
+      <p>For your program to call. The conversation does not use it: what does not fit is compressed by extraction or left out.</p>
       <ul>
         <li><strong>Score-forwarding:</strong> the compressor LLM receives each item WITH its retrieval score for informed prioritization</li>
         <li><strong>Domain filtering:</strong> the compressor discards items that are keyword-relevant but contextually irrelevant (the &ldquo;Mordor vs Alps&rdquo; problem)</li>
@@ -2455,7 +2402,7 @@ ai_cli procedures accept deploy.p1 --file procedures.json</pre>
     <h3 class="sub-title">Adaptive Learning</h3>
     <div class="prose">
       <ul>
-        <li><strong>StrategyBandit:</strong> UCB1 multi-armed bandit learns which compression strategy works best per query type</li>
+        <li><strong>StrategyBandit:</strong> UCB1 multi-armed bandit learns which compression strategy fills the budget best. Off by default</li>
         <li><strong>Shareable RAG Tiers:</strong> tier definitions are JSON-serializable data, importable/exportable between users</li>
         <li><strong>RagTierStore:</strong> manages builtin + custom tiers with import/export support</li>
       </ul>
@@ -2468,15 +2415,15 @@ ai_cli procedures accept deploy.p1 --file procedures.json</pre>
   <div class="container">
     <h2 class="section-title">V57 &mdash; Agent Interruption &amp; Safety</h2>
     <div class="prose">
-      <p>V57 adds safety infrastructure for agent tool execution and file rollback.</p>
+      <p>V57 adds pieces to run agent tools more safely and undo what they did to files. The agent loop does not use them by itself.</p>
     </div>
     <h3 class="sub-title">Tool Safety Profiles</h3>
     <div class="prose">
       <ul>
-        <li><strong>ToolSafetyProfile:</strong> classifies tools as read-only, destructive-reversible, destructive-irreversible, or long-running</li>
-        <li><strong>SnapshotStore:</strong> cross-platform file rollback (write, delete, rename, copy, append, chmod, create)</li>
-        <li><strong>rollback_iteration():</strong> LIFO compensation of entire agent iteration</li>
-        <li><strong>KnowledgeWatcher:</strong> auto-detect when indexed documents change on disk</li>
+        <li><strong>ToolSafetyProfile:</strong> a label for your tools: read-only, reversible, irreversible or long-running</li>
+        <li><strong>SnapshotStore:</strong> remembers a file before it is written, deleted or renamed</li>
+        <li><strong>rollback_iteration():</strong> undoes what was remembered, from last to first</li>
+        <li><strong>KnowledgeWatcher:</strong> says which indexed documents have changed on disk, when you ask it</li>
       </ul>
     </div>
   </div>
@@ -2495,7 +2442,7 @@ ai_cli procedures accept deploy.p1 --file procedures.json</pre>
         <li><strong>StorageContext:</strong> single object coordinating persistence of all subsystems</li>
         <li><strong>Atomic writes:</strong> temp file + rename for crash safety</li>
         <li><strong>DirtyFlags:</strong> per-subsystem change tracking, only flush what changed</li>
-        <li><strong>drain_writes():</strong> guarantee for shutdown/error paths (no data loss)</li>
+        <li><strong>drain_writes():</strong> writes what is pending. Call it before closing: nothing else does</li>
         <li><strong>StrategyBandit persistence:</strong> learned strategy preferences survive restart</li>
         <li><strong>RagTierStore persistence:</strong> custom tier definitions survive restart</li>
       </ul>

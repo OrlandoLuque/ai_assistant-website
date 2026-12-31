@@ -10,7 +10,7 @@
 <body>
 <main class="page">
   <nav class="crumbs"><a href="../index.html">ai_assistant</a> &rsaquo; <a href="../binaries.html">Binaries</a> &rsaquo; <code>ai_virtual_mic</code></nav>
-  <h1>ai_virtual_mic<small>Virtual microphone with voice effects</small></h1>
+  <h1>ai_virtual_mic<small>Voice effects for your microphone</small></h1>
 
   <dl class="meta">
     <dt>Group</dt><dd>Media</dd>
@@ -19,14 +19,13 @@
   </dl>
 
   <h2>Purpose</h2>
-  <p>Virtual microphone client with configurable voice effects: anonymiser, distorter, snore detector, pitch shifter, bandpass filter, and more. Sends its output into the virtual-mic host so it can be selected as an input device in meetings or recordings.</p>
+  <p>Takes your microphone, applies effects (anonymiser, distorter, snore detector, pitch shifter, &hellip;) and plays the result on an audio device you choose. To use it in a meeting you need a virtual cable already installed, such as VB-Cable: the program does not create an audio device. The mode and the effects are chosen in its window; it takes no arguments.</p>
 
   <h2>Build</h2>
   <pre><code>cargo build --release --bin ai_virtual_mic --features audio-io</code></pre>
 
   <h2>Usage</h2>
-  <pre><code>ai_virtual_mic --effect anonymize
-ai_virtual_mic --effect pitch-shift --semitones -3</code></pre>
+  <pre><code>ai_virtual_mic</code></pre>
 
   <h2>See also</h2>
   <ul>

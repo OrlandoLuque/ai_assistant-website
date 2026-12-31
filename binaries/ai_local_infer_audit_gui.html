@@ -21,6 +21,8 @@
   <h2>Purpose</h2>
   <p>egui desktop companion to <a href="ai_local_infer_audit.html"><code>ai_local_infer_audit</code></a>: browse SLO log files, inspect individual generation records, and see aggregate latency/throughput at a glance. Read-only.</p>
 
+  <p>It reads on opening: give the log folder on the command line, or write it in the window and press Enter. What cannot be read is told in the window.</p>
+
   <h2>Build</h2>
   <pre><code>cargo build --release --bin ai_local_infer_audit_gui --features gui-local-inference</code></pre>
 

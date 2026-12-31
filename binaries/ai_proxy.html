@@ -11,7 +11,7 @@
 <body>
 <main class="page">
   <nav class="crumbs"><a href="../index.html">ai_assistant</a> &rsaquo; <a href="../binaries.html">Binaries</a> &rsaquo; <code>ai_proxy</code></nav>
-  <h1>ai_proxy<small>Hardened, OpenAI-compatible LLM gateway</small></h1>
+  <h1>ai_proxy<small>LLM gateway in the format of OpenAI</small></h1>
 
   <dl class="meta">
     <dt>Group</dt><dd>Server</dd>
@@ -20,7 +20,7 @@
     <dt>required-features (full gateway)</dt><dd><code>server-axum, security</code></dd>
   </dl>
 
-  <p>Drop <code>ai_proxy</code> in front of one or more upstream LLM backends (Ollama, LM&nbsp;Studio, OpenAI, Anthropic, &hellip;) and every client keeps talking plain OpenAI&#8209;compatible HTTP &mdash; while the proxy adds load balancing, safety guardrails, cost control, caching, and an audit trail. It is the same binary at two strengths: a thin <strong>router</strong>, or a fully <strong>hardened gateway</strong>.</p>
+  <p>Drop <code>ai_proxy</code> in front of one or more servers that speak the format of OpenAI over plain HTTP (<code>ai_assistant_server</code>, Ollama, LM&nbsp;Studio, &hellip;) and every client keeps talking plain OpenAI&#8209;compatible HTTP &mdash; while the proxy adds load balancing, safety guardrails, cost control, caching, and an audit trail. It is the same binary at two strengths: a thin <strong>router</strong>, or a fully <strong>hardened gateway</strong>.</p>
 
   <!-- ───────────── Can / Can't ───────────── -->
   <h2>What it can do</h2>
@@ -31,9 +31,9 @@
     <li><strong>Health checks</strong> that take unhealthy backends out of rotation automatically.</li>
     <li><strong>Bearer auth</strong> gate (optional) with the key compared safely and never logged in clear.</li>
     <li><strong>Rate limiting</strong> per key (sliding window, keyed <code>sha256(bearer) &rarr; session &rarr; ip</code>).</li>
-    <li><strong>Guardrails</strong>: PII redaction (input&nbsp;+&nbsp;output), toxicity filtering, and prompt-injection / attack detection.</li>
-    <li><strong>Budget enforcement</strong>: returns <code>429</code> with <code>X-Reason: budget-exceeded</code> when a key blows its cost ceiling.</li>
-    <li><strong>Response cache</strong> (LRU, PII-safe &mdash; tainted responses are never stored).</li>
+    <li><strong>Guardrails</strong>: a PII filter that <strong>blocks</strong> the request or the answer that contains personal data (it does not redact it), toxicity filtering, and prompt-injection / attack detection.</li>
+    <li><strong>Budget enforcement</strong>: returns <code>429</code> with <code>X-Reason: budget-exceeded</code> when the month goes over the ceiling you set. It is one budget for the whole gateway.</li>
+    <li><strong>Response cache</strong> (LRU). With the PII filter on, an answer with personal data is blocked and never stored.</li>
     <li><strong>Append-only JSONL audit log</strong> with rotation, symlink-safe open, and API keys stored only as SHA-256 hashes.</li>
     <li><strong>SSE streaming passthrough</strong> (V150) with a per-chunk inactivity timeout (anti slow-loris) and Prometheus <code>/metrics</code>.</li>
     <li><strong>Request dedupe + multi-hop loop guard</strong> (V149) via <code>x-request-id</code> / <code>x-forward-hops</code>.</li>
@@ -47,6 +47,8 @@
   <ul>
     <li><strong>It is not a model server.</strong> It forwards to your backends &mdash; it never runs inference itself (that&rsquo;s the job of the backends, or the <a href="ai_local_infer.html"><code>ai_local_infer</code></a> runner). Deliberate separation.</li>
     <li><strong>Streams are not cached.</strong> The LRU cache is bypassed for streaming requests (caching a token stream would need record/replay). Non-stream responses cache normally.</li>
+    <li><strong>A streamed request skips the input guards, the budget and the cache.</strong> Only the output guards look at it, as it flows.</li>
+    <li><strong>It does not redact.</strong> <code>--enable-pii-redaction</code> keeps its old name and turns on the block, on input and output together.</li>
     <li>The <code>security</code> guardrails are <strong>opt-in</strong> &mdash; the router profile (without <code>security</code>) does load balancing only.</li>
     <li>Streaming guards catch violations <strong>mid-stream</strong>: they stop the leak from continuing, but can&rsquo;t un-send tokens already streamed before the trigger. (The honest contract of any streaming guardrail.)</li>
   </ul>
@@ -66,10 +68,9 @@ cargo build --release --bin ai_proxy \
   <h2>HTTPS (V159)</h2>
   <p>Set both a cert and key &mdash; via <code>[tls]</code> in the config or the
   <code>--tls-cert</code> / <code>--tls-key</code> flags &mdash; and the proxy
-  terminates TLS 1.3 itself (no reverse proxy needed). Streaming output
-  guards (V160) are controlled by the same <code>enable_pii_output</code> /
-  <code>enable_toxicity_output</code> / <code>enable_attack_filter</code>
-  middleware flags, which now cover the SSE path too. Watch the
+  terminates TLS 1.3 itself (no reverse proxy needed). The filters
+  you turn on also look at the answers that are streamed: each sentence waits until
+  it is over and has been looked at. Watch the
   <code>proxy_stream_guard_blocks_total</code> /
   <code>proxy_stream_guard_flags_total</code> counters on <code>/metrics</code>.</p>
   <pre><code>ai_proxy --config ai_proxy.toml \
@@ -84,7 +85,7 @@ cargo build --release --bin ai_proxy \
       <pre><code>cp examples/ai_proxy.toml ai_proxy.toml
 # edit [[backends]] addr = "127.0.0.1:11434" / ":11435"</code></pre>
     </li>
-    <li><strong>Set an API key</strong> via env (wins over the file and the deprecated flag):
+    <li><strong>Set an API key</strong> via env, so that it does not show in the process list:
       <pre><code>export AI_PROXY_API_KEY="sk-your-gateway-key"</code></pre>
     </li>
     <li><strong>Dry-run</strong> to validate the merged config before binding a port:
@@ -104,23 +105,25 @@ curl http://localhost:9000/v1/chat/completions \
   <!-- ───────────── Use cases ───────────── -->
   <h2>Common use cases</h2>
   <ul>
-    <li><strong>One safe endpoint for a team</strong> &mdash; a single Bearer-gated URL in front of several local models, with per-key rate limits and budgets so nobody runs away with the GPU.</li>
-    <li><strong>PII firewall</strong> &mdash; force PII redaction on input and output so prompts/responses are scrubbed before they reach (or leave) the model.</li>
-    <li><strong>Cost guardrail for a shared model</strong> &mdash; set a budget per key; the gateway 429s once it&rsquo;s exhausted, with an auditable trail of who spent what.</li>
+    <li><strong>One safe endpoint for a team</strong> &mdash; a single Bearer-gated URL in front of several local models, with a rate limit per key so nobody runs away with the GPU.</li>
+    <li><strong>PII firewall</strong> &mdash; block the requests and answers that contain personal data, or put a mark such as <code>[EMAIL]</code> in their place, before they reach (or leave) the model.</li>
+    <li><strong>Cost guardrail for a shared model</strong> &mdash; set a monthly budget; the gateway answers 429 once it&rsquo;s exhausted, and the audit log keeps who asked for what.</li>
     <li><strong>Model fleet behind one address</strong> &mdash; model-aware routing + aggregated <code>/v1/models</code> let clients ask for any model and land on a backend that serves it.</li>
-    <li><strong>Drop-in cache</strong> &mdash; identical chat requests are served from an LRU cache (PII-safe), cutting load on the backends.</li>
+    <li><strong>Drop-in cache</strong> &mdash; identical chat requests are served from an LRU cache, cutting load on the backends.</li>
   </ul>
 
   <h2>Configuration reference</h2>
   <pre><code>ai_proxy --config ai_proxy.toml             # TOML config (recommended)
 ai_proxy --config ai_proxy.toml --dry-run   # validate + print merged config, exit
 ai_proxy --config ai_proxy.toml --port 9000 --disable-cache</code></pre>
-  <p>CLI flags (all optional, all override the file): <code>--config</code>, <code>--port</code>, <code>--backends a:p,b:p</code>, <code>--health-interval</code>, <code>--audit-log</code>, <code>--audit-max-files</code>, <code>--enable-pii-redaction</code>, <code>--disable-cache</code>, <code>--cost-snapshot</code>, <code>--dry-run</code>, <code>--api-key</code>&nbsp;<em>(deprecated &mdash; prefer the env var)</em>.</p>
-  <p>Environment: <code>AI_PROXY_API_KEY</code> &mdash; Bearer key; <strong>wins</strong> over both the config file and <code>--api-key</code>.</p>
-  <p>Response headers: <code>X-Request-Id</code> (every response), <code>X-Cache: HIT|MISS</code> (chat path), <code>X-Reason</code> on 429/503 (<code>budget-exceeded</code>, <code>rate_limit</code>, <code>output-blocked</code>, <code>middleware-error</code>).</p>
+  <p>CLI flags (all optional, all override the file): <code>--config</code>, <code>--port</code>, <code>--backends a:p,b:p</code>, <code>--health-interval</code>, <code>--audit-log</code>, <code>--audit-max-files</code>, <code>--enable-pii-redaction</code>, <code>--disable-cache</code>, <code>--cost-snapshot</code>, <code>--trust-proxy</code>, <code>--routing-policy</code>, <code>--tls-cert</code>, <code>--tls-key</code>, <code>--dry-run</code>, <code>--api-key</code>&nbsp;<em>(prefer the env var)</em>.</p>
+  <p>Environment: <code>AI_PROXY_API_KEY</code> &mdash; Bearer key; wins over the config file, and <code>--api-key</code> wins over it.</p>
+  <p>Response headers: <code>X-Request-Id</code> (every response), <code>X-Cache: HIT|MISS</code> (chat answers that are not streamed), <code>X-Reason</code> on 403/429/503 (<code>input_guard</code>, <code>budget_exceeded</code>, <code>rate_limit</code>, <code>output_guard</code>).</p>
 
   <h2>Middleware pipeline (security on)</h2>
-  <p>rate limit &rarr; content-length guard &rarr; PII input &rarr; toxicity input &rarr; attack guard &rarr; budget pre-check &rarr; cache lookup &rarr; backend &rarr; PII output &rarr; toxicity output &rarr; budget post-update &rarr; cache store &rarr; audit log.</p>
+  <p>Rate limit &rarr; length &rarr; personal data, toxicity and attacks in the request &rarr; budget &rarr; cache &rarr; backend &rarr; budget charge &rarr; the same filters over the answer &rarr; cache store &rarr; audit log.</p>
+  <p>They look at chats, completions and embeddings. While there is a filter or a budget on, a <code>POST</code> to another route is refused with a 403, unless <code>allow_unfiltered_routes = true</code>. Streamed answers go through the same filters and are charged too, and do not go through the cache.</p>
+  <p>It listens only on this machine unless <code>[server].bind</code> says otherwise. A backend is up if <code>/health</code> answers well or, if it has none (Ollama does not), if <code>/v1/models</code> does.</p>
 
   <h2>Docs &amp; references</h2>
   <ul>
@@ -132,8 +135,8 @@ ai_proxy --config ai_proxy.toml --port 9000 --disable-cache</code></pre>
   <h2>See also</h2>
   <ul>
     <li><a href="../binaries.html">Binary catalogue</a></li>
-    <li><a href="ai_assistant_server.html">ai_assistant_server</a> &mdash; the reference HTTP + MCP server it can sit in front of</li>
-    <li><a href="ai_cluster_node.html">ai_cluster_node</a> &mdash; distributed mesh node for cluster-wide federation</li>
+    <li><a href="ai_assistant_server.html">ai_assistant_server</a> &mdash; the HTTP server it can sit in front of</li>
+    <li><a href="ai_cluster_node.html">ai_cluster_node</a> &mdash; a node of a cluster</li>
   </ul>
 
   <footer>ai_assistant &mdash; PolyForm Noncommercial 1.0.0</footer>

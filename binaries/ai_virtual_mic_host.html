@@ -10,7 +10,7 @@
 <body>
 <main class="page">
   <nav class="crumbs"><a href="../index.html">ai_assistant</a> &rsaquo; <a href="../binaries.html">Binaries</a> &rsaquo; <code>ai_virtual_mic_host</code></nav>
-  <h1>ai_virtual_mic_host<small>Virtual-mic host driver (multi-client audio routing)</small></h1>
+  <h1>ai_virtual_mic_host<small>Turns and priorities for a group of mics</small></h1>
 
   <dl class="meta">
     <dt>Group</dt><dd>Media</dd>
@@ -19,14 +19,14 @@
   </dl>
 
   <h2>Purpose</h2>
-  <p>Host-side driver for the virtual microphone pipeline. Runs in the background, accepts audio from one or more <code>ai_virtual_mic</code> clients, and exposes a single virtual input device to the OS that other apps (Teams, Zoom, OBS) can capture.</p>
+  <p>A small TCP server for the Group Queue tab of <code>ai_virtual_mic</code>: it gives each connected program a slot and a priority, so that voices do not step on each other. It carries no audio and creates no device.</p>
 
   <h2>Build</h2>
   <pre><code>cargo build --release --bin ai_virtual_mic_host --features audio</code></pre>
 
   <h2>Usage</h2>
   <pre><code>ai_virtual_mic_host
-ai_virtual_mic_host --device "My Virtual Mic"</code></pre>
+ai_virtual_mic_host --preset squad --callouts 3 --slots 8</code></pre>
 
   <h2>See also</h2>
   <ul>

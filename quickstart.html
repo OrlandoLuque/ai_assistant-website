@@ -287,8 +287,9 @@ footer {
       <span class="step-number">2</span>
       <h3>Run the CLI</h3>
       <span class="code-label bash">terminal</span>
-      <pre>ai_assistant_cli.exe</pre>
-      <p>That's it! The CLI auto-detects your local LLM provider (Ollama, LM Studio, llama.cpp) and starts chatting.</p>
+      <pre># Ask one question to the model you name
+ai_cli.exe query "What is Rust?" --model llama3.2:1b</pre>
+      <p><code>ai_setup.exe</code> finds the local engines you have (Ollama, LM Studio, llama.cpp) and helps with the rest.</p>
     </div>
 
     <h3 style="margin-top:32px; color: var(--text-bright);">Included Binaries</h3>
@@ -298,16 +299,20 @@ footer {
         <tr><th>Binary</th><th>Description</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>ai_cli</code></td><td>Power-user CLI with diagnostics &mdash; structured logging and diagnostic commands</td></tr>
-        <tr><td><code>ai_assistant_cli</code></td><td>Interactive REPL with Butler auto-detection of local LLMs</td></tr>
-        <tr><td><code>ai_assistant_server</code></td><td>HTTP API server &mdash; OpenAI-compatible drop-in replacement</td></tr>
-        <tr><td><code>ai_gui</code></td><td>Desktop GUI with chat and .kpkg knowledge package support (WIP)</td></tr>
-        <tr><td><code>kpkg_tool</code></td><td>Create, inspect, and extract encrypted knowledge packages</td></tr>
-        <tr><td><code>ai_cluster_node</code></td><td>Distributed cluster node &mdash; QUIC mesh networking with CRDTs</td></tr>
+        <tr><td><code>ai_cli</code></td><td>One command for each thing: ask, verify, search papers, measure a model, manage knowledge</td></tr>
+        <tr><td><code>ai_setup</code></td><td>Finds or installs an engine and recommends a model for your hardware</td></tr>
+        <tr><td><code>ai_proxy</code></td><td>OpenAI-compatible proxy in front of several servers</td></tr>
+        <tr><td><code>ai_mcp_server</code></td><td>The tools of the library for any MCP client</td></tr>
+        <tr><td><code>ai_acp</code></td><td>Agent for the editors that speak ACP</td></tr>
+        <tr><td><code>ai_local_infer</code></td><td>Runs a GGUF model through llama.cpp</td></tr>
+        <tr><td><code>ai_backup</code>, <code>ai_logs</code>, <code>ai_jobs</code>, <code>ai_recipes</code></td><td>Encrypted backups, logs, scheduled jobs and recipes</td></tr>
+        <tr><td><code>ai_breeder</code>, <code>ai_feedback</code>, <code>ai_acp_audit</code>, <code>ai_local_infer_audit</code></td><td>Prompt evolution and the auditors of what was saved</td></tr>
       </tbody>
     </table>
     </div>
 
+    <p style="font-size:0.88rem; color:var(--text-dim); margin-top:12px;">The other programs, <code>ai_assistant_server</code> and
+      <code>ai_assistant_cli</code> among them, are <a href="#installation">built from source</a>.</p>
     <div class="info-box success" style="margin-top:16px;">
       <strong>Prerequisite:</strong> You need an LLM provider running. Install
       <a href="https://ollama.com">Ollama</a> and run <code>ollama pull llama3.2:1b</code> to get started.
@@ -325,12 +330,12 @@ footer {
 
     <div class="step">
       <span class="step-number">1</span>
-      <h3>Install Rust (1.82+)</h3>
+      <h3>Install Rust</h3>
       <p>If you don't have Rust installed:</p>
       <span class="code-label bash">bash</span>
       <pre>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</pre>
       <p>On Windows, download <a href="https://rustup.rs">rustup-init.exe</a> from rustup.rs.
-         Verify with: <code>rustc --version</code> (must be 1.82 or higher).</p>
+         Verify with: <code>rustc --version</code> (the repository pins 1.98.0 in <code>rust-toolchain.toml</code>, and rustup installs it by itself).</p>
     </div>
 
     <div class="step">
@@ -370,7 +375,7 @@ cargo install --git https://github.com/OrlandoLuque/ai_assistant --bin ai_assist
         <a href="https://crates.io/crates/ai_assistant_core"><code>ai_assistant_core</code></a>,
         is a different crate that contains <strong>basic LLM provider integration only</strong>;
         this page does not describe it.
-        The full project (591K LoC &mdash; RAG, multi-agent, distributed, autonomous, security, etc.)
+        The full project (605K LoC &mdash; RAG, multi-agent, distributed, autonomous, security, etc.)
         is available from the <a href="https://github.com/OrlandoLuque/ai_assistant">GitHub repository</a>.
       </div>
     </div>
@@ -404,17 +409,16 @@ cargo build --release --features full --bin ai_assistant_cli
         <tr><th>Flag</th><th>Description</th><th>In <code>full</code>?</th></tr>
       </thead>
       <tbody>
-        <tr><td>core</td><td>Base LLM providers, config, error handling</td><td class="tag-yes">Yes</td></tr>
         <tr><td>rag</td><td>RAG pipeline, vector DBs, embeddings, document parsing</td><td class="tag-yes">Yes</td></tr>
         <tr><td>security</td><td>RBAC, PII detection, constitutional guardrails</td><td class="tag-yes">Yes</td></tr>
-        <tr><td>multi-agent</td><td>5-role agent orchestration with shared memory</td><td class="tag-yes">Yes</td></tr>
-        <tr><td>streaming</td><td>SSE + WebSocket streaming</td><td class="tag-yes">Yes</td></tr>
+        <tr><td>multi-agent</td><td>Role-based agent orchestration with shared memory</td><td class="tag-yes">Yes</td></tr>
+        <tr><td>advanced-streaming</td><td>SSE + WebSocket streaming</td><td class="tag-yes">Yes</td></tr>
         <tr><td>analytics</td><td>Sentiment analysis, topic detection, session metrics</td><td class="tag-yes">Yes</td></tr>
         <tr><td>eval</td><td>Evaluation suite, LLM-as-judge, A/B testing</td><td class="tag-yes">Yes</td></tr>
         <tr><td>distributed</td><td>CRDTs, DHT Kademlia, MapReduce</td><td class="tag-yes">Yes</td></tr>
-        <tr><td>autonomous</td><td>Autonomous agent loop with 5 autonomy levels</td><td class="tag-no">No</td></tr>
+        <tr><td>autonomous</td><td>Autonomous agent loop with 3 autonomy levels</td><td class="tag-yes">Yes</td></tr>
         <tr><td>scheduler</td><td>Cron scheduler + trigger system</td><td class="tag-no">No</td></tr>
-        <tr><td>butler</td><td>Environment auto-detection &amp; advisor</td><td class="tag-no">No</td></tr>
+        <tr><td>butler</td><td>Environment auto-detection &amp; advisor</td><td class="tag-yes">Yes</td></tr>
         <tr><td>browser</td><td>CDP browser automation</td><td class="tag-no">No</td></tr>
         <tr><td>containers</td><td>Docker-based sandboxed execution</td><td class="tag-no">No</td></tr>
         <tr><td>distributed-network</td><td>QUIC/TLS 1.3 P2P networking</td><td class="tag-no">No</td></tr>
@@ -423,8 +427,8 @@ cargo build --release --features full --bin ai_assistant_cli
         <tr><td>workflows</td><td>Event-driven workflows with DAG execution</td><td class="tag-no">No</td></tr>
         <tr><td>a2a</td><td>Agent-to-Agent protocol</td><td class="tag-no">No</td></tr>
         <tr><td>hitl</td><td>Human-in-the-loop approval gates</td><td class="tag-no">No</td></tr>
-        <tr><td>webrtc</td><td>WebRTC peer connections</td><td class="tag-no">No</td></tr>
-        <tr><td>research</td><td>Academic search (arXiv, Scholar) with BibTeX export</td><td class="tag-no">No</td></tr>
+        <tr><td>webrtc</td><td>WebRTC signalling types; the media goes over a stack of your own</td><td class="tag-no">No</td></tr>
+        <tr><td>research</td><td>Academic search (arXiv, Semantic Scholar, PubMed) with BibTeX export</td><td class="tag-yes">Yes</td></tr>
         <tr><td>diagnostic-logging</td><td>Structured diagnostic logging for ai_cli</td><td class="tag-no">No</td></tr>
       </tbody>
     </table>
@@ -432,8 +436,8 @@ cargo build --release --features full --bin ai_assistant_cli
 
     <div class="info-box" style="margin-top: 16px;">
       <strong>Selective compilation:</strong> Only include what you need.
-      For example, <code>features = ["core", "rag", "streaming"]</code> gives you LLM + RAG + streaming
-      without multi-agent, security, or analytics overhead.
+      For example, <code>default-features = false, features = ["rag", "advanced-streaming"]</code> gives you LLM + RAG + streaming
+      without multi-agent, security, or analytics overhead. Without <code>default-features = false</code> all of <code>full</code> is compiled.
     </div>
   </div>
 </section>
@@ -449,8 +453,8 @@ cargo build --release --features full --bin ai_assistant_cli
     <span class="code-label rust">main.rs</span>
     <pre>use ai_assistant::AiAssistant;
 
-fn main() {
-    // Create the assistant (auto-detects Ollama at localhost:11434)
+fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    // Create the assistant (Ollama at localhost:11434 unless told otherwise)
     let mut assistant = AiAssistant::new();
 
     // Fetch available models from the provider
@@ -458,19 +462,20 @@ fn main() {
 
     // Wait for models to load
     loop {
-        if let Some(models) = assistant.poll_models() {
-            println!("Available models: {:?}", models);
+        if assistant.poll_models() {
+            println!("Available models: {:?}", assistant.available_models);
             break;
         }
         std::thread::sleep(std::time::Duration::from_millis(100));
     }
 
     // Select a model
-    assistant.select_model("llama3.2");
+    assistant.config.selected_model = "llama3.2".to_string();
 
-    // Send a message (non-streaming)
-    let response = assistant.generate("What is Rust?");
+    // Send a message (non-streaming). The second text is knowledge to answer with
+    let response = assistant.generate_sync("What is Rust?".to_string(), "")?;
     println!("Response: {}", response);
+    Ok(())
 }</pre>
 
     <h3 style="margin-top: 32px; color: var(--text-bright);">Streaming Responses</h3>
@@ -479,7 +484,7 @@ fn main() {
     </p>
 
     <span class="code-label rust">streaming.rs</span>
-    <pre>use ai_assistant::AiAssistant;
+    <pre>use ai_assistant::{AiAssistant, AiResponse};
 
 fn main() {
     let mut assistant = AiAssistant::new();
@@ -487,22 +492,24 @@ fn main() {
     // ... (wait for models, select one as above)
 
     // Start a streaming message
-    assistant.send_message("Explain async/await in Rust");
+    assistant.send_message_simple("Explain async/await in Rust".to_string());
 
     // Poll for streaming chunks
     loop {
         match assistant.poll_response() {
-            Some(ai_assistant::StreamEvent::Chunk(text)) => {
+            Some(AiResponse::Chunk(text)) => {
                 print!("{}", text);  // Print each token as it arrives
             }
-            Some(ai_assistant::StreamEvent::Complete(full)) => {
+            Some(AiResponse::Complete(_full)) => {
                 println!("\n\n--- Complete ---");
                 break;
             }
-            Some(ai_assistant::StreamEvent::Error(e)) => {
+            Some(AiResponse::Error(e)) => {
                 eprintln!("Error: {}", e);
                 break;
             }
+            // Cancelled, or cut at the limit of tokens
+            Some(_) => break,
             None => {
                 std::thread::sleep(std::time::Duration::from_millis(10));
             }
@@ -512,7 +519,7 @@ fn main() {
 
     <h3 style="margin-top: 32px; color: var(--text-bright);">Switching Providers</h3>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin: 12px 0;">
-      ai_assistant supports 19 providers. Switch between them at runtime:
+      ai_assistant supports 19 providers by name, and any other that speaks the format of OpenAI. Switch between them at runtime:
     </p>
 
     <span class="code-label rust">providers.rs</span>
@@ -522,24 +529,24 @@ fn main() {
     let mut assistant = AiAssistant::new();
 
     // Use Ollama (local, default)
-    assistant.set_provider(AiProvider::Ollama);
-    assistant.set_provider_url("http://localhost:11434");
+    assistant.config.provider = AiProvider::Ollama;
+    assistant.config.ollama_url = "http://localhost:11434".to_string();
 
     // Or use LM Studio (local)
-    assistant.set_provider(AiProvider::LmStudio);
-    assistant.set_provider_url("http://localhost:1234");
+    assistant.config.provider = AiProvider::LMStudio;
+    assistant.config.lm_studio_url = "http://localhost:1234".to_string();
 
     // Or use OpenAI (cloud)
-    assistant.set_provider(AiProvider::OpenAi);
-    assistant.set_api_key("sk-...");
+    assistant.config.provider = AiProvider::OpenAI;
+    assistant.config.api_key = "sk-...".to_string();
 
     // Or use Anthropic (cloud)
-    assistant.set_provider(AiProvider::Anthropic);
-    assistant.set_api_key("sk-ant-...");
+    assistant.config.provider = AiProvider::Anthropic;
+    assistant.config.api_key = "sk-ant-...".to_string();
 
-    // All providers share the same API:
-    assistant.fetch_models();
-    // ...
+    // Messages are sent the same way with all of them. `fetch_models` only asks
+    // the local servers: for a cloud provider, name the model.
+    assistant.config.selected_model = "...".to_string();
 }</pre>
   </div>
 </section>
@@ -559,7 +566,7 @@ fn main() {
 cargo run --release --features full --bin ai_assistant_server
 
 # Or with a config file
-cargo run --release --features full --bin ai_assistant_server -- --config config.toml
+cargo run --release --features full --bin ai_assistant_server -- --config server.json
 
 # Dry-run mode (validate config without starting)
 cargo run --release --features full --bin ai_assistant_server -- --dry-run</pre>
@@ -568,6 +575,11 @@ cargo run --release --features full --bin ai_assistant_server -- --dry-run</pre>
     <span class="code-label bash">bash</span>
     <pre># Health check
 curl http://localhost:8090/health
+
+# Say which model to use: the server starts without one
+curl -X POST http://localhost:8090/config \
+  -H "Content-Type: application/json" \
+  -d '{"model": "llama3.2"}'
 
 # Send a chat message
 curl -X POST http://localhost:8090/chat \
@@ -582,7 +594,7 @@ curl -X POST http://localhost:8090/chat/stream \
 # List available models
 curl http://localhost:8090/models
 
-# OpenAI-compatible endpoint (works with Open WebUI, LangChain, etc.)
+# The same, in the format of OpenAI
 curl -X POST http://localhost:8090/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
@@ -592,52 +604,43 @@ curl -X POST http://localhost:8090/v1/chat/completions \
   }'</pre>
 
     <div class="info-box success">
-      <strong>OpenAI compatible!</strong> The <code>/v1/chat/completions</code> endpoint is a drop-in replacement.
-      Point Open WebUI, LangChain, LiteLLM, Cursor, or any OpenAI-compatible tool at
-      <code>http://localhost:8090</code> and it just works.
+      <strong>The format of OpenAI.</strong> <code>/v1/chat/completions</code> takes and returns the basic chat format, so a client that
+      only needs that can point at <code>http://localhost:8090/v1</code>. It answers the last user message with the model and temperature
+      of the server; tool calls, earlier turns and the other parameters of the request are not used.
     </div>
 
     <h3 style="margin-top: 28px; color: var(--text-bright);">Embedding the Server in Your App</h3>
     <span class="code-label rust">embed_server.rs</span>
-    <pre>use ai_assistant::{AiAssistant, ServerConfig};
+    <pre>use ai_assistant::server::{AiServer, ServerConfig};
+use ai_assistant::AiAssistant;
 
-fn main() {
+fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
     let assistant = AiAssistant::new();
-    let config = ServerConfig {
-        host: "127.0.0.1".to_string(),
-        port: 8090,
-        auth: Default::default(),     // No auth by default
-        cors: Default::default(),     // CORS with wildcard origin
-        ..Default::default()
-    };
+    // No authentication and any origin, unless you say otherwise
+    let config = ServerConfig::default()
+        .with_host("127.0.0.1".to_string())
+        .with_port(8090);
 
-    // This blocks — the server runs until killed
-    assistant.run_server_blocking(&config);
+    // This blocks: the server runs until killed
+    AiServer::with_assistant(config, assistant).run_blocking()?;
+    Ok(())
 }</pre>
 
     <h3 style="margin-top: 28px; color: var(--text-bright);">Server Configuration</h3>
-    <span class="code-label toml">config.toml</span>
-    <pre>[provider]
-type = "ollama"
-model = "llama3.2"
-
-[urls]
-ollama = "http://localhost:11434"
-
-[generation]
-temperature = 0.7
-max_history = 20
-
-[server]
-host = "127.0.0.1"
-port = 8090
-
-[server.auth]
-enabled = true
-bearer_token = "my-secret-token"
-
-[server.cors]
-allowed_origins = ["http://localhost:3000"]</pre>
+    <span class="code-label json">server.json</span>
+    <pre>{
+  "host": "127.0.0.1",
+  "port": 8090,
+  "auth": {
+    "enabled": true,
+    "bearer_tokens": ["my-secret-token"]
+  },
+  "cors": { "allowed_origins": ["http://localhost:3000"] }
+}</pre>
+    <p style="font-size: 0.88rem; color: var(--text-dim); margin: 12px 0;">
+      What is not said keeps its default, and a name that does not exist is an error. The model and the temperature are not in this
+      file: <code>POST /config</code> sets them.
+    </p>
   </div>
 </section>
 
@@ -654,19 +657,16 @@ allowed_origins = ["http://localhost:3000"]</pre>
     <span class="code-label python">python</span>
     <pre>import requests
 
-# Simple chat with system prompt and temperature
+# Simple chat with extra instructions
 r = requests.post("http://localhost:8090/chat", json={
-    "messages": [
-        {"role": "system", "content": "You are a concise assistant. Reply in one sentence."},
-        {"role": "user", "content": "What is Rust?"},
-    ],
-    "temperature": 0.3,
+    "message": "What is Rust?",
+    "system_prompt": "You are a concise assistant. Reply in one sentence.",
 })
-print(r.json()["response"])
+print(r.json()["content"])
 
 # SSE streaming
 r = requests.post("http://localhost:8090/chat/stream", json={
-    "messages": [{"role": "user", "content": "Write a haiku about code."}],
+    "message": "Write a haiku about code.",
 }, stream=True)
 import json
 for line in r.iter_lines(decode_unicode=True):
@@ -678,7 +678,7 @@ for line in r.iter_lines(decode_unicode=True):
     <span class="code-label python">pip install openai</span>
     <pre>from openai import OpenAI
 
-# Our server is a drop-in replacement for OpenAI!
+# The server takes the basic chat format of OpenAI
 client = OpenAI(base_url="http://localhost:8090/v1", api_key="not-needed")
 
 response = client.chat.completions.create(
@@ -687,11 +687,10 @@ response = client.chat.completions.create(
         {"role": "system", "content": "You are a helpful coding assistant."},
         {"role": "user", "content": "Explain pattern matching in Rust."},
     ],
-    temperature=0.5,
 )
 print(response.choices[0].message.content)
 
-# Streaming also works!
+# In pieces, once the answer is complete
 for chunk in client.chat.completions.create(
     model="llama3.2:1b",
     messages=[{"role": "user", "content": "Count to 5."}],
@@ -707,22 +706,19 @@ const r = await fetch("http://localhost:8090/chat", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
-    messages: [
-      { role: "system", content: "Reply in one sentence." },
-      { role: "user", content: "What is WebAssembly?" },
-    ],
-    temperature: 0.5,
+    message: "What is WebAssembly?",
+    system_prompt: "Reply in one sentence.",
   }),
 });
 const data = await r.json();
-console.log(data.response);
+console.log(data.content);
 
 // SSE streaming
 const stream = await fetch("http://localhost:8090/chat/stream", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
-    messages: [{ role: "user", content: "Tell me a joke." }],
+    message: "Tell me a joke.",
   }),
 });
 const reader = stream.body.getReader();
@@ -738,12 +734,9 @@ while (true) {
 
     <h3 style="margin-top:28px; color:var(--accent);">Go</h3>
     <span class="code-label go">go</span>
-    <pre>body, _ := json.Marshal(map[string]interface{}{
-    "messages": []map[string]string{
-        {"role": "system", "content": "You are a Go expert."},
-        {"role": "user", "content": "What is a goroutine?"},
-    },
-    "temperature": 0.5,
+    <pre>body, _ := json.Marshal(map[string]string{
+    "message":       "What is a goroutine?",
+    "system_prompt": "You are a Go expert.",
 })
 resp, _ := http.Post("http://localhost:8090/chat", "application/json", bytes.NewReader(body))
 defer resp.Body.Close()
@@ -755,11 +748,8 @@ fmt.Println(string(data))</pre>
     <pre>var client = new HttpClient { BaseAddress = new Uri("http://localhost:8090") };
 
 var response = await client.PostAsJsonAsync("/chat", new {
-    messages = new[] {
-        new { role = "system", content = "You are a .NET expert." },
-        new { role = "user", content = "What is LINQ?" },
-    },
-    temperature = 0.5,
+    message = "What is LINQ?",
+    system_prompt = "You are a .NET expert.",
 });
 
 var json = await response.Content.ReadAsStringAsync();
@@ -770,8 +760,7 @@ Console.WriteLine(json);</pre>
     <pre>var client = HttpClient.newHttpClient();
 var body = """
     {
-      "messages": [{"role": "user", "content": "What is a record in Java?"}],
-      "temperature": 0.5
+      "message": "What is a record in Java?"
     }
     """;
 
@@ -797,64 +786,60 @@ System.out.println(response.body());</pre>
     <h2 class="section-title">Adding RAG (Knowledge)</h2>
     <p class="section-sub">
       Give your assistant domain-specific knowledge by loading documents.
-      ai_assistant supports PDF, EPUB, DOCX, HTML, Markdown, TXT, CSV, and more.
+      <code>DocumentParser</code> takes the text out of PDF, EPUB, DOCX, HTML and others; what you register is the text.
     </p>
 
     <span class="code-label rust">rag_example.rs</span>
-    <pre>use ai_assistant::AiAssistant;
+    <pre>use ai_assistant::{AiAssistant, IndexingProgress};
 
-fn main() {
+fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
     let mut assistant = AiAssistant::new();
     // ... (configure provider and model)
+
+    // Where the index is kept
+    assistant.set_rag_path(std::path::Path::new("rag.db"));
 
     // Register a knowledge document
     assistant.register_knowledge_document(
         "rust_guide",
-        &std::fs::read_to_string("rust_guide.md").unwrap()
+        &amp;std::fs::read_to_string("rust_guide.md")?
     );
 
-    // Start background indexing (embeddings + vector DB)
+    // Index it in the background (a full-text index in SQLite)
     assistant.start_background_indexing();
 
     // Wait for indexing to complete
     loop {
-        if let Some(progress) = assistant.poll_indexing() {
-            if progress.is_complete() { break; }
+        if let Some(IndexingProgress::AllComplete { .. }) = assistant.poll_indexing() {
+            break;
         }
         std::thread::sleep(std::time::Duration::from_millis(100));
     }
 
-    // Now chat with RAG context
-    let context = assistant.build_rag_context("How do lifetimes work?");
-    assistant.send_message_with_context(
-        "How do lifetimes work?",
-        &context
-    );
-
-    // Or use the automatic RAG pipeline
-    let response = assistant.generate_with_knowledge(
-        "Explain the borrow checker",
-        2000  // max knowledge tokens
-    );
+    // Ask, with what the documents say about it
+    let response = assistant.generate_sync_with_rag("Explain the borrow checker".to_string())?;
     println!("{}", response);
+    Ok(())
 }</pre>
 
     <h3 style="margin-top: 28px; color: var(--text-bright);">RAG Tiers</h3>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin: 12px 0;">
-      ai_assistant implements a 5-tier RAG architecture, from simple retrieval to self-correcting:
+      <code>RagTier</code> says how much work goes into finding the answer, from a keyword search to everything at once:
     </p>
 
     <div style="overflow-x: auto; border-radius: 10px;">
     <table class="flag-table">
       <thead>
-        <tr><th>Tier</th><th>Strategy</th><th>Description</th></tr>
+        <tr><th>Tier</th><th>What it does</th></tr>
       </thead>
       <tbody>
-        <tr><td>T1</td><td>Naive RAG</td><td>Simple vector similarity search</td></tr>
-        <tr><td>T2</td><td>Enhanced RAG</td><td>Reranking + hybrid search (semantic + keyword)</td></tr>
-        <tr><td>T3</td><td>Self-RAG</td><td>Self-evaluating retrieval with relevance scoring</td></tr>
-        <tr><td>T4</td><td>CRAG</td><td>Corrective RAG &mdash; detects and fixes poor retrievals</td></tr>
-        <tr><td>T5</td><td>Graph RAG / RAPTOR</td><td>Knowledge graph traversal + hierarchical summarization</td></tr>
+        <tr><td>Fast</td><td>Keyword search (SQLite FTS5). No extra calls to the model &mdash; the default</td></tr>
+        <tr><td>Semantic</td><td>Adds embeddings: the two searches together</td></tr>
+        <tr><td>Enhanced</td><td>Adds query expansion, reranking and the sentences around each find: 1-2 calls</td></tr>
+        <tr><td>Thorough</td><td>Several queries, compression and a look back at the result: 3-5 calls</td></tr>
+        <tr><td>Agentic</td><td>Searches again until it is satisfied</td></tr>
+        <tr><td>Graph</td><td>Follows a knowledge graph that you build</td></tr>
+        <tr><td>Full / Custom</td><td>Everything, or exactly the features you choose</td></tr>
       </tbody>
     </table>
     </div>
@@ -870,12 +855,12 @@ fn main() {
         <tr><th>Backend</th><th>Feature Flag</th><th>Best For</th></tr>
       </thead>
       <tbody>
-        <tr><td>In-Memory HNSW</td><td><em>default (in rag)</em></td><td>Development, small datasets (&lt;100K docs)</td></tr>
-        <tr><td>SQLite</td><td><em>default (in rag)</em></td><td>Single-node, persistent, no external deps</td></tr>
+        <tr><td>In-Memory</td><td><em>default (in rag)</em></td><td>Development, exact search, up to about 10,000 vectors</td></tr>
+        <tr><td>SQLite FTS5</td><td><em>default (in rag)</em></td><td>Search by words, not by vectors: single-node, persistent, no external deps</td></tr>
         <tr><td>LanceDB</td><td>vector-lancedb</td><td>High-performance local, columnar storage</td></tr>
         <tr><td>Qdrant</td><td><em>default (in rag)</em></td><td>Production, distributed, high-scale</td></tr>
         <tr><td>ChromaDB</td><td><em>default (in rag)</em></td><td>Simple API, Python ecosystem integration</td></tr>
-        <tr><td>pgvector</td><td>vector-pgvector</td><td>PostgreSQL teams, existing Postgres infra</td></tr>
+        <tr><td>pgvector</td><td>vector-pgvector</td><td>PostgreSQL teams: it writes the SQL, and your own client runs it</td></tr>
         <tr><td>Milvus</td><td><em>default (in rag)</em></td><td>Enterprise scale, cloud-native</td></tr>
       </tbody>
     </table>
@@ -888,43 +873,35 @@ fn main() {
   <div class="container">
     <h2 class="section-title">Docker Deployment</h2>
     <p class="section-sub">
-      Deploy the server in a container with a single command. The included Dockerfile uses multi-stage builds
-      for a minimal ~80 MB runtime image.
+      The repository has a Dockerfile that builds in one stage and runs in another.
     </p>
 
     <span class="code-label bash">bash</span>
     <pre># Build the Docker image
 docker build -t ai-assistant:latest .
 
-# Run with default settings
+# The provider and the model are in ./config/assistant.toml
 docker run -d --name ai-assistant \
-  -p 8090:8090 \
-  -e RUST_LOG=info \
-  ai-assistant:latest
-
-# With config file and data persistence
-docker run -d --name ai-assistant \
-  -p 8090:8090 \
-  -v ./config:/app/config \
-  -v ./data:/app/data \
-  -e RUST_LOG=info \
-  -e AI_CONFIG_PATH=/app/config/config.toml \
-  ai-assistant:latest</pre>
+  -p 127.0.0.1:8090:8090 \
+  -v ./config:/app/config:ro \
+  --add-host host.docker.internal:host-gateway \
+  ai-assistant:latest \
+  --host 0.0.0.0 --assistant-config /app/config/assistant.toml</pre>
 
     <h3 style="margin-top: 28px; color: var(--text-bright);">Docker Compose</h3>
     <span class="code-label yaml">docker-compose.yml</span>
-    <pre>version: '3.8'
-services:
+    <pre>services:
   ai-assistant:
     image: ai-assistant:latest
     ports:
-      - "8090:8090"
+      - "127.0.0.1:8090:8090"
     volumes:
-      - ./config:/app/config
-      - ./data:/app/data
+      - ./config:/app/config:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       - RUST_LOG=info
-      - AI_CONFIG_PATH=/app/config/config.toml
+    command: ["--host", "0.0.0.0", "--assistant-config", "/app/config/assistant.toml"]
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:8090/health"]
@@ -933,9 +910,17 @@ services:
       retries: 3</pre>
 
     <div class="info-box warning">
-      <strong>LLM Provider access:</strong> If your Ollama or LM Studio runs on the host machine,
-      use <code>host.docker.internal</code> instead of <code>localhost</code> in the Ollama URL config
-      (e.g., <code>http://host.docker.internal:11434</code>).
+      <strong>LLM Provider access:</strong> from a container, <code>localhost</code> is the container. An Ollama
+      on the host machine is at <code>http://host.docker.internal:11434</code>, and it has to listen there too
+      (<code>OLLAMA_HOST=0.0.0.0</code> in Ollama). The port is published on this machine only: to let others in,
+      put a key and TLS first.
+    </div>
+
+    <div class="info-box">
+      <strong>What it asks outside:</strong> at start, the server, <code>ai_cli</code>, the GUIs and the other
+      main programs ask GitHub whether there is a newer release. It is one request that sends nothing about you
+      or your configuration. With <code>AI_NO_EGRESS=1</code> in the environment they do not ask. The library
+      alone never does.
     </div>
   </div>
 </section>
@@ -956,29 +941,28 @@ cargo run --features full --bin ai_assistant_cli
 cargo run --features full --bin ai_assistant_cli -- --provider ollama --model llama3.2</pre>
 
     <p style="font-size: 0.88rem; color: var(--text-dim); margin-top: 16px;">
-      The CLI supports model selection, conversation history, session management,
-      and all the same features as the library API.
+      Inside, <code>/help</code> has the list of commands: models, providers, sessions, tests and benchmarks among them.
     </p>
 
     <h3 style="margin-top: 28px; color: var(--text-bright);">Anti-Hallucination Verification</h3>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin: 12px 0;">
-      Use the <code>verify</code> subcommand to fact-check LLM answers with multiple verification strategies:
+      The <code>verify</code> subcommand asks the model and checks its answer against what you give it with <code>--knowledge</code>:
     </p>
     <span class="code-label bash">bash</span>
-    <pre># Verify a claim using the MARK strategy with faithfulness scoring
+    <pre># Ask, and mark in the answer what cannot be backed
 ai_cli verify "Is Rust memory-safe without a garbage collector?" \
   --strategy mark --faithfulness
 
-# Other strategies: consensus, cross-reference, decompose
-ai_cli verify "Python is faster than C++" --strategy consensus</pre>
+# The others: omit, warn, footnote, verify-mark, verify-omit, ask
+ai_cli verify "Is Python faster than C++?" --strategy verify-mark</pre>
 
     <h3 style="margin-top: 28px; color: var(--text-bright);">Academic Research Search</h3>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin: 12px 0;">
       The <code>research</code> subcommand searches academic sources and exports citations
-      (requires the <code>research</code> feature flag):
+      (included in the default build):
     </p>
     <span class="code-label bash">bash</span>
-    <pre># Search arXiv and Google Scholar, export BibTeX
+    <pre># Search arXiv and Semantic Scholar, export BibTeX
 ai_cli research "transformer attention mechanisms" \
   --providers arxiv,scholar --bibtex
 
@@ -1021,7 +1005,7 @@ ai_cli research "CRISPR gene editing 2025" --providers arxiv</pre>
         <img class="icon-img" src="favicons/concepts.svg" alt="Icon">
         <div class="info">
           <h4>Concepts Reference</h4>
-          <p>163 sections covering architecture, patterns, and design decisions.</p>
+          <p>Architecture, patterns, and design decisions.</p>
         </div>
       </a>
       <a class="next-card" href="framework_comparison.html">

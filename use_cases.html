@@ -230,11 +230,11 @@ footer {
   <div class="container">
     <h1>Use Cases</h1>
     <p class="tagline">
-      Eleven end-to-end scenarios that wire multiple binaries from the
-      <a href="binaries.html">catalogue</a> into real-world workflows &mdash;
-      from a local RAG chat to a distributed cluster, from CI cost gates to
-      scheduled daily briefings, native C FFI for game-engine NPCs,
-      verified AI responses with anti-hallucination, and academic
+      Eleven scenarios with the binaries of the
+      <a href="binaries.html">catalogue</a> &mdash;
+      from a local chat over your notes to a cluster, from CI cost gates to
+      scheduled questions, native C FFI for game-engine NPCs,
+      answers compared with a document, and academic
       literature review with BibTeX export.
     </p>
   </div>
@@ -266,19 +266,17 @@ footer {
         <span class="tag feat">gui</span>
         <span class="tag feat">rag</span>
       </div>
-      <p class="problem"><strong>Problem.</strong> You want a desktop chat UI that answers questions using your own PDFs, markdown notes, and source files &mdash; 100&#37; locally, no data leaves the machine.</p>
+      <p class="problem"><strong>Problem.</strong> You want a desktop chat UI that answers questions using your own markdown and text notes &mdash; 100&#37; locally, no data leaves the machine.</p>
       <span class="code-label bash">bash</span>
 <pre># 1. Package your docs into an encrypted .kpkg bundle
 cargo run --bin kpkg_tool --features rag -- create \
     --input ./my_notes \
-    --output ./knowledge.kpkg \
-    --password "$KPKG_PASS"
+    --output ./knowledge.kpkg
 
-# 2. Launch the desktop GUI pointing at the bundle
-cargo run --bin ai_gui --features "gui,rag" -- \
-    --rag-bundle ./knowledge.kpkg</pre>
+# 2. Launch the desktop GUI and open the bundle from its file dialog
+cargo run --bin ai_gui --features "gui,rag"</pre>
       <div class="info-box success">
-        <strong>Security.</strong> <code>.kpkg</code> files are AES-256-GCM encrypted; the password is never persisted and must be supplied at launch.
+        <strong>Security.</strong> <code>.kpkg</code> files are AES-256-GCM encrypted. Without a passphrase, the key is one built into the app: it keeps them from a glance, not from an attacker. <code>kpkg_tool</code> can use your own passphrase (<code>--passphrase</code>), but <code>ai_gui</code> cannot open those packages yet.
       </div>
     </div>
   </div>
@@ -297,17 +295,13 @@ cargo run --bin ai_gui --features "gui,rag" -- \
       </div>
       <p class="problem"><strong>Problem.</strong> You want your CI pipeline to <strong>fail</strong> if the projected monthly cost of an LLM-powered feature branch exceeds a budget.</p>
       <span class="code-label bash">bash</span>
-<pre># In your CI step, after running the feature-branch workload:
-cargo run --bin ai_cli --features full -- \
-    cost budget --snapshot "$CI_ARTIFACT/cost_snapshot.json"
-
-# Exit non-zero if projected_monthly_usd > limit
-if ! ai_cli cost budget --snapshot "$CI_ARTIFACT/cost_snapshot.json"; then
-    echo "::error::Budget exceeded on feature branch"
-    exit 1
-fi</pre>
+<pre># In your CI step, after running the feature-branch workload.
+# The command prints the figures as JSON; the limit is yours.
+ai_cli cost budget --snapshot "$CI_ARTIFACT/cost_snapshot.json" \
+    | jq -e '.projected_monthly_usd &lt;= 50' \
+    || { echo "::error::Budget exceeded on feature branch"; exit 1; }</pre>
       <div class="info-box success">
-        <strong>Security.</strong> Snapshot paths are canonicalized before use. The JSON schema rejects <code>NaN</code> / <code>Infinity</code> (validated in V75). CSV export sanitizes formula-injection payloads.
+        <strong>Security.</strong> Snapshot paths are canonicalized before use. <code>NaN</code>, infinite and negative costs are read as 0. CSV export sanitizes formula-injection payloads.
       </div>
     </div>
   </div>
@@ -318,14 +312,14 @@ fi</pre>
   <div class="container">
     <div class="usecase">
       <span class="usecase-number">3</span>
-      <h3>Scheduled summaries of feeds or logs</h3>
+      <h3>Scheduled questions to a model</h3>
       <div class="meta">
         <span class="tag bin">ai_jobs</span>
         <span class="tag feat">scheduler</span>
         <span class="tag feat">full (embedded)</span>
         <span class="tag new">NEW V77</span>
       </div>
-      <p class="problem"><strong>Problem.</strong> You want a cron-like daemon that runs LLM-backed summarization jobs on a schedule &mdash; for example, a weekday morning briefing generated from your internal knowledge base.</p>
+      <p class="problem"><strong>Problem.</strong> You want a cron-like daemon that asks a model on a schedule &mdash; for example, a question for the model every weekday morning.</p>
       <span class="code-label json">json</span>
 <pre>{
   "assistant": {
@@ -335,13 +329,13 @@ fi</pre>
   },
   "jobs": [
     {
-      "id": "rag_daily_brief",
-      "name": "RAG-enhanced daily brief",
+      "id": "daily_question",
+      "name": "Question of the day",
       "cron": "0 8 * * 1-5",
       "runtime": "embedded",
       "session_id": "daily_brief",
       "type": "agent",
-      "task": "Generate today's daily brief using the team knowledge base"
+      "task": "Write three questions to open today's team meeting"
     },
     {
       "id": "health_check",
@@ -356,7 +350,7 @@ fi</pre>
 <pre># Validate the manifest
 cargo run --bin ai_jobs --features scheduler -- validate jobs.json
 
-# Run the daemon (with embedded mode for RAG-enhanced jobs)
+# Run the daemon (embedded mode asks the model from the daemon; it has no RAG or tools)
 cargo run --bin ai_jobs --features "full,scheduler" -- run jobs.json</pre>
       <div class="info-box success">
         <strong>Security.</strong> <code>MAX_JOBS = 1000</code>, per-job <code>timeout_secs</code> default 60s, <code>std::panic::catch_unwind</code> protects the daemon, API key env vars are referenced by <strong>name</strong> (never logged).
@@ -370,7 +364,7 @@ cargo run --bin ai_jobs --features "full,scheduler" -- run jobs.json</pre>
   <div class="container">
     <div class="usecase">
       <span class="usecase-number">4</span>
-      <h3>Private team assistant behind TLS + RBAC (with gateway guardrails)</h3>
+      <h3>Private team assistant behind TLS, with a gateway</h3>
       <div class="meta">
         <span class="tag bin">ai_assistant_server</span>
         <span class="tag bin">ai_proxy</span>
@@ -378,36 +372,35 @@ cargo run --bin ai_jobs --features "full,scheduler" -- run jobs.json</pre>
         <span class="tag feat">server-axum</span>
         <span class="tag feat">security</span>
       </div>
-      <p class="problem"><strong>Problem.</strong> You want a self-hosted HTTPS chat endpoint that multiple colleagues can use, with role-based access control <strong>and</strong> server-side PII redaction, budget enforcement, and audit logging &mdash; without bolting middlewares on top of every deployment.</p>
+      <p class="problem"><strong>Problem.</strong> You want a self-hosted HTTPS chat endpoint that multiple colleagues can use, with a key, a filter for personal data, a budget and an audit log.</p>
       <p><strong>Azure OpenAI note (V80).</strong> The upstream server supports Azure OpenAI as a first-class provider. Set <code>provider = "azure_openai"</code> in your config, or pass <code>AZURE_OPENAI_API_KEY</code>, <code>AZURE_OPENAI_ENDPOINT</code>, and <code>AZURE_OPENAI_DEPLOYMENT</code> as environment variables. Azure uses the <code>api-key</code> header (not Bearer) and the Azure-specific deployment URL automatically.</p>
       <span class="code-label bash">bash</span>
-<pre># 1. Launch the upstream server(s) — normal RBAC + TLS as before
+<pre># 1. Launch the upstream server, reachable only from this machine
 cargo run --bin ai_assistant_server --features full -- \
-    --bind 127.0.0.1:8090 \
-    --tls-cert /etc/ssl/ai_assistant.crt \
-    --tls-key  /etc/ssl/ai_assistant.key \
-    --rbac-config /etc/ai_assistant/rbac.toml
+    --host 127.0.0.1 --port 8090
 
-# 2. Put ai_proxy in front with the full middleware stack.
-#    See examples/ai_proxy.toml for every knob.
+# 2. Put ai_proxy in front, with TLS and the filters you turn on.
+#    See examples/ai_proxy.toml for every setting.
 export AI_PROXY_API_KEY="$(cat /etc/ai_proxy/key)"
-cargo run --bin ai_proxy --features "server-axum,security" -- \
-    --config /etc/ai_proxy/ai_proxy.toml
+cargo run --bin ai_proxy --features "server-axum,security,server-axum-tls" -- \
+    --config /etc/ai_proxy/ai_proxy.toml \
+    --tls-cert /etc/ssl/ai_proxy.crt \
+    --tls-key  /etc/ssl/ai_proxy.key
 
-# 3. Test from a client — every request is rate-limited, PII-redacted,
-#    budget-checked, and audited.
+# 3. Test from a client
 curl -H "Authorization: Bearer $AI_PROXY_API_KEY" \
      -H "Content-Type: application/json" \
      -d '{"model":"gpt-4","messages":[{"role":"user","content":"hi"}]}' \
      https://ai.internal.corp/v1/chat/completions</pre>
       <p><strong>What the V78 gateway adds over a plain <code>ai_assistant_server</code>:</strong></p>
       <ul>
-        <li><strong>PII redaction</strong> on <code>messages[].content</code> (roles user/system) before requests reach the upstream</li>
+        <li><strong>PII filter</strong>: it blocks the request or the answer that contains personal data. It does not redact it</li>
         <li><strong>Budget enforcement</strong> &mdash; over-cap requests get 429 with <code>X-Reason: budget-exceeded</code></li>
-        <li><strong>LRU response cache</strong>, PII-safe (tainted responses never stored)</li>
+        <li><strong>LRU response cache</strong></li>
         <li><strong>Append-only JSONL audit log</strong> with rotation and symlink-safe open; API keys only logged as SHA-256 hash</li>
         <li><strong>Per-key rate limiting</strong> with <code>key:/sess:/ip:</code> bucket priority</li>
-        <li><code>X-Request-Id</code> and <code>X-Cache</code> headers on every response</li>
+        <li><code>X-Request-Id</code> on every response, and <code>X-Cache</code> on chat answers that are not streamed</li>
+        <li><strong>Streamed chat</strong> only goes through the output filters: the input filters, the budget and the cache are skipped</li>
       </ul>
       <p>See <code>docs/IMPROVEMENTS_V78.md</code> for the full design and the list of 13 security mitigations.</p>
     </div>
@@ -419,22 +412,23 @@ curl -H "Authorization: Bearer $AI_PROXY_API_KEY" \
   <div class="container">
     <div class="usecase">
       <span class="usecase-number">5</span>
-      <h3>Distributed RAG cluster</h3>
+      <h3>A cluster of nodes</h3>
       <div class="meta">
         <span class="tag bin">ai_cluster_node</span>
         <span class="tag feat">full</span>
         <span class="tag feat">server-cluster</span>
       </div>
-      <p class="problem"><strong>Problem.</strong> You have more documents than fit in a single node's RAM and want to fan out RAG retrieval across a QUIC-meshed cluster.</p>
+      <p class="problem"><strong>Problem.</strong> You want several servers that know about each other and which of them are alive. They do not share documents or split a search, and their counters are not merged yet.</p>
       <span class="code-label bash">bash</span>
-<pre># Bootstrap peer
+<pre># First node: it makes the CA of the cluster in ./ca
 cargo run --bin ai_cluster_node --features "full,server-cluster" -- \
-    --bind 0.0.0.0:4433 --bootstrap
+    --node-id node1 --host 0.0.0.0 --port 8091 --quic-port 9001 \
+    --ca-dir ./ca --join-token &lt;TOKEN&gt;
 
-# Follower nodes
+# The others, with ca.der and ca_key.der of the first copied to their ./ca
 cargo run --bin ai_cluster_node --features "full,server-cluster" -- \
-    --bind 0.0.0.0:4433 \
-    --peers quic://bootstrap.internal:4433</pre>
+    --node-id node2 --host 0.0.0.0 --port 8092 --quic-port 9002 \
+    --ca-dir ./ca --join-token &lt;TOKEN&gt; --bootstrap-peers 192.168.1.10:9001</pre>
     </div>
   </div>
 </section>
@@ -444,23 +438,16 @@ cargo run --bin ai_cluster_node --features "full,server-cluster" -- \
   <div class="container">
     <div class="usecase">
       <span class="usecase-number">6</span>
-      <h3>Voice assistant with emotional detection</h3>
+      <h3>Speak with another voice</h3>
       <div class="meta">
         <span class="tag bin">ai_virtual_mic</span>
-        <span class="tag bin">ai_gui</span>
         <span class="tag feat">audio-io</span>
-        <span class="tag feat">gui</span>
       </div>
-      <p class="problem"><strong>Problem.</strong> You want a voice assistant that detects tone (including snoring) from the microphone stream, pipes it through STT, and speaks the reply back.</p>
+      <p class="problem"><strong>Problem.</strong> You want your voice to come out changed: with effects, or written down and spoken again by a cloned voice, with the mood it guesses from your words.</p>
       <span class="code-label bash">bash</span>
-<pre># 1. Start the virtual mic with the snore detector chain
-cargo run --bin ai_virtual_mic --features audio-io -- \
-    --mode transform \
-    --effects snore_detector,voice_anonymizer
-
-# 2. Point your chat client at the virtual device
-cargo run --bin ai_gui --features "gui,audio-io" -- \
-    --audio-input ai_virtual_mic</pre>
+<pre># Opens a window: choose there the mode, the effects and the output device.
+# To use it in a meeting you need a virtual cable already installed, such as VB-Cable.
+cargo run --bin ai_virtual_mic --features audio-io</pre>
     </div>
   </div>
 </section>
@@ -478,11 +465,11 @@ cargo run --bin ai_gui --features "gui,audio-io" -- \
       </div>
       <p class="problem"><strong>Problem.</strong> You just cloned the repo on a new laptop and want the assistant to detect your environment, available providers, and GPU, then recommend a starter config.</p>
       <span class="code-label bash">bash</span>
-<pre># 1. Interactive butler advisor
+<pre># 1. What it finds on this machine, and what it advises
 cargo run --bin ai_cli --features full -- butler
 
-# 2. Apply the recommendations via the terminal setup wizard
-cargo run --bin ai_setup --features full</pre>
+# 2. Write a starter config (it asks you again: it does not read the step above)
+cargo run --bin ai_setup --features full -- init</pre>
     </div>
   </div>
 </section>
@@ -494,21 +481,21 @@ cargo run --bin ai_setup --features full</pre>
       <span class="usecase-number">8</span>
       <h3>MCP server as a Claude Desktop backend</h3>
       <div class="meta">
-        <span class="tag bin">ai_assistant_server</span>
+        <span class="tag bin">ai_mcp_server</span>
         <span class="tag feat">full</span>
       </div>
-      <p class="problem"><strong>Problem.</strong> You want Claude Desktop (or any other MCP client) to talk to your local <code>ai_assistant</code> instance &mdash; exposing 49+ MCP tools, RAG, and memory.</p>
+      <p class="problem"><strong>Problem.</strong> You want Claude Desktop (or any other MCP client) to talk to your local <code>ai_assistant</code> instance &mdash; with 22 tools: configuration, tasks, knowledge search and research.</p>
       <span class="code-label bash">bash</span>
-<pre># 1. Launch the MCP endpoint over stdio
-cargo run --bin ai_assistant_server --features full -- \
-    --mcp-transport stdio
+<pre># 1. Build it, and see the tools it offers
+cargo build --release --bin ai_mcp_server --features full
+./target/release/ai_mcp_server --list-tools
 
-# 2. In Claude Desktop, add to claude_desktop_config.json:
+# 2. Add it to claude_desktop_config.json. Claude Desktop starts it by itself:
 #    {
 #      "mcpServers": {
 #        "ai_assistant": {
-#          "command": "/path/to/target/release/ai_assistant_server",
-#          "args": ["--mcp-transport", "stdio"]
+#          "command": "/path/to/target/release/ai_mcp_server",
+#          "args": []
 #        }
 #      }
 #    }</pre>
@@ -531,7 +518,7 @@ cargo run --bin ai_assistant_server --features full -- \
       <p class="problem">
         <strong>Problem.</strong> You're building a game in Unity, Unreal,
         or Bevy and want non-player characters to drive their dialogue and
-        behavior through an LLM &mdash; with no out-of-process HTTP requests,
+        behavior through an LLM &mdash; without your game making HTTP requests itself,
         no tokio runtime in the engine, and a native C ABI the game engine
         can consume directly.
       </p>
@@ -572,8 +559,7 @@ int main(void) {
       <div class="info-box">
         <strong>Required features.</strong> <code>ffi</code> (minimum, zero-dep).
         Add <code>rag</code> to auto-build RAG context from an indexed world-lore
-        corpus. Add <code>full</code> to unlock every provider and tool the
-        library supports.
+        corpus. Add <code>full</code> for the rest of the providers and tools.
       </div>
       <div class="info-box success">
         <strong>Security.</strong>
@@ -585,10 +571,7 @@ int main(void) {
           <li>Strings from <code>ai_assistant_send_message</code> must be freed via
               <code>ai_assistant_free_string</code>, <strong>not</strong>
               <code>free(3)</code>.</li>
-          <li>Build with <code>--profile release-fast</code>, not <code>release</code>
-              &mdash; the default <code>release</code> profile uses
-              <code>panic = "abort"</code> and makes <code>catch_unwind</code> a
-              no-op. <code>build.rs</code> warns when it detects the dangerous combo.</li>
+          <li>Do not build with <code>release-protected</code>: it aborts on a panic, and that closes the game. <code>release</code> and <code>release-fast</code> are fine.</li>
         </ul>
       </div>
       <p style="font-size:0.85rem; color:var(--text-dim);">
@@ -609,20 +592,20 @@ int main(void) {
       <h3>Verified AI responses with anti-hallucination pipeline</h3>
       <div class="meta">
         <span class="tag bin">ai_cli</span>
-        <span class="tag bin">ai_assistant_server</span>
         <span class="tag feat">full</span>
       </div>
-      <p class="problem"><strong>Problem.</strong> You need factually grounded LLM responses for medical, legal, or other critical applications &mdash; where hallucinated claims can cause real harm.</p>
-      <p>The verification pipeline decomposes every response into atomic claims, scores each one for groundedness against source material, and applies a configurable strategy. Seven strategies are available (e.g. <code>verify-mark</code>, <code>reject</code>, <code>highlight</code>) so you can tune the trade-off between coverage and strictness. Quality gates powered by the <code>eval</code> feature let you set hard thresholds on faithfulness scores.</p>
+      <p class="problem"><strong>Problem.</strong> You want to compare what a model says with a document you trust, and see which statements have no support in it. It helps you review; it does not replace a professional.</p>
+      <p><code>ai_cli verify</code> splits the response into claims, looks for their support in the file given with <code>--knowledge</code>, and applies a strategy to the ones without it: <code>omit</code>, <code>mark</code>, <code>warn</code>, <code>footnote</code>, <code>verify-mark</code>, <code>verify-omit</code> or <code>ask</code>. Without a file there is nothing to compare with, and it only looks at how sure the text sounds. Quality gates powered by the <code>eval</code> feature let you set hard thresholds on faithfulness scores.</p>
       <span class="code-label bash">bash</span>
-<pre># Verify a medical query with faithfulness scoring + quality gates
+<pre># Compare the answer with a leaflet you have, with faithfulness scoring + quality gates
 cargo run --bin ai_cli --features full -- \
     verify "What are the side effects of ibuprofen?" \
+    --knowledge leaflet.md \
     --strategy verify-mark \
     --faithfulness \
-    --quality-gates</pre>
+    --quality-gates --exit-code-on-fail</pre>
       <div class="info-box success">
-        <strong>Features.</strong> Requires <code>full</code> (includes <code>eval</code> for quality gates). The <code>--faithfulness</code> flag enables per-claim groundedness scoring. The <code>--strategy verify-mark</code> flag annotates each claim inline with its verification status.
+        <strong>Features.</strong> Requires <code>full</code> (includes <code>eval</code> for quality gates). The <code>--faithfulness</code> flag enables per-claim groundedness scoring. <code>--cove</code> asks the model about each claim. <code>--strategy</code> says what to do with the ones without support: here, mark them.
       </div>
     </div>
   </div>
@@ -639,7 +622,7 @@ cargo run --bin ai_cli --features full -- \
         <span class="tag feat">full</span>
         <span class="tag feat">research</span>
       </div>
-      <p class="problem"><strong>Problem.</strong> You need to search academic databases, generate a structured literature review, and export citations in BibTeX format &mdash; without manually combing through ArXiv, Google Scholar, and PubMed.</p>
+      <p class="problem"><strong>Problem.</strong> You need to search academic databases, generate a structured literature review, and export citations in BibTeX format &mdash; from arXiv, Semantic Scholar, PubMed, OpenAlex and Crossref.</p>
       <span class="code-label bash">bash</span>
 <pre># 1. Search across the five academic providers
 cargo run --bin ai_cli --features "full" -- \

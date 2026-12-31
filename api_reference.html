@@ -281,7 +281,7 @@ footer {
   <div class="container">
     <h1>API Reference</h1>
     <p class="tagline">
-      Complete HTTP API documentation for the ai_assistant embedded server.
+      HTTP API of the ai_assistant embedded server.
       OpenAI-compatible endpoints, SSE streaming, WebSocket, and Prometheus metrics.
     </p>
     <div class="base-url">Base URL: http://localhost:8090</div>
@@ -305,6 +305,7 @@ footer {
       <a href="#ep-metrics"><code>GET /metrics</code></a>
       <a href="#ep-hardware"><code>GET /hardware</code></a>
       <a href="#ep-benchmarks"><code>GET /benchmarks</code></a>
+      <a href="#ep-benchmark-name"><code>GET /benchmarks/{name}</code></a>
       <a href="#ep-recommend-model"><code>POST /recommend-model</code></a>
       <a href="#ep-sessions"><code>GET /sessions</code></a>
       <a href="#ep-session-id"><code>GET /sessions/{id}</code></a>
@@ -316,6 +317,7 @@ footer {
       <a href="#ollama"><code>GET /api/tags</code></a>
       <a href="#ep-ollama-chat"><code>POST /api/chat</code></a>
       <a href="#ep-ollama-generate"><code>POST /api/generate</code></a>
+      <a href="#conversations">Conversations and Models</a>
       <a href="#enrichment">Enrichment Pipeline</a>
       <a href="#rate-limiting">Rate Limiting</a>
       <a href="#cors">CORS</a>
@@ -352,7 +354,7 @@ footer {
     </p>
     <span class="code-label json">JSON</span>
     <pre>{
-  "error": "Authentication required"
+  "error": "Unauthorized"
 }</pre>
 
     <div class="info-box">
@@ -372,7 +374,7 @@ footer {
     <table class="api-table">
       <thead><tr><th>Header</th><th>Description</th><th>Required</th></tr></thead>
       <tbody>
-        <tr><td>Content-Type</td><td>Must be <code>application/json</code> for POST</td><td>Yes (POST)</td></tr>
+        <tr><td>Content-Type</td><td><code>application/json</code> for POST; the server does not check it</td><td>Recommended</td></tr>
         <tr><td>Authorization</td><td>Bearer token authentication</td><td>When auth enabled</td></tr>
         <tr><td>X-API-Key</td><td>API key authentication</td><td>When auth enabled</td></tr>
         <tr><td>X-Request-Id</td><td>Correlation ID (reused if provided, generated otherwise)</td><td>No</td></tr>
@@ -387,7 +389,8 @@ footer {
       <thead><tr><th>Header</th><th>Description</th></tr></thead>
       <tbody>
         <tr><td>Content-Type</td><td><code>application/json</code> for most endpoints</td></tr>
-        <tr><td>X-Request-Id</td><td>32-character hex correlation ID</td></tr>
+        <tr><td>X-Request-Id</td><td>Correlation ID: yours if you sent one, 32 hexadecimal characters otherwise. Not on the axum server</td></tr>
+        <tr><td>x-trace-id</td><td>On the axum server with <code>distributed-network</code>: the trace of the request, which <code>GET /v1/logs/traces/{trace_id}</code> returns</td></tr>
         <tr><td>Access-Control-Allow-Origin</td><td>CORS origin (configurable)</td></tr>
         <tr><td>Content-Encoding</td><td><code>gzip</code> when response is compressed</td></tr>
         <tr><td>Retry-After</td><td>Seconds to wait (on <span class="status-code status-4xx">429</span> responses)</td></tr>
@@ -402,47 +405,47 @@ footer {
   <div class="container">
     <h2 class="section-title">Error Format</h2>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 12px;">
-      All errors return a structured JSON body:
+      An error is a JSON object with one text:
     </p>
     <span class="code-label json">JSON</span>
-    <pre>{
-  "error_code": "INVALID_JSON",
-  "message": "Failed to parse request body",
-  "details": "expected ',' or '}' at line 3 column 1",
-  "retry_after_secs": null
-}</pre>
+    <pre>{ "error": "Invalid JSON in request body: expected `,` or `}` at line 3 column 1" }</pre>
+    <p style="font-size: 0.88rem; color: var(--text-dim); margin: 12px 0;">
+      The <code>/v1/</code> endpoints use the shape of OpenAI:
+    </p>
+    <span class="code-label json">JSON</span>
+    <pre>{ "error": { "message": "...", "type": "invalid_request_error", "code": "..." } }</pre>
 
     <div style="overflow-x: auto; margin-top: 16px;">
     <table class="api-table">
-      <thead><tr><th>Code</th><th>HTTP Status</th><th>Description</th></tr></thead>
+      <thead><tr><th>HTTP Status</th><th>When</th></tr></thead>
       <tbody>
-        <tr><td>INVALID_JSON</td><td><span class="status-code status-4xx">400</span></td><td>Malformed JSON in request body</td></tr>
-        <tr><td>AUTH_FAILED</td><td><span class="status-code status-4xx">401</span></td><td>Missing or invalid authentication</td></tr>
-        <tr><td>RATE_LIMITED</td><td><span class="status-code status-4xx">429</span></td><td>Too many requests; check <code>Retry-After</code></td></tr>
-        <tr><td>VALIDATION_ERROR</td><td><span class="status-code status-4xx">422</span></td><td>Request validation failed (message too long, etc.)</td></tr>
-        <tr><td>MODEL_ERROR</td><td><span class="status-code status-5xx">500</span></td><td>LLM provider returned an error</td></tr>
-        <tr><td>INTERNAL_ERROR</td><td><span class="status-code status-5xx">500</span></td><td>Unexpected server error</td></tr>
-        <tr><td>NOT_FOUND</td><td><span class="status-code status-4xx">404</span></td><td>Unknown endpoint</td></tr>
+        <tr><td><span class="status-code status-4xx">400</span></td><td>The body is not the expected JSON, or an input guard refused the message</td></tr>
+        <tr><td><span class="status-code status-4xx">401</span></td><td>Missing or wrong credentials</td></tr>
+        <tr><td><span class="status-code status-4xx">403</span></td><td>The page's origin is not in <code>allowed_origins</code> (WebSocket)</td></tr>
+        <tr><td><span class="status-code status-4xx">404</span></td><td>Unknown path or session</td></tr>
+        <tr><td><span class="status-code status-4xx">422</span></td><td>The message is longer than allowed</td></tr>
+        <tr><td><span class="status-code status-4xx">429</span></td><td>Too many requests; see <code>Retry-After</code></td></tr>
+        <tr><td><span class="status-code status-5xx">500</span></td><td>The model's server failed, or something unexpected did</td></tr>
+        <tr><td><span class="status-code status-5xx">504</span></td><td>The model did not answer in time</td></tr>
       </tbody>
     </table>
     </div>
 
     <h3 style="color: var(--text-bright); font-size: 1rem; margin: 24px 0 12px;">Internal Error Taxonomy (<code>error_taxonomy::ErrorCode</code>)</h3>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 12px;">
-      The HTTP <code>error_code</code> above is the wire-level taxonomy. Internally, every Rust error type that
-      crosses a public boundary implements the <code>ErrorCode</code> trait, exposing a stable fine-grained code
+      This is for programs that use the crate, not for the HTTP responses above. The main error types
+      implement the <code>ErrorCode</code> trait, exposing a stable fine-grained code
       (e.g. <code>PROVIDER_RATE_LIMITED</code>, <code>ANTHROPIC_API</code>,
       <code>RESILIENT_ALL_PROVIDERS_FAILED</code>), structured fields as
       <code>(&amp;'static str, String)</code> pairs (e.g. <code>("status_code", "429")</code>,
-      <code>("retry_after_ms", "2000")</code>), and an optional category. Localized templates live in
-      <code>errors/en.json</code> and <code>errors/es.json</code> (83 codes each at V116) with <code>{field}</code>
+      <code>("retry_after_ms", "2000")</code>). Localized templates live in
+      <code>errors/en.json</code> and <code>errors/es.json</code> (185 codes each) with <code>{field}</code>
       placeholders substituted at format time.
     </p>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 12px;">
-      <code>StructuredError::from_err</code> collapses any <code>ErrorCode</code> implementor into a serializable
-      <code>{ code, fields, category? }</code> shape — the same shape consumed by JSON logs, the i18n resolver,
-      and OTel span attributes (<code>error.code</code>, <code>error.fields.*</code>). At V116, 16 types
-      implement the trait: the <code>AiError</code> umbrella + 8 sub-types
+      <code>StructuredError::from_err</code> turns any of them into a serializable
+      <code>{ code, message, fields, source_chain }</code>, ready for a JSON log or for the translated text. Among the
+      types that implement the trait: the <code>AiError</code> umbrella + 8 sub-types
       (<code>ConfigError</code>, <code>ProviderError</code>, <code>RagError</code>, <code>NetworkError</code>,
       <code>ValidationError</code>, <code>ResourceLimitError</code>, <code>IoError</code>,
       <code>SerializationError</code>), the RAG / embeddings subsystem types
@@ -472,7 +475,7 @@ footer {
       <span class="code-label json">JSON</span>
       <pre>{
   "status": "ok",
-  "version": "0.1.0",
+  "version": "0.2.640",
   "model": "llama3.2",
   "provider": "Ollama",
   "uptime_secs": 3600,
@@ -501,12 +504,12 @@ footer {
         <span class="method method-get">GET</span>
         <span class="endpoint-path">/models</span>
       </div>
-      <p>List available LLM models and current selection.</p>
+      <p>The models of the local servers. Empty until they have been asked; cloud models are not listed.</p>
       <h4>Response <span class="status-code status-2xx">200 OK</span></h4>
       <span class="code-label json">JSON</span>
       <pre>[
-  { "id": "llama3.2", "provider": "Ollama", "selected": true },
-  { "id": "gpt-4", "provider": "OpenAI", "selected": false }
+  { "name": "llama3.2:latest", "provider": "Ollama", "size": "2.0 GB" },
+  { "name": "qwen2.5:7b", "provider": "Ollama", "size": "4.7 GB" }
 ]</pre>
     </div>
 
@@ -516,12 +519,12 @@ footer {
         <span class="method method-post">POST</span>
         <span class="endpoint-path">/chat</span>
       </div>
-      <p>Send a message to the AI assistant (non-streaming). Returns the complete response.</p>
+      <p>Send a message to the AI assistant (non-streaming). Returns the complete response. There is one conversation, shared by everyone who calls the server.</p>
       <h4>Request Body</h4>
       <span class="code-label json">JSON</span>
       <pre>{
   "message": "What is Rust?",
-  "system_prompt": "You are a helpful assistant.",
+  "system_prompt": "Answer in one sentence.",
   "knowledge_context": "Optional RAG context to include."
 }</pre>
       <div style="overflow-x: auto;">
@@ -529,7 +532,7 @@ footer {
         <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
         <tbody>
           <tr><td>message</td><td>string</td><td>Yes</td><td>The user message</td></tr>
-          <tr><td>system_prompt</td><td>string</td><td>No</td><td>System prompt override</td></tr>
+          <tr><td>system_prompt</td><td>string</td><td>No</td><td>Extra instructions for this message, after the ones the server has</td></tr>
           <tr><td>knowledge_context</td><td>string</td><td>No</td><td>Additional RAG context</td></tr>
         </tbody>
       </table>
@@ -540,6 +543,7 @@ footer {
   "content": "Rust is a systems programming language...",
   "model": "llama3.2"
 }</pre>
+      <p>Errors: <span class="status-code status-4xx">400</span> body, <span class="status-code status-4xx">422</span> message too long, <span class="status-code status-5xx">500</span> the model's server failed, <span class="status-code status-5xx">504</span> it did not answer in time.</p>
     </div>
 
     <!-- POST /chat/stream -->
@@ -560,7 +564,7 @@ data: {"token":" are"}
 data: {"token":" you?"}
 
 data: [DONE]</pre>
-      <p>Each SSE event contains a JSON object with a <code>token</code> field. The stream ends with <code>data: [DONE]</code>.</p>
+      <p>Each SSE event contains a JSON object with a <code>token</code> field. The stream ends with <code>data: [DONE]</code>; if it fails half way, the last event is <code>data: {"error": "..."}</code> and there is no <code>[DONE]</code>.</p>
     </div>
 
     <!-- GET /config -->
@@ -573,10 +577,12 @@ data: [DONE]</pre>
       <h4>Response <span class="status-code status-2xx">200 OK</span></h4>
       <span class="code-label json">JSON</span>
       <pre>{
-  "provider": "ollama",
-  "model": "llama3.2",
+  "provider": "Ollama",
+  "selected_model": "llama3.2",
+  "base_url": "http://localhost:11434",
   "temperature": 0.7,
-  "max_history": 20
+  "max_history_messages": 20,
+  "has_api_key": false
 }</pre>
     </div>
 
@@ -586,13 +592,12 @@ data: [DONE]</pre>
         <span class="method method-post">POST</span>
         <span class="endpoint-path">/config</span>
       </div>
-      <p>Update the assistant configuration at runtime. Supports hot-reload of model, temperature, and provider.</p>
+      <p>Change the model and the temperature (0.0&ndash;5.0) while it runs. The provider cannot be changed here.</p>
       <h4>Request Body</h4>
       <span class="code-label json">JSON</span>
       <pre>{
   "model": "llama3.2",
-  "temperature": 0.5,
-  "provider": "ollama"
+  "temperature": 0.5
 }</pre>
       <h4>Response <span class="status-code status-2xx">200 OK</span></h4>
       <span class="code-label json">JSON</span>
@@ -605,7 +610,7 @@ data: [DONE]</pre>
         <span class="method method-get">GET</span>
         <span class="endpoint-path">/metrics</span>
       </div>
-      <p>Prometheus-format metrics endpoint. Scrape with Prometheus, Grafana, or any compatible tool.</p>
+      <p>Prometheus-format metrics endpoint. Scrape it with Prometheus or any compatible tool.</p>
       <h4>Response <span class="status-code status-2xx">200 OK</span> &mdash; <code>text/plain</code></h4>
       <span class="code-label text">Prometheus</span>
       <pre># HELP ai_server_requests_total Total number of HTTP requests.
@@ -630,7 +635,14 @@ ai_server_request_duration_seconds_total 45.123456</pre>
       <p>CPU, RAM and GPU as detected on the host. Probed once and cached, so repeated calls are cheap and report the same thing.</p>
       <h4>Response <span class="status-code status-2xx">200 OK</span></h4>
       <span class="code-label json">JSON</span>
-      <pre>{ "cpu_cores": 16, "ram_gb": 32, "gpus": [ { "name": "NVIDIA RTX 4080 SUPER", "vram_gb": 16 } ] }</pre>
+      <pre>{
+  "source": "...",
+  "cpu": { "vendor": "...", "brand": "...", "physical_cores": 8, "logical_cores": 16, "base_freq_mhz": null, "features": { } },
+  "ram": { "total_bytes": 34359738368, "free_bytes": 12884901888 },
+  "gpus": [ { "vendor": "...", "name": "...", "vram_bytes": 17179869184, "vram_free_bytes": null,
+              "compute_capability": "8.9", "driver_version": null, "backend_support": ["cuda"] } ],
+  "os": { "family": "windows", "name": "...", "version": "...", "kernel": "...", "arch": "x86_64" }
+}</pre>
     </div>
 
     <!-- GET /benchmarks -->
@@ -642,7 +654,22 @@ ai_server_request_duration_seconds_total 45.123456</pre>
       <p>The benchmark catalogue this build knows about.</p>
       <h4>Response <span class="status-code status-2xx">200 OK</span></h4>
       <span class="code-label json">JSON</span>
-      <pre>{ "total": 7, "benchmarks": [ { "id": "truthfulqa", "name": "TruthfulQA" } ] }</pre>
+      <pre>{
+  "total": 5,
+  "benchmarks": [
+    { "name": "truthfulqa", "description": "...", "license": "...", "citation": "...",
+      "sample_type": "...", "requires_opt_in": false, "download_urls": ["..."] }
+  ]
+}</pre>
+    </div>
+
+    <!-- GET /benchmarks/{name} -->
+    <div class="endpoint" id="ep-benchmark-name">
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/benchmarks/{name}</span>
+      </div>
+      <p>One of them, by its name. <span class="status-code status-4xx">404</span> if there is none with that name.</p>
     </div>
 
     <!-- POST /recommend-model -->
@@ -653,13 +680,14 @@ ai_server_request_duration_seconds_total 45.123456</pre>
       </div>
       <p>Rank models against this machine's hardware and a set of constraints.</p>
       <div class="info-box warning">
-        <strong>Only present when built with the <code>model-recommender</code> feature.</strong> Without it the route answers <code>404</code> like any unknown path &mdash; worth knowing before you build a client around it.
+        <strong>Only present when built with the <code>model-recommender</code> feature</strong> (the default build has it). Without it the route answers <code>404</code> like any unknown path &mdash; worth knowing before you build a client around it.
       </div>
       <h4>Request &mdash; both fields optional</h4>
       <span class="code-label json">JSON</span>
-      <pre>{ "request": { "task": "coding", "max_vram_gb": 16 }, "registry_path": "./models.dev.json" }</pre>
+      <pre>{ "request": { "task": "coding", "max_size_bytes": 17179869184 }, "registry": { "models": [], "families": [] } }</pre>
+      <p><code>registry</code> is a models.dev registry, sent whole. <code>registry_path</code> was accepted before 0.2.640 and is now an error: a client could use it to ask which files the server has.</p>
       <h4>Response <span class="status-code status-2xx">200 OK</span></h4>
-      <p>The ranked recommendations, or <code>404</code> if the feature is absent.</p>
+      <p>The ranked recommendations, <code>400</code> if the body is not valid, <code>422</code> if nothing can be recommended with those limits, or <code>404</code> if the feature is absent.</p>
     </div>
 
     <!-- GET /sessions -->
@@ -671,10 +699,10 @@ ai_server_request_duration_seconds_total 45.123456</pre>
       <p>List all stored conversation sessions.</p>
       <h4>Response <span class="status-code status-2xx">200 OK</span></h4>
       <span class="code-label json">JSON</span>
-      <pre>{
-  "sessions": ["default", "session-abc", "session-xyz"],
-  "count": 3
-}</pre>
+      <pre>[
+  { "id": "session-abc", "messages": 15 },
+  { "id": "session-xyz", "messages": 4 }
+]</pre>
     </div>
 
     <!-- GET /sessions/{id} -->
@@ -683,13 +711,13 @@ ai_server_request_duration_seconds_total 45.123456</pre>
         <span class="method method-get">GET</span>
         <span class="endpoint-path">/sessions/{id}</span>
       </div>
-      <p>Get details of a specific session.</p>
+      <p>The messages of a session.</p>
       <h4>Response <span class="status-code status-2xx">200 OK</span></h4>
       <span class="code-label json">JSON</span>
-      <pre>{
-  "session_id": "session-abc",
-  "message_count": 15
-}</pre>
+      <pre>[
+  { "role": "user", "content": "What is Rust?" },
+  { "role": "assistant", "content": "Rust is..." }
+]</pre>
       <p>Returns <span class="status-code status-4xx">404</span> if session not found.</p>
     </div>
 
@@ -702,7 +730,7 @@ ai_server_request_duration_seconds_total 45.123456</pre>
       <p>Delete a specific conversation session.</p>
       <h4>Response <span class="status-code status-2xx">200 OK</span></h4>
       <span class="code-label json">JSON</span>
-      <pre>{ "deleted": "session-abc" }</pre>
+      <pre>{ "deleted": true }</pre>
       <p>Returns <span class="status-code status-4xx">404</span> if session not found.</p>
     </div>
 
@@ -725,7 +753,8 @@ ai_server_request_duration_seconds_total 45.123456</pre>
   <div class="container">
     <h2 class="section-title">OpenAI-Compatible Endpoints</h2>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 20px;">
-      Drop-in compatible with Open WebUI, LangChain, LiteLLM, Cursor, and any tool that speaks the OpenAI API format.
+      For clients that speak the basic chat format of OpenAI. The server answers the last user message with its own
+      model, temperature and conversation: tool calls and the other parameters of the request are not used.
     </p>
 
     <!-- POST /v1/chat/completions -->
@@ -734,7 +763,7 @@ ai_server_request_duration_seconds_total 45.123456</pre>
         <span class="method method-post">POST</span>
         <span class="endpoint-path">/v1/chat/completions</span>
       </div>
-      <p>OpenAI-compatible chat completion. Supports both streaming and non-streaming modes.</p>
+      <p>OpenAI-compatible chat completion. With <code>stream: true</code> the pieces are sent once the whole answer is ready.</p>
       <h4>Request Body</h4>
       <span class="code-label json">JSON</span>
       <pre>{
@@ -751,10 +780,10 @@ ai_server_request_duration_seconds_total 45.123456</pre>
       <table class="api-table">
         <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td>model</td><td>string</td><td>No</td><td>Model name (uses server default if omitted)</td></tr>
+          <tr><td>model</td><td>string</td><td>No</td><td>Echoed back; the server always uses the model it is configured with</td></tr>
           <tr><td>messages</td><td>array</td><td>Yes</td><td>Array of <code>{role, content}</code> message objects</td></tr>
-          <tr><td>temperature</td><td>float</td><td>No</td><td>Generation temperature (0.0&ndash;2.0)</td></tr>
-          <tr><td>max_tokens</td><td>integer</td><td>No</td><td>Maximum tokens to generate</td></tr>
+          <tr><td>temperature</td><td>float</td><td>No</td><td>Accepted and not used</td></tr>
+          <tr><td>max_tokens</td><td>integer</td><td>No</td><td>Accepted and not used</td></tr>
           <tr><td>stream</td><td>boolean</td><td>No</td><td>Enable SSE streaming (default: false)</td></tr>
         </tbody>
       </table>
@@ -785,6 +814,8 @@ ai_server_request_duration_seconds_total 45.123456</pre>
 
 data: {"id":"chatcmpl-abc123","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"content":"Rust"},"finish_reason":null}]}
 
+data: {"id":"chatcmpl-abc123","object":"chat.completion.chunk","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
 data: [DONE]</pre>
     </div>
 
@@ -794,14 +825,13 @@ data: [DONE]</pre>
         <span class="method method-get">GET</span>
         <span class="endpoint-path">/v1/models</span>
       </div>
-      <p>List available models in OpenAI format.</p>
+      <p>The models of the local servers, in the format of OpenAI.</p>
       <h4>Response <span class="status-code status-2xx">200 OK</span></h4>
       <span class="code-label json">JSON</span>
       <pre>{
   "object": "list",
   "data": [
-    {"id": "llama3.2", "object": "model", "created": 1709654400, "owned_by": "ollama"},
-    {"id": "gpt-4", "object": "model", "created": 1709654400, "owned_by": "openai"}
+    {"id": "llama3.2", "object": "model", "created": 0, "owned_by": "ollama"}
   ]
 }</pre>
     </div>
@@ -852,9 +882,7 @@ data: [DONE]</pre>
       "name": "llama3:latest",
       "model": "llama3:latest",
       "modified_at": "2026-09-05T12:00:00Z",
-      "size": 4661211808,
-      "digest": "",
-      "details": {"family": "llama", "parameter_size": "8B", "quantization_level": "Q4_K_M"}
+      "size": 4661211808
     }
   ]
 }</pre>
@@ -906,13 +934,14 @@ data: [DONE]</pre>
         </tbody>
       </table>
       </div>
-      <h4>Response <span class="status-code status-2xx">200 OK</span> <code>application/x-ndjson</code></h4>
+      <h4>Response <span class="status-code status-2xx">200 OK</span></h4>
       <span class="code-label json">JSON</span>
       <pre>{"model":"llama3","created_at":"2026-09-05T12:00:00Z","message":{"role":"assistant","content":"Rust is..."},"done":true,"done_reason":"stop"}</pre>
       <h4>Errors</h4>
       <ul style="font-size: 0.84rem; color: var(--text-dim);">
         <li><span class="status-code status-4xx">400</span> Body could not be parsed, or <code>messages</code> contains no <code>user</code> turn</li>
         <li><span class="status-code status-4xx">422</span> A message exceeds the configured maximum length</li>
+        <li><span class="status-code status-5xx">500</span> The model's server failed</li>
         <li><span class="status-code status-5xx">504</span> Generation timed out</li>
       </ul>
     </div>
@@ -933,13 +962,14 @@ data: [DONE]</pre>
   "system": "You are a helpful assistant.",
   "stream": false
 }</pre>
-      <h4>Response <span class="status-code status-2xx">200 OK</span> <code>application/x-ndjson</code></h4>
+      <h4>Response <span class="status-code status-2xx">200 OK</span></h4>
       <span class="code-label json">JSON</span>
       <pre>{"model":"llama3","created_at":"2026-09-05T12:00:00Z","response":"Rust is...","done":true,"done_reason":"stop"}</pre>
       <h4>Errors</h4>
       <ul style="font-size: 0.84rem; color: var(--text-dim);">
         <li><span class="status-code status-4xx">400</span> Body could not be parsed, or <code>prompt</code> is missing</li>
         <li><span class="status-code status-4xx">422</span> The prompt exceeds the configured maximum length</li>
+        <li><span class="status-code status-5xx">500</span> The model's server failed</li>
         <li><span class="status-code status-5xx">504</span> Generation timed out</li>
       </ul>
       <h4>Pointing an existing tool at this server</h4>
@@ -953,6 +983,26 @@ curl -X POST http://localhost:8090/api/generate \
   </div>
 </section>
 
+<!-- ════════════════════════ AXUM ═══════════════════════ -->
+<section id="axum">
+  <div class="container">
+    <h2 class="section-title">Only on the axum server</h2>
+    <div style="overflow-x: auto;">
+    <table class="api-table">
+      <thead><tr><th>Route</th><th>Feature</th><th>What it answers</th></tr></thead>
+      <tbody>
+        <tr><td>GET /v1/logs/traces</td><td>distributed-network</td><td>The last 100 traces, kept in memory: method, route, status and time of each request, never its content</td></tr>
+        <tr><td>GET /v1/logs/traces/{trace_id}</td><td>distributed-network</td><td>One trace, as <code>json</code>, <code>text</code> or <code>csv</code>. In a cluster it is asked to every node, and <code>x-trace-silent-peers</code> says how many did not give their part</td></tr>
+        <tr><td>GET /health/ready</td><td>server-cluster</td><td><span class="status-code status-2xx">200</span> if the node takes requests, <span class="status-code status-5xx">503</span> with the reason if not</td></tr>
+        <tr><td>GET /health/live</td><td>server-cluster</td><td><span class="status-code status-2xx">200</span> while the process answers</td></tr>
+        <tr><td>GET /debug/cluster</td><td>server-cluster</td><td>Node ID, uptime, peers, ring state and published models</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>The three of <code>server-cluster</code> exist in <code>ai_cluster_node</code>. With authentication on they need a key like the rest, unless they are in <code>exempt_paths</code>. The axum server does not have <code>/hardware</code>, <code>/benchmarks</code>, <code>/recommend-model</code> nor the Ollama-compatible routes.</p>
+  </div>
+</section>
+
 <!-- ════════════════════════ WEBSOCKET ══════════════════ -->
 <section id="websocket">
   <div class="container">
@@ -963,7 +1013,7 @@ curl -X POST http://localhost:8090/api/generate \
         <span class="method method-ws">WS</span>
         <span class="endpoint-path">/ws</span>
       </div>
-      <p>WebSocket chat endpoint (RFC 6455). Supports persistent bidirectional connections for real-time chat.</p>
+      <p>WebSocket chat endpoint (RFC 6455). The connection stays open for several messages. The standard server sends the answer in pieces once it is whole; the axum server sends them as the model writes them.</p>
 
       <h4>Upgrade Request</h4>
       <span class="code-label http">HTTP</span>
@@ -982,10 +1032,11 @@ Sec-WebSocket-Version: 13</pre>
 
       <h4>Server &rarr; Client Frames</h4>
       <span class="code-label json">JSON</span>
-      <pre>{"type": "chunk", "data": "Hello"}
-{"type": "chunk", "data": "! How"}
-{"type": "chunk", "data": " can I help?"}
-{"type": "done"}</pre>
+      <pre>{"type": "chunk", "data": "Hello "}
+{"type": "chunk", "data": "there!"}
+{"type": "done"}   # the axum server adds "model"
+
+{"type": "error", "message": "..."}   # instead, if it fails</pre>
 
       <h4>JavaScript Example</h4>
       <span class="code-label js">JavaScript</span>
@@ -997,34 +1048,48 @@ ws.onopen = () => {
 
 ws.onmessage = (event) => {
   const msg = JSON.parse(event.data);
-  if (msg.type === 'done') return;
+  if (msg.type === 'error') console.error(msg.message);
+  if (msg.type !== 'chunk') return;
   document.getElementById('output').textContent += msg.data;
 };</pre>
     </div>
 
     <div class="info-box">
       <strong>Origin validation:</strong> WebSocket upgrade requests are validated against the configured
-      <code>allowed_origins</code>. Connections from unauthorized origins are rejected before the upgrade completes.
+      <code>allowed_origins</code>. Once you list specific origins, a page from another one gets <code>403</code>. With the default <code>*</code> any origin is accepted, and so is a request that names none.
     </div>
   </div>
 </section>
 
 <!-- ════════════════════════ ENRICHMENT ═════════════════ -->
+<section id="conversations">
+  <div class="container">
+    <h2 class="section-title">Conversations and Models</h2>
+    <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 12px;">
+      The OpenAI-compatible and Ollama routes keep nothing between requests: the conversation is the one in <code>messages</code>, and <code>model</code>, <code>temperature</code> and <code>max_tokens</code> (in Ollama's, <code>options.temperature</code> and <code>options.num_predict</code>) hold for that request. Without <code>model</code> it is the one selected in the server; a name that the backend does not have is the backend's error.
+    </p>
+    <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 12px;">
+      <code>/chat</code>, <code>/chat/stream</code> and <code>/ws</code> are one conversation, the one of the server's assistant, shared by all who write in it. They are for one user.
+    </p>
+  </div>
+</section>
+
 <section id="enrichment">
   <div class="container">
     <h2 class="section-title">Enrichment Pipeline</h2>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 16px;">
-      When enrichment is enabled via <code>ServerConfig.enrichment</code>, both native and OpenAI-compatible
-      endpoints apply a full processing pipeline:
+      With <code>ServerConfig.enrichment</code>, <code>POST /v1/chat/completions</code> goes through these steps.
+      <code>/chat/stream</code> applies the output guards only; <code>/chat</code>, <code>/ws</code> and the Ollama
+      endpoints apply none:
     </p>
 
     <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 16px 0; text-align: center;">
       <div style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; font-weight: 600;">
         <span style="background: var(--surface2); padding: 6px 14px; border-radius: 6px; color: var(--text-bright);">Request</span>
         <span style="color: var(--text-dim);">&rarr;</span>
-        <span style="background: rgba(239,68,68,0.15); padding: 6px 14px; border-radius: 6px; color: var(--red);">Cost Check</span>
-        <span style="color: var(--text-dim);">&rarr;</span>
         <span style="background: rgba(245,158,11,0.15); padding: 6px 14px; border-radius: 6px; color: var(--yellow);">Input Guard</span>
+        <span style="color: var(--text-dim);">&rarr;</span>
+        <span style="background: rgba(239,68,68,0.15); padding: 6px 14px; border-radius: 6px; color: var(--red);">Cost Check</span>
         <span style="color: var(--text-dim);">&rarr;</span>
         <span style="background: rgba(59,130,246,0.15); padding: 6px 14px; border-radius: 6px; color: var(--accent);">RAG Context</span>
         <span style="color: var(--text-dim);">&rarr;</span>
@@ -1043,7 +1108,7 @@ ws.onmessage = (event) => {
       <tbody>
         <tr><td>enable_rag</td><td>bool</td><td>false</td><td>Enable RAG context retrieval</td></tr>
         <tr><td>enable_guardrails</td><td>bool</td><td>false</td><td>Enable the guardrail pipeline on input <strong>and</strong> output</td></tr>
-        <tr><td>enable_memory</td><td>bool</td><td>false</td><td>Enable conversation memory</td></tr>
+        <tr><td>enable_memory</td><td>bool</td><td>false</td><td>Not done yet: the server does not start with it on</td></tr>
         <tr><td>block_on_input_violation</td><td>bool</td><td>true</td><td>Return 400 on guardrail violations</td></tr>
         <tr><td>redact_output_pii</td><td>bool</td><td>true</td><td>Mask PII in responses</td></tr>
         <tr><td>block_on_output_violation</td><td>bool</td><td>true</td><td>Withhold a response the output guards blocked, reporting <code>finish_reason: "content_filter"</code>. Streaming routes stop the stream.</td></tr>
@@ -1053,8 +1118,10 @@ ws.onmessage = (event) => {
     </table>
     </div>
 
+    <p>The input guards look at everything the client sends for the model to read except the system text, which is taken as the program's own instructions: if your clients write it, do not let it through. A conversation with a message that they refuse is refused while the message is in it.</p>
+
     <p style="font-size: 0.84rem; color: var(--text-dim); margin-top: 12px;">
-      The enrichment config has 52 configurable fields across 7 sub-configs:
+      Seven groups of options, with the number of fields in each:
       <strong style="color: var(--text-bright);">guardrails</strong> (18),
       <strong style="color: var(--text-bright);">rag</strong> (8),
       <strong style="color: var(--text-bright);">context</strong> (5),
@@ -1062,6 +1129,7 @@ ws.onmessage = (event) => {
       <strong style="color: var(--text-bright);">model_selection</strong> (5),
       <strong style="color: var(--text-bright);">cost</strong> (5),
       <strong style="color: var(--text-bright);">thinking</strong> (7).
+      <strong style="color: var(--text-bright);">context</strong> and <strong style="color: var(--text-bright);">model_selection</strong> have no effect yet.
     </p>
   </div>
 </section>
@@ -1071,17 +1139,13 @@ ws.onmessage = (event) => {
   <div class="container">
     <h2 class="section-title">Rate Limiting</h2>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 16px;">
-      The server tracks requests per time window (global + per-IP). Exceeding the limit returns:
+      Off unless your program turns it on, with <code>ServerConfig::with_rate_limiter</code>: it is not in the configuration file nor in the options of the binary. It counts requests per minute, in total and per address. Past the limit:
     </p>
     <span class="code-label json">429 Too Many Requests</span>
-    <pre>{
-  "error_code": "RATE_LIMITED",
-  "message": "Rate limit exceeded",
-  "retry_after_secs": 30
-}</pre>
+    <pre>{ "error": "Too Many Requests" }</pre>
     <p style="font-size: 0.86rem; color: var(--text-dim); margin-top: 8px;">
       The <code>Retry-After</code> header indicates seconds to wait before retrying.
-      Per-IP limits are automatically calculated as <code>global_rpm / 4</code> (minimum 10).
+      The limit per address is calculated as <code>global_rpm / 4</code> (minimum 10).
     </p>
   </div>
 </section>
@@ -1091,7 +1155,7 @@ ws.onmessage = (event) => {
   <div class="container">
     <h2 class="section-title">CORS</h2>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 12px;">
-      The server handles CORS preflight (<code>OPTIONS</code>) requests automatically based on <code>CorsConfig</code>.
+      The server handles CORS preflight (<code>OPTIONS</code>) requests based on <code>CorsConfig</code>. They need no key: a browser asks before it sends it.
     </p>
     <span class="code-label bash">bash</span>
     <pre># Preflight request
@@ -1118,10 +1182,10 @@ curl -X OPTIONS \
   <div class="container">
     <h2 class="section-title">API Versioning</h2>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 16px;">
-      All endpoints are available under both root (<code>/</code>) and versioned (<code>/api/v1/</code>) paths:
+      The endpoints are available under both root (<code>/</code>) and versioned (<code>/api/v1/</code>) paths:
     </p>
     <div class="info-box warning">
-      <strong>One exception:</strong> the three <a href="#ollama">Ollama-compatible endpoints</a>
+      <strong>Two exceptions:</strong> <code>/api/v1/models</code> answers in the format of OpenAI, like <code>/v1/models</code>, and not in that of <code>/models</code>; and the three <a href="#ollama">Ollama-compatible endpoints</a>
       (<code>/api/tags</code>, <code>/api/chat</code>, <code>/api/generate</code>) are served
       <em>only</em> at their literal paths, with no <code>/api/v1/</code> alias &mdash; the tools they
       exist for look for the exact Ollama path.
@@ -1131,7 +1195,6 @@ curl -X OPTIONS \
       <thead><tr><th>Root Path</th><th>Versioned Path</th></tr></thead>
       <tbody>
         <tr><td>/health</td><td>/api/v1/health</td></tr>
-        <tr><td>/models</td><td>/api/v1/models</td></tr>
         <tr><td>/chat</td><td>/api/v1/chat</td></tr>
         <tr><td>/chat/stream</td><td>/api/v1/chat/stream</td></tr>
         <tr><td>/config</td><td>/api/v1/config</td></tr>
@@ -1215,8 +1278,10 @@ for line in resp.iter_lines():
         text = line.decode()
         if text.startswith("data: ") and text != "data: [DONE]":
             import json
-            token = json.loads(text[6:])["token"]
-            print(token, end="", flush=True)
+            event = json.loads(text[6:])
+            if "error" in event:
+                raise RuntimeError(event["error"])
+            print(event["token"], end="", flush=True)
 
 # OpenAI-compatible (works with openai library)
 from openai import OpenAI
@@ -1259,8 +1324,9 @@ while (true) {
   const text = decoder.decode(value);
   for (const line of text.split('\n')) {
     if (line.startsWith('data: ') &amp;&amp; line !== 'data: [DONE]') {
-      const { token } = JSON.parse(line.slice(6));
-      process.stdout.write(token);
+      const event = JSON.parse(line.slice(6));
+      if (event.error) throw new Error(event.error);
+      process.stdout.write(event.token);
     }
   }
 }
@@ -1270,7 +1336,7 @@ const ws = new WebSocket('ws://localhost:8090/ws');
 ws.onopen = () => ws.send(JSON.stringify({ message: 'Hello!' }));
 ws.onmessage = (e) => {
   const msg = JSON.parse(e.data);
-  if (msg.type !== 'done') console.log(msg.data);
+  if (msg.type === 'chunk') console.log(msg.data);
 };</pre>
     </div>
   </div>

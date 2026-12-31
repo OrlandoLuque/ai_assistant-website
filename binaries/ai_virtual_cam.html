@@ -10,7 +10,7 @@
 <body>
 <main class="page">
   <nav class="crumbs"><a href="../index.html">ai_assistant</a> &rsaquo; <a href="../binaries.html">Binaries</a> &rsaquo; <code>ai_virtual_cam</code></nav>
-  <h1>ai_virtual_cam<small>Virtual camera with 19 built-in video effects</small></h1>
+  <h1>ai_virtual_cam<small>Webcam preview with 19 video effects</small></h1>
 
   <dl class="meta">
     <dt>Group</dt><dd>Media</dd>
@@ -19,15 +19,13 @@
   </dl>
 
   <h2>Purpose</h2>
-  <p>Virtual camera output with 19 built-in video effects (blur, edge detect, sepia, cartoon, chromatic aberration, &hellip;). Registers a virtual camera device the OS can expose to any capture client (Teams, Zoom, OBS, browsers).</p>
+  <p>Shows your webcam (or a test pattern) with up to 19 effects in a chain (blur, edge detect, sepia, cartoon, chromatic aberration, &hellip;). It is a preview window: it does not create a virtual camera device yet, so Teams, Zoom or OBS cannot pick it as a camera.</p>
 
   <h2>Build</h2>
   <pre><code>cargo build --release --bin ai_virtual_cam --features video-io</code></pre>
 
   <h2>Usage</h2>
-  <pre><code>ai_virtual_cam --effect blur
-ai_virtual_cam --effect edge-detect --source 0
-ai_virtual_cam --list-effects</code></pre>
+  <pre><code>ai_virtual_cam</code></pre>
 
   <h2>See also</h2>
   <ul>

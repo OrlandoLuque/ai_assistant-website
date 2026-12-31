@@ -10,7 +10,7 @@
 <body>
 <main class="page">
   <nav class="crumbs"><a href="../index.html">ai_assistant</a> &rsaquo; <a href="../binaries.html">Binaries</a> &rsaquo; <code>ai_logs</code></nav>
-  <h1>ai_logs<small>Distributed log aggregator (tail, export)</small></h1>
+  <h1>ai_logs<small>Local trace log viewer (list, show, tail, export)</small></h1>
 
   <dl class="meta">
     <dt>Group</dt><dd>Setup &amp; Ops</dd>
@@ -19,21 +19,22 @@
   </dl>
 
   <h2>Purpose</h2>
-  <p>Collector / aggregator for logs streamed by other binaries in a cluster. Reads from <code>ai_cluster_node</code> peers over the shared distributed-network transport and exposes a local tail or JSON stream.</p>
+  <p>Reads JSONL trace logs from a local folder (<code>./logs</code> by default): lists the traces, shows one, follows new entries and exports them. It collects nothing over the network.</p>
 
   <h2>Build</h2>
   <pre><code>cargo build --release --bin ai_logs --features distributed-network</code></pre>
 
   <h2>Usage</h2>
-  <pre><code>ai_logs tail
-ai_logs tail --node node2 --level warn
-ai_logs export --since 10m --format json &gt; logs.ndjson</code></pre>
+  <pre><code>ai_logs list
+ai_logs show &lt;TRACE_ID&gt; --level warn
+ai_logs tail --source ./logs
+ai_logs export &lt;TRACE_ID&gt; --format csv -o trace.csv</code></pre>
+  <p><code>tail</code> follows every <code>.jsonl</code> file of the folder, also those that appear later. A file that cannot be read, or a line that is not an entry, is told in the error output.</p>
 
   <h2>See also</h2>
   <ul>
     <li><a href="../binaries.html">Binary catalogue</a></li>
     <li><a href="ai_logs_gui.html">ai_logs_gui</a> &mdash; desktop viewer</li>
-    <li><a href="ai_cluster_node.html">ai_cluster_node</a> &mdash; log source</li>
   </ul>
 
   <footer>ai_assistant &mdash; PolyForm Noncommercial 1.0.0</footer>

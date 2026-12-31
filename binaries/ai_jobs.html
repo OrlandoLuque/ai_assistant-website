@@ -23,14 +23,14 @@
   <p>Cron-like daemon that runs declared jobs on a schedule. Two runtime modes:</p>
   <ul>
     <li><strong>delegated</strong> <em>(default)</em> &mdash; shells out to <code>ai_cli</code> or any shell command. Always available.</li>
-    <li><strong>embedded</strong> &mdash; runs an in-process <code>AiAssistant</code> with access to RAG, tools, memory, and session state. Gated behind <code>--features full</code>.</li>
+    <li><strong>embedded</strong> &mdash; runs an in-process <code>AiAssistant</code> that keeps the session between jobs. It has no RAG, tools or memory. Gated behind <code>--features full</code>.</li>
   </ul>
 
   <h2>Build</h2>
   <pre><code># Delegated mode only (minimal)
 cargo build --release --bin ai_jobs --features scheduler
 
-# Embedded mode (adds RAG / tools / memory inside the daemon)
+# Embedded mode (the daemon asks the model itself)
 cargo build --release --bin ai_jobs --features "scheduler,full"</code></pre>
 
   <h2>Usage</h2>
@@ -41,10 +41,11 @@ ai_jobs run       examples/jobs.json</code></pre>
 
   <h2>Security</h2>
   <ul>
-    <li>Per-job <code>timeout_secs</code> (default 60s)</li>
+    <li>Per-job <code>timeout_secs</code> (default 60s): the process is killed; an embedded job is only no longer waited for</li>
     <li><code>MAX_JOBS = 1000</code> hard cap</li>
     <li><code>std::panic::catch_unwind</code> protects the daemon from job panics</li>
-    <li>Unknown providers downgrade to Ollama with a warning</li>
+    <li>A provider that does not exist, or a job of type <code>workflow</code> (there are none to run by name), is an error of <code>validate</code>, and <code>run</code> does not start with that provider</li>
+    <li>A job of type <code>tool</code> runs one of the tools of <code>ai_cli tool list</code> in the folder where <code>ai_jobs</code> started, without a model or network</li>
     <li>API-key env vars are referenced <strong>by name</strong> &mdash; never logged</li>
   </ul>
 

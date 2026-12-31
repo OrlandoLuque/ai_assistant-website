@@ -9,16 +9,11 @@
     2. Task Board Kanban
     3. Knowledge Graph Explorer
 
-  Crate stats (2026-02-21):
-    - 2431 tests  |  6 benchmarks  |  19 examples
-    - Browser tools wired into AiAssistant (init_browser, browser_session accessors)
-    - Distributed agents wired into AiAssistant (init_distributed_agents, distributed_agents accessors)
-    - BestFit agent assignment is deterministic (sorted idle_agents + alphabetical tie-breaking)
-    - agent_graph.rs now provides programmatic graph data (AgentGraph, DOT/Mermaid/JSON export,
-      ExecutionTrace, GraphAnalytics) that can feed into this visualization
+  Load JSON takes what AgentOrchestrator::export_json (agents, tasks, messages) and
+  KnowledgeGraph::export_json (entities, relations) write.
 
   Created: 2026-02-19
-  Updated: 2026-02-21
+  Updated: 2026-12-31
 -->
 <html lang="en">
 <head>
@@ -748,18 +743,6 @@ body {
     <span class="stat-dot" style="background:#f44336"></span>
     Failed: <span class="stat-value" id="stat-failed">0</span>
   </div>
-  <div class="stat-item" style="margin-left:auto;border-left:1px solid var(--border);padding-left:18px">
-    <span class="stat-dot" style="background:#60a5fa"></span>
-    Tests: <span class="stat-value">2431</span>
-  </div>
-  <div class="stat-item">
-    <span class="stat-dot" style="background:#a78bfa"></span>
-    Benchmarks: <span class="stat-value">6</span>
-  </div>
-  <div class="stat-item">
-    <span class="stat-dot" style="background:#fbbf24"></span>
-    Examples: <span class="stat-value">13</span>
-  </div>
 </div>
 
 <!-- ================================================================
@@ -882,8 +865,8 @@ body {
       { id: "agent-3", name: "Content Writer", role: "Writer", status: "Working", capabilities: ["writing", "editing"], current_task: "task-3" },
       { id: "agent-4", name: "Coordinator", role: "Coordinator", status: "Working", capabilities: ["orchestration", "bestfit_assignment"], current_task: null },
       { id: "agent-5", name: "Web Researcher", role: "Researcher", status: "Idle", capabilities: ["web_search"], current_task: null },
-      { id: "agent-6", name: "Browser Agent", role: "Browser", status: "Working", capabilities: ["browser_navigate", "browser_screenshot", "browser_evaluate"], current_task: "task-9" },
-      { id: "agent-7", name: "Distributed Runner", role: "Distributed", status: "Working", capabilities: ["distributed_task", "map_reduce", "agent_node_info"], current_task: "task-10" }
+      { id: "agent-6", name: "Browser Agent", role: "Executor", status: "Working", capabilities: ["browser_navigate", "browser_screenshot", "browser_evaluate"], current_task: "task-9" },
+      { id: "agent-7", name: "Distributed Runner", role: "Executor", status: "Working", capabilities: ["distributed_task", "map_reduce", "agent_node_info"], current_task: "task-10" }
     ],
     tasks: [
       { id: "task-1", title: "Research AI Frameworks", description: "Research and compare modern AI/ML frameworks including TensorFlow, PyTorch, and JAX for the upcoming project.", status: "InProgress", priority: 10, assigned_to: "agent-1", progress: 0.6 },
@@ -898,20 +881,20 @@ body {
       { id: "task-10", title: "Distributed Map-Reduce Analysis", description: "Distribute large-scale data analysis across agent nodes using MapReduceAgentJob.", status: "InProgress", priority: 9, assigned_to: "agent-7", progress: 0.5 }
     ],
     messages: [
-      { from: "agent-4", to: "agent-1", content: "Begin research phase", message_type: "TaskAssignment" },
-      { from: "agent-1", to: "agent-4", content: "Research 60% complete", message_type: "StatusUpdate" },
-      { from: "agent-4", to: "agent-3", content: "Start writing draft", message_type: "TaskAssignment" },
-      { from: "agent-1", to: "agent-2", content: "Data ready for analysis", message_type: "DataTransfer" },
-      { from: "agent-3", to: "agent-4", content: "Draft outline ready", message_type: "StatusUpdate" },
-      { from: "agent-2", to: "agent-4", content: "Analysis complete", message_type: "Result" },
-      { from: "agent-4", to: "agent-5", content: "Verify sources", message_type: "TaskAssignment" },
-      { from: "agent-5", to: "agent-1", content: "Source verification done", message_type: "Result" },
-      { from: "agent-4", to: "agent-2", content: "Run final checks", message_type: "TaskAssignment" },
-      { from: "agent-3", to: "agent-1", content: "Need more data on topic X", message_type: "Query" },
-      { from: "agent-4", to: "agent-6", content: "BestFit: scrape product pages (deterministic assignment)", message_type: "TaskAssignment" },
-      { from: "agent-6", to: "agent-4", content: "Browser session active, navigating pages", message_type: "StatusUpdate" },
-      { from: "agent-4", to: "agent-7", content: "Distribute map-reduce job across nodes", message_type: "TaskAssignment" },
-      { from: "agent-7", to: "agent-4", content: "MapReduce 50% — 3/6 nodes reporting", message_type: "StatusUpdate" }
+      { from: "agent-4", to: "agent-1", content: "Begin research phase", message_type: "Request" },
+      { from: "agent-1", to: "agent-4", content: "Research 60% complete", message_type: "Status" },
+      { from: "agent-4", to: "agent-3", content: "Start writing draft", message_type: "Request" },
+      { from: "agent-1", to: "agent-2", content: "Data ready for analysis", message_type: "Handoff" },
+      { from: "agent-3", to: "agent-4", content: "Draft outline ready", message_type: "Status" },
+      { from: "agent-2", to: "agent-4", content: "Analysis complete", message_type: "Response" },
+      { from: "agent-4", to: "agent-5", content: "Verify sources", message_type: "Request" },
+      { from: "agent-5", to: "agent-1", content: "Source verification done", message_type: "Response" },
+      { from: "agent-4", to: "agent-2", content: "Run final checks", message_type: "Request" },
+      { from: "agent-3", to: "agent-1", content: "Need more data on topic X", message_type: "Request" },
+      { from: "agent-4", to: "agent-6", content: "BestFit: scrape product pages (deterministic assignment)", message_type: "Request" },
+      { from: "agent-6", to: "agent-4", content: "Browser session active, navigating pages", message_type: "Status" },
+      { from: "agent-4", to: "agent-7", content: "Distribute map-reduce job across nodes", message_type: "Request" },
+      { from: "agent-7", to: "agent-4", content: "MapReduce 50% — 3/6 nodes reporting", message_type: "Status" }
     ],
     status: { total_agents: 7, idle_agents: 2, working_agents: 5, total_tasks: 10, pending_tasks: 3, in_progress_tasks: 4, completed_tasks: 2, failed_tasks: 1 }
   };
@@ -972,14 +955,23 @@ body {
   // ================================================================
   // Utility: Color mappings
   // ================================================================
+  // The names come from a file: they go into the page as text, never as HTML
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  }
+
   function roleColor(role) {
     const map = {
       'Researcher': '#4CAF50',
       'Analyst': '#2196F3',
       'Writer': '#FF9800',
       'Coordinator': '#9C27B0',
-      'Browser': '#00BCD4',
-      'Distributed': '#FF5722'
+      'Reviewer': '#E91E63',
+      'Executor': '#00BCD4',
+      'Validator': '#FFC107',
+      'ResearchAssistant': '#8BC34A',
+      'PeerReviewer': '#F06292',
+      'WritingCoach': '#FFB74D'
     };
     return map[role] || '#607D8B';
   }
@@ -1173,11 +1165,12 @@ body {
     // Message type color
     function msgTypeColor(type) {
       const map = {
-        'TaskAssignment': '#9C27B0',
-        'StatusUpdate': '#2196F3',
-        'DataTransfer': '#FF9800',
-        'Result': '#4CAF50',
-        'Query': '#f44336'
+        'Request': '#9C27B0',
+        'Status': '#2196F3',
+        'Handoff': '#FF9800',
+        'Response': '#4CAF50',
+        'Notification': '#00BCD4',
+        'Error': '#f44336'
       };
       return map[type] || '#5a6a8a';
     }
@@ -1213,10 +1206,10 @@ body {
       .on('mouseover', function(event, d) {
         d3.select(this).attr('stroke-width', 4).attr('stroke-opacity', 1);
         showTooltip(
-          `<strong>${d.message_type}</strong><br>` +
-          `From: ${nodeMap[d.source.id || d.source]?.name || d.source}<br>` +
-          `To: ${nodeMap[d.target.id || d.target]?.name || d.target}<br>` +
-          `"${d.content}"`,
+          `<strong>${esc(d.message_type)}</strong><br>` +
+          `From: ${esc(nodeMap[d.source.id || d.source]?.name || d.source)}<br>` +
+          `To: ${esc(nodeMap[d.target.id || d.target]?.name || d.target)}<br>` +
+          `"${esc(d.content)}"`,
           event
         );
       })
@@ -1288,10 +1281,10 @@ body {
           .attr('r', 35)
           .attr('fill-opacity', 0.25);
         showTooltip(
-          `<strong>${d.name}</strong><br>` +
-          `Role: ${d.role}<br>` +
-          `Status: ${d.status}<br>` +
-          `Task: ${d.current_task || 'None'}`,
+          `<strong>${esc(d.name)}</strong><br>` +
+          `Role: ${esc(d.role)}<br>` +
+          `Status: ${esc(d.status)}<br>` +
+          `Task: ${esc(d.current_task || 'None')}`,
           event
         );
       })
@@ -1386,7 +1379,7 @@ body {
     const taskEl = document.getElementById('sidebar-agent-task');
     if (agent.current_task && agentData) {
       const task = agentData.tasks.find(t => t.id === agent.current_task);
-      taskEl.textContent = task ? task.title : agent.current_task;
+      taskEl.textContent = task ? (task.title || task.description) : agent.current_task;
     } else {
       taskEl.textContent = 'None';
     }
@@ -1430,10 +1423,10 @@ body {
     }
 
     const statuses = [
-      { key: 'Pending', label: 'Pending', color: '#607D8B' },
+      { key: 'Pending', label: 'Pending', color: '#607D8B', also: 'Blocked' },
       { key: 'InProgress', label: 'In Progress', color: '#2196F3' },
       { key: 'Completed', label: 'Completed', color: '#4CAF50' },
-      { key: 'Failed', label: 'Failed', color: '#f44336' }
+      { key: 'Failed', label: 'Failed', color: '#f44336', also: 'Cancelled' }
     ];
 
     const agentMap = {};
@@ -1442,7 +1435,7 @@ body {
     }
 
     statuses.forEach(st => {
-      const tasks = agentData.tasks.filter(t => t.status === st.key);
+      const tasks = agentData.tasks.filter(t => t.status === st.key || t.status === st.also);
 
       const col = document.createElement('div');
       col.className = 'kanban-column';
@@ -1467,16 +1460,18 @@ body {
           ? agentMap[task.assigned_to].name
           : (task.assigned_to || 'Unassigned');
 
-        const progressPct = Math.round(task.progress * 100);
+        // export_json gives neither a title nor a progress
+        const done = task.progress ?? (task.status === 'Completed' ? 1 : 0);
+        const progressPct = Math.round(done * 100);
         const pClass = priorityClass(task.priority);
         const pLabel = priorityLabel(task.priority);
 
         card.innerHTML = `
-          <div class="task-card-title">${task.title}</div>
-          <div class="task-card-desc">${task.description}</div>
+          <div class="task-card-title">${esc(task.title || task.id)}</div>
+          <div class="task-card-desc">${esc(task.description)}</div>
           <div class="task-card-meta">
             <span class="priority-badge ${pClass}">${pLabel}</span>
-            <span class="task-agent">${agentName}</span>
+            <span class="task-agent">${esc(agentName)}</span>
           </div>
           <div class="task-progress-bar">
             <div class="task-progress-fill" style="width:${progressPct}%;background:${st.color}"></div>
@@ -1484,11 +1479,11 @@ body {
           <div class="task-tooltip">
             <div class="task-tooltip-row">
               <span class="task-tooltip-label">ID</span>
-              <span class="task-tooltip-value">${task.id}</span>
+              <span class="task-tooltip-value">${esc(task.id)}</span>
             </div>
             <div class="task-tooltip-row">
               <span class="task-tooltip-label">Priority</span>
-              <span class="task-tooltip-value">${task.priority}/10</span>
+              <span class="task-tooltip-value">${esc(task.priority)}/10</span>
             </div>
             <div class="task-tooltip-row">
               <span class="task-tooltip-label">Progress</span>
@@ -1496,13 +1491,13 @@ body {
             </div>
             <div class="task-tooltip-row">
               <span class="task-tooltip-label">Assigned</span>
-              <span class="task-tooltip-value">${agentName}</span>
+              <span class="task-tooltip-value">${esc(agentName)}</span>
             </div>
             <div class="task-tooltip-row">
               <span class="task-tooltip-label">Status</span>
-              <span class="task-tooltip-value">${st.label}</span>
+              <span class="task-tooltip-value">${esc(task.status)}</span>
             </div>
-            <div style="margin-top:8px;font-size:0.75rem;color:#8899aa">${task.description}</div>
+            <div style="margin-top:8px;font-size:0.75rem;color:#8899aa">${esc(task.description)}</div>
           </div>
         `;
 
@@ -1614,7 +1609,7 @@ body {
         const srcName = (typeof d.source === 'object') ? d.source.name : (nodeMap[d.source]?.name || d.source);
         const tgtName = (typeof d.target === 'object') ? d.target.name : (nodeMap[d.target]?.name || d.target);
         showTooltip(
-          `<strong>${d.relation_type.replace(/_/g, ' ')}</strong><br>` +
+          `<strong>${esc(d.relation_type.replace(/_/g, ' '))}</strong><br>` +
           `${srcName} &rarr; ${tgtName}<br>` +
           `Confidence: ${Math.round(d.confidence * 100)}%`,
           event
@@ -1693,14 +1688,14 @@ body {
           const tid = typeof r.target === 'object' ? r.target.id : r.target;
           const other = sid === d.id ? (nodeMap[tid]?.name || tid) : (nodeMap[sid]?.name || sid);
           const dir = sid === d.id ? '&rarr;' : '&larr;';
-          return `${dir} ${r.relation_type.replace(/_/g, ' ')} ${dir === '&rarr;' ? '' : 'from '}${other}`;
+          return `${dir} ${esc(r.relation_type.replace(/_/g, ' '))} ${dir === '&rarr;' ? '' : 'from '}${esc(other)}`;
         }).join('<br>');
 
         if (rels.length > 5) relHtml += `<br>... and ${rels.length - 5} more`;
 
         showTooltip(
-          `<strong>${d.name}</strong><br>` +
-          `Type: ${d.entity_type}<br>` +
+          `<strong>${esc(d.name)}</strong><br>` +
+          `Type: ${esc(d.entity_type)}<br>` +
           `Relations: ${rels.length}<br>` +
           (relHtml ? `<br>${relHtml}` : ''),
           event

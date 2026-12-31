@@ -34,7 +34,7 @@ ai_local_infer_audit audit  [--dir D] [--strict]  # aggregate audit; non-zero on
   <h2>Defenses</h2>
   <ul>
     <li>Strictly read-only &mdash; never writes to the log directory.</li>
-    <li><code>--strict</code> turns warnings into a non-zero exit so the audit can gate CI.</li>
+    <li><code>--strict</code> turns warnings into a non-zero exit so the audit can gate CI, also when part of the logs could not be read or there is nothing to judge.</li>
   </ul>
 
   <h2>See also</h2>

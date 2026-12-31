@@ -39,7 +39,7 @@
   <ul>
     <li><strong><code>Q4_K_M</code> is the default sweet spot.</strong> <code>Q5_K_M</code> when the VRAM is there.</li>
     <li><strong>Below Q4 degradation accelerates &mdash; and it hits reasoning and code harder than prose.</strong> Which is exactly the capability this project cares about, so cheap quants are a false economy here.</li>
-    <li><strong>At equal VRAM, a big model heavily quantized usually beats a small model lightly quantized.</strong> <em>Measured</em> here: <code>qwen3-coder:30b</code> (MoE) beat the dense <code>qwen2.5-coder:14b</code> at a comparable footprint.</li>
+    <li><strong>A big model heavily quantized can beat a small one lightly quantized, but measure it with your context.</strong> Here <code>qwen3-coder:30b</code> did better than <code>qwen2.5-coder:14b</code> in one set of tasks and tied in another, one run each: "at least as good" is all it shows. And it takes 19&nbsp;GB against 13 and more than twice the time.</li>
   </ul>
 
   <h3>imatrix</h3>

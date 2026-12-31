@@ -21,6 +21,8 @@
   <h2>Purpose</h2>
   <p>Visual read-only auditor for ACP SLO log files. Pairs with <code>ai_acp_audit</code>. Shows: list panel of discovered <code>.jsonl</code> log files, per-file records table with red-coded SLO breaches, summary panel showing handshake / prompt / first-chunk breach counts, status badge (<strong>OK</strong> / <strong>BREACH</strong>).</p>
 
+  <p>It reads on opening: give the log folder on the command line, or write it in the window and press Enter. What cannot be read is told in the window.</p>
+
   <h2>Build</h2>
   <pre><code>cargo build --release --bin ai_acp_audit_gui --features gui-acp</code></pre>
 

@@ -187,7 +187,7 @@ td code { font-size: 0.8rem; }
 <!-- Header -->
 <header class="page-header">
   <h1>AI Assistant</h1>
-  <span class="header-subtitle">Tools &amp; Binaries Catalog &mdash; v30</span>
+  <span class="header-subtitle">Tools &amp; Binaries Catalog</span>
   <div class="header-spacer"></div>
   <a href="https://github.com/OrlandoLuque/ai_assistant" target="_blank" rel="noopener" style="color:#94a3b8; font-size:0.82rem; font-weight:600; margin-right:12px; text-decoration:none;">GitHub</a>
   <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
@@ -196,10 +196,10 @@ td code { font-size: 0.8rem; }
 <!-- Main -->
 <div class="main">
 
-<h2 class="section-title">Binaries (7)</h2>
+<h2 class="section-title">7 of the 42 Binaries</h2>
 <p class="section-desc">
-  Pre-built executables shipped in the crate. Each binary is gated behind specific feature flags
-  and compiled with <code>cargo build --bin &lt;name&gt; --features &lt;flags&gt;</code>.
+  The executables you are most likely to start with; all of them are in the <a href="binaries.html" style="color:var(--accent)">binary catalogue</a>.
+  Each one is built with <code>cargo build --bin &lt;name&gt; --features &lt;flags&gt;</code>.
 </p>
 
 <div class="card-grid">
@@ -208,13 +208,12 @@ td code { font-size: 0.8rem; }
   <div class="card">
     <div class="card-header">
       <span class="card-name">ai_assistant_server</span>
-      <span class="tag tag-green">production</span>
+      <span class="tag tag-green">server</span>
       <span class="tag">full</span>
     </div>
     <div class="card-desc">
       Standalone HTTP API server using <code>std::net::TcpListener</code>.
-      Serves the OpenAI-compatible REST API with Bearer auth, CORS, request IDs,
-      rate limiting, graceful shutdown, and optional TLS via <code>server-tls</code>.
+      Serves a REST API with the basic chat format of OpenAI, authentication when you give it a key, CORS, request IDs, and optional TLS via <code>server-tls</code>.
     </div>
     <div class="card-flags">
       <span class="flag-label">Flags:</span>
@@ -228,17 +227,15 @@ td code { font-size: 0.8rem; }
     <div class="card-header">
       <span class="card-name">ai_assistant_cli</span>
       <span class="tag tag-green">standalone</span>
-      <span class="tag">no features required</span>
+      <span class="tag">analytics</span>
     </div>
     <div class="card-desc">
-      Interactive REPL for the AI assistant. Supports slash commands (<code>/help</code>,
-      <code>/model</code>, <code>/config</code>, <code>/clear</code>, <code>/export</code>,
-      <code>/exit</code>), conversation history, model switching, and template management.
+      Interactive REPL for the AI assistant. With slash commands, conversation history, and switching from one model to another.
     </div>
     <div class="card-flags">
       <span class="flag-label">Commands:</span>
-      <code>/help</code> <code>/model</code> <code>/config</code> <code>/clear</code>
-      <code>/export</code> <code>/exit</code>
+      <code>/help</code> <code>/models</code> <code>/model</code> <code>/config</code> <code>/clear</code>
+      <code>/save</code> <code>/load</code> <code>/history</code> <code>/cost</code> <code>/exit</code>
     </div>
   </div>
 
@@ -247,12 +244,11 @@ td code { font-size: 0.8rem; }
     <div class="card-header">
       <span class="card-name">ai_test_harness</span>
       <span class="tag tag-yellow">testing</span>
-      <span class="tag">no features required</span>
+      <span class="tag">full, browser</span>
     </div>
     <div class="card-desc">
       Comprehensive test runner with categorized test suites, colored output, JSON reporting,
-      and interactive menu. Validates all library functionality across categories
-      (security, RAG, streaming, providers, etc.).
+      and interactive menu. Runs close to 700 checks of its own over the library, by categories (security, RAG, streaming, providers, etc.).
     </div>
     <div class="card-flags">
       <span class="flag-label">Flags:</span>
@@ -284,12 +280,11 @@ td code { font-size: 0.8rem; }
   <div class="card">
     <div class="card-header">
       <span class="card-name">ai_assistant_standalone</span>
-      <span class="tag tag-green">production</span>
+      <span class="tag tag-green">server</span>
       <span class="tag">full, server-axum</span>
     </div>
     <div class="card-desc">
-      All-in-one binary combining the axum HTTP server, interactive REPL, and Butler
-      auto-configuration. Simplest deployment: a single executable for everything.
+      The axum HTTP server and the interactive REPL in one executable. With <code>--auto-config</code> it prints what it finds in your environment and what it advises.
     </div>
     <div class="card-flags">
       <span class="flag-label">Flags:</span>
@@ -303,18 +298,17 @@ td code { font-size: 0.8rem; }
   <div class="card">
     <div class="card-header">
       <span class="card-name">ai_cluster_node</span>
-      <span class="tag tag-red">enterprise</span>
+      <span class="tag tag-red">cluster</span>
       <span class="tag">full, server-cluster</span>
     </div>
     <div class="card-desc">
-      Distributed cluster node with QUIC mesh networking, CRDT state sync, and
-      session affinity. Joins clusters via bootstrap peers and join tokens.
+      A node of a cluster: joins the others over QUIC through a list of peers, a CA they share and a join token. The shared counters are not merged between nodes yet.
     </div>
     <div class="card-flags">
       <span class="flag-label">Flags:</span>
       <code>--node-id</code> <code>--port</code> <code>--quic-port</code>
       <code>--bootstrap-peers</code> <code>--join-token</code>
-      <code>--data-dir</code> <code>--dry-run</code>
+      <code>--ca-dir</code> <code>--assistant-config</code> <code>--data-dir</code> <code>--dry-run</code>
     </div>
   </div>
 
@@ -322,18 +316,17 @@ td code { font-size: 0.8rem; }
   <div class="card">
     <div class="card-header">
       <span class="card-name">ai_proxy</span>
-      <span class="tag tag-green">production</span>
-      <span class="tag">server-axum</span>
+      <span class="tag tag-green">server</span>
+      <span class="tag">full, server-axum</span>
     </div>
     <div class="card-desc">
-      Lightweight API gateway with round-robin load balancing, session affinity
-      (sticky sessions via <code>X-Session-Id</code>), and health checks.
-      No <code>AiAssistant</code> instance &mdash; pure routing with minimal overhead.
+      API gateway in front of servers that speak the format of OpenAI: shares out the requests (in turns, local first or by model) and checks which servers are alive. Optional: filters, rate limit, cache, budget and audit log.
     </div>
     <div class="card-flags">
       <span class="flag-label">Flags:</span>
-      <code>--port</code> <code>--backends</code>
-      <code>--health-interval</code> <code>--api-key</code> <code>--dry-run</code>
+      <code>--port</code> <code>--backends</code> <code>--config</code> <code>--routing-policy</code>
+      <code>--health-interval</code> <code>--api-key</code> <code>--enable-pii-redaction</code>
+      <code>--audit-log</code> <code>--disable-cache</code> <code>--tls-cert</code> <code>--tls-key</code> <code>--dry-run</code>
     </div>
   </div>
 
@@ -357,26 +350,27 @@ td code { font-size: 0.8rem; }
   <pre><span class="comment"># Server + REPL in one process</span>
 <span class="cmd">cargo run --bin ai_assistant_standalone --features full,server-axum -- --port 8090 --repl</span>
 
-<span class="comment"># Auto-detect environment via Butler</span>
+<span class="comment"># Print what it finds in the environment, and its advice</span>
 <span class="cmd">cargo run --bin ai_assistant_standalone --features full,server-axum,butler -- --auto-config</span></pre>
 </div>
 
 <div class="cli-block">
   <div class="label">Cluster deployment</div>
-  <pre><span class="comment"># Seed node</span>
+  <pre><span class="comment"># Seed node: makes the CA of the cluster in ./ca</span>
 <span class="cmd">cargo run --bin ai_cluster_node --features full,server-cluster -- \
-  --node-id seed1 --port 8091 --quic-port 9001</span>
+  --node-id seed1 --host 0.0.0.0 --port 8091 --quic-port 9001 \
+  --ca-dir ./ca --join-token &lt;TOKEN&gt;</span>
 
-<span class="comment"># Join existing cluster</span>
+<span class="comment"># Join existing cluster, with the CA of the seed copied to ./ca</span>
 <span class="cmd">cargo run --bin ai_cluster_node --features full,server-cluster -- \
-  --node-id worker1 --port 8092 --quic-port 9002 \
-  --bootstrap-peers 10.0.0.1:9001 --join-token &lt;TOKEN&gt;</span></pre>
+  --node-id worker1 --host 0.0.0.0 --port 8092 --quic-port 9002 \
+  --ca-dir ./ca --join-token &lt;TOKEN&gt; --bootstrap-peers 10.0.0.1:9001</span></pre>
 </div>
 
 <div class="cli-block">
   <div class="label">API gateway (proxy)</div>
   <pre><span class="comment"># Route to 3 backend nodes with 10s health checks</span>
-<span class="cmd">cargo run --bin ai_proxy --features server-axum -- \
+<span class="cmd">cargo run --bin ai_proxy --features full,server-axum -- \
   --port 8080 --backends 10.0.0.1:8090,10.0.0.2:8090,10.0.0.3:8090 --health-interval 10</span></pre>
 </div>
 
@@ -394,14 +388,14 @@ td code { font-size: 0.8rem; }
 
 <div class="cli-block">
   <div class="label">Test harness</div>
-  <pre><span class="comment"># Run all test categories</span>
-<span class="cmd">cargo run --bin ai_test_harness -- --all</span>
+  <pre><span class="comment"># Run all the categories (the ones that need a model go with --benchmarks)</span>
+<span class="cmd">cargo run --bin ai_test_harness --features full,browser -- --all</span>
 
 <span class="comment"># Run only security tests with JSON output</span>
-<span class="cmd">cargo run --bin ai_test_harness -- --category=security --json</span>
+<span class="cmd">cargo run --bin ai_test_harness --features full,browser -- --category=security --json</span>
 
 <span class="comment"># List available categories</span>
-<span class="cmd">cargo run --bin ai_test_harness -- --list</span></pre>
+<span class="cmd">cargo run --bin ai_test_harness --features full,browser -- --list</span></pre>
 </div>
 
 <div class="cli-block">
@@ -410,7 +404,7 @@ td code { font-size: 0.8rem; }
 <span class="comment"># Type /help inside the REPL for commands</span></pre>
 </div>
 
-<h2 class="section-title">Benchmark Suite (44 benchmarks)</h2>
+<h2 class="section-title">Benchmark Suite (42 of the 44 core benchmarks)</h2>
 <p class="section-desc">
   Criterion.rs benchmarks in <code>benches/core_benchmarks.rs</code>.
   Covers core operations, RAG, embeddings, security, distributed, and more.
@@ -433,43 +427,43 @@ td code { font-size: 0.8rem; }
 <tbody>
   <tr><td>1</td><td><code>intent_classification</code></td><td>NLP</td><td>Classify 8 sentences by intent</td></tr>
   <tr><td>2</td><td><code>conversation_compaction</code></td><td>Core</td><td>Compact 100 messages by importance</td></tr>
-  <tr><td>3</td><td><code>prompt_shortener</code></td><td>Core</td><td>Shorten long prompts to token budget</td></tr>
+  <tr><td>3</td><td><code>prompt_shortener</code></td><td>Core</td><td>Shorten long prompts</td></tr>
   <tr><td>4</td><td><code>sentiment_analysis</code></td><td>NLP</td><td>Analyze sentiment of 8 sentences</td></tr>
   <tr><td>5</td><td><code>sha256_signing</code></td><td>Security</td><td>HMAC-SHA256 request signing</td></tr>
   <tr><td>6</td><td><code>template_rendering</code></td><td>Core</td><td>Render conversation templates</td></tr>
-  <tr><td>7</td><td><code>cosine_similarity</code></td><td>Math</td><td>Vector cosine similarity (128-dim)</td></tr>
+  <tr><td>7</td><td><code>cosine_similarity</code></td><td>Math</td><td>Vector cosine similarity (384-dim)</td></tr>
   <tr><td>8</td><td><code>guardrail_check</code></td><td>Security</td><td>Pattern-based guardrail evaluation</td></tr>
   <tr><td>9</td><td><code>html_extract_text</code></td><td>Parsing</td><td>Extract text from HTML content</td></tr>
-  <tr><td>10</td><td><code>rate_limiter</code></td><td>Server</td><td>Token bucket rate limiter throughput</td></tr>
+  <tr><td>10</td><td><code>rate_limiter</code></td><td>Server</td><td>Fixed-window rate limiter</td></tr>
   <tr><td>11</td><td><code>ws_frame_encode</code></td><td>Streaming</td><td>WebSocket frame encoding (RFC 6455)</td></tr>
-  <tr><td>12</td><td><code>gzip_compress</code></td><td>IO</td><td>Gzip compress/decompress cycle</td></tr>
+  <tr><td>12</td><td><code>gzip_compress</code></td><td>IO</td><td>Gzip compression of about 1 KB</td></tr>
   <tr><td>13</td><td><code>text_transform</code></td><td>NLP</td><td>Text transformation pipeline</td></tr>
   <tr><td>14</td><td><code>json_serialize</code></td><td>IO</td><td>Serialize/deserialize chat messages</td></tr>
   <tr><td>15</td><td><code>intent_classify_single</code></td><td>NLP</td><td>Single sentence classification latency</td></tr>
   <tr><td>16</td><td><code>context_window_trim</code></td><td>Core</td><td>Context window trimming to token limit</td></tr>
-  <tr><td>17</td><td><code>smart_chunker</code></td><td>RAG</td><td>Chunk 10KB text into semantic chunks</td></tr>
+  <tr><td>17</td><td><code>smart_chunker</code></td><td>RAG</td><td>Chunk about 1 KB of text</td></tr>
   <tr><td>18</td><td><code>rag_fts_search</code></td><td>RAG</td><td>SQLite FTS5 full-text search</td></tr>
-  <tr><td>19</td><td><code>rag_build_context</code></td><td>RAG</td><td>Build retrieval context from chunks</td></tr>
-  <tr><td>20</td><td><code>cosine_similarity_multi_dim</code></td><td>Math</td><td>Cosine similarity at 384/768/1536 dim</td></tr>
+  <tr><td>19</td><td><code>rag_build_context</code></td><td>RAG</td><td>Summarise which chunks were used</td></tr>
+  <tr><td>20</td><td><code>cosine_similarity_multi_dim</code></td><td>Math</td><td>Cosine similarity at 1536 dim</td></tr>
   <tr><td>21</td><td><code>hnsw_vector_search</code></td><td>Embeddings</td><td>HNSW approximate nearest neighbor</td></tr>
   <tr><td>22</td><td><code>knowledge_graph_traversal</code></td><td>RAG</td><td>Graph traversal on knowledge graph</td></tr>
   <tr><td>23</td><td><code>tool_call_parsing</code></td><td>Tools</td><td>Parse tool call JSON from LLM output</td></tr>
   <tr><td>24</td><td><code>pii_detection</code></td><td>Security</td><td>Detect PII (emails, phones, SSNs)</td></tr>
-  <tr><td>25</td><td><code>embedding_train_and_embed</code></td><td>Embeddings</td><td>Train local embedder + embed text</td></tr>
-  <tr><td>26</td><td><code>json_schema_validation</code></td><td>Structured</td><td>Validate JSON against schema</td></tr>
-  <tr><td>27</td><td><code>embedding_batch</code></td><td>Embeddings</td><td>Batch embed 100 documents</td></tr>
+  <tr><td>25</td><td><code>embedding_train_and_embed</code></td><td>Embeddings</td><td>Embed text with a trained local embedder</td></tr>
+  <tr><td>26</td><td><code>json_schema_validation</code></td><td>Structured</td><td>Turn a JSON Schema into prompt text</td></tr>
+  <tr><td>27</td><td><code>embedding_batch</code></td><td>Embeddings</td><td>Embed 5 documents</td></tr>
   <tr><td>28</td><td><code>rag_index_document</code></td><td>RAG</td><td>Index document into RAG DB</td></tr>
-  <tr><td>29</td><td><code>reranker_score</code></td><td>RAG</td><td>Neural cross-encoder reranking</td></tr>
+  <tr><td>29</td><td><code>reranker_score</code></td><td>RAG</td><td>Reranking by shared words</td></tr>
   <tr><td>30</td><td><code>semantic_cache_lookup</code></td><td>Caching</td><td>Semantic similarity cache hit/miss</td></tr>
-  <tr><td>31</td><td><code>persistence_roundtrip</code></td><td>IO</td><td>Full export/import roundtrip</td></tr>
+  <tr><td>31</td><td><code>persistence_roundtrip</code></td><td>IO</td><td>5 sessions to JSON and back, in memory</td></tr>
   <tr><td>32</td><td><code>context_composer_build</code></td><td>Core</td><td>Compose multi-section context window</td></tr>
   <tr><td>33</td><td><code>guardrail_pipeline_full</code></td><td>Security</td><td>Full pipeline (attack+toxicity+PII+rate limit)</td></tr>
   <tr><td>34</td><td><code>attack_detection</code></td><td>Security</td><td>Prompt injection attack detection</td></tr>
   <tr><td>35</td><td><code>vector_db_search_euclidean</code></td><td>Embeddings</td><td>In-memory vector DB euclidean search</td></tr>
   <tr><td>36</td><td><code>bpe_token_count</code></td><td>Core</td><td>BPE tokenizer token counting</td></tr>
   <tr><td>37</td><td><code>hnsw_build_1k</code></td><td>Embeddings</td><td>Build HNSW index with 1K vectors</td></tr>
-  <tr><td>38</td><td><code>constrained_decoding_grammar</code></td><td>Decoding</td><td>GBNF grammar-guided generation</td></tr>
-  <tr><td>39</td><td><code>multi_agent_decompose</code></td><td>Agents</td><td>Task decomposition strategies</td></tr>
+  <tr><td>38</td><td><code>constrained_decoding_grammar</code></td><td>Decoding</td><td>Compile a JSON Schema to a GBNF grammar</td></tr>
+  <tr><td>39</td><td><code>multi_agent_decompose</code></td><td>Agents</td><td>Task decomposition, by function</td></tr>
   <tr><td>40</td><td><code>mapreduce_word_count</code></td><td>Distributed</td><td>MapReduce parallel word count</td></tr>
   <tr><td>41</td><td><code>dht_find_closest</code></td><td>Distributed</td><td>DHT k-closest node lookup</td></tr>
   <tr><td>42</td><td><code>crdt_counter_merge</code></td><td>Distributed</td><td>G-Counter CRDT merge</td></tr>
@@ -482,10 +476,10 @@ td code { font-size: 0.8rem; }
   Benchmarks 40-42 require the <code>distributed</code> feature.
 </p>
 
-<h2 class="section-title">Feature Flags (35)</h2>
+<h2 class="section-title">50 of the 99 Feature Flags</h2>
 <p class="section-desc">
-  All functionality is gated behind Cargo feature flags.
-  <code>full</code> activates the most common set; heavy or specialized features are opt-in.
+  Many modules sit behind a Cargo feature flag, and the rest is always compiled.
+  <code>full</code> turns on the usual set; the heavy or specialised ones are opt-in.
 </p>
 
 <div class="table-wrap">
@@ -494,65 +488,65 @@ td code { font-size: 0.8rem; }
   <tr><th>Feature</th><th>In <code>full</code>?</th><th>Dependencies</th><th>Description</th></tr>
 </thead>
 <tbody>
-  <tr><td><code>core</code></td><td>Yes</td><td>&mdash;</td><td>Base assistant, providers, config, error handling</td></tr>
   <tr><td><code>multi-agent</code></td><td>Yes</td><td>&mdash;</td><td>Multi-agent orchestration, shared memory, task decomposition</td></tr>
   <tr><td><code>security</code></td><td>Yes</td><td>&mdash;</td><td>Guardrails, PII detection, content moderation, RBAC</td></tr>
-  <tr><td><code>analytics</code></td><td>Yes</td><td>&mdash;</td><td>Metrics, telemetry, engagement &amp; conversation analytics</td></tr>
+  <tr><td><code>analytics</code></td><td>Yes</td><td>embeddings</td><td>Metrics, telemetry, engagement &amp; conversation analytics</td></tr>
   <tr><td><code>vision</code></td><td>Yes</td><td>&mdash;</td><td>Multimodal / vision support for image inputs</td></tr>
   <tr><td><code>embeddings</code></td><td>Yes</td><td>&mdash;</td><td>Local embeddings, HNSW index, in-memory vector DB</td></tr>
-  <tr><td><code>advanced-streaming</code></td><td>Yes</td><td>&mdash;</td><td>SSE, WebSocket (RFC 6455), compression, resumable streams</td></tr>
-  <tr><td><code>adapters</code></td><td>Yes</td><td>&mdash;</td><td>OpenAI, Anthropic, HuggingFace provider adapters</td></tr>
-  <tr><td><code>tools</code></td><td>Yes</td><td>&mdash;</td><td>MCP protocol, agentic loops, function calling</td></tr>
+  <tr><td><code>advanced-streaming</code></td><td>Yes</td><td>&mdash;</td><td>SSE, WebSocket (RFC 6455), compression, types for resumable streams</td></tr>
+  <tr><td><code>adapters</code></td><td>Yes</td><td>tools</td><td>OpenAI, Anthropic, HuggingFace provider adapters</td></tr>
+  <tr><td><code>tools</code></td><td>Yes</td><td>rusqlite</td><td>MCP protocol, agentic loops, function calling</td></tr>
   <tr><td><code>documents</code></td><td>Yes</td><td>zip, pdf-extract</td><td>EPUB, DOCX, HTML, PDF, feed, table parsing</td></tr>
-  <tr><td><code>eval</code></td><td>Yes</td><td>&mdash;</td><td>Evaluation, benchmarking, A/B testing, metrics</td></tr>
-  <tr><td><code>rag</code></td><td>Yes</td><td>rusqlite, aes-gcm</td><td>RAG 5 tiers, SQLite FTS5, encrypted KPKG</td></tr>
+  <tr><td><code>eval</code></td><td>Yes</td><td>analytics</td><td>Evaluation, benchmarking, A/B testing, metrics</td></tr>
+  <tr><td><code>rag</code></td><td>Yes</td><td>rusqlite, aes-gcm, zip, embeddings, analytics, tools</td><td>SQLite FTS5 search, knowledge graph, RAG tiers, encrypted KPKG</td></tr>
   <tr><td><code>distributed</code></td><td>Yes</td><td>rayon</td><td>CRDTs, DHT Kademlia, MapReduce</td></tr>
   <tr><td><code>binary-storage</code></td><td>Yes</td><td>bincode</td><td>Bincode + gzip for fast internal serialization</td></tr>
   <tr><td><code>async-runtime</code></td><td>Yes</td><td>tokio, reqwest</td><td>Tokio runtime + async HTTP client</td></tr>
   <tr><td><code>advanced-memory</code></td><td>Yes</td><td>&mdash;</td><td>Episodic, procedural, entity memory, consolidation</td></tr>
+  <tr><td><code>autonomous</code></td><td>Yes</td><td>multi-agent, tools</td><td>Autonomous agent: 3 autonomy levels, policy, sandbox (comes with <code>butler</code>)</td></tr>
+  <tr><td><code>butler</code></td><td>Yes</td><td>autonomous</td><td>Finds your environment and advises a configuration</td></tr>
+  <tr><td colspan="4" style="color:var(--text-muted);font-size:0.8rem;">Also in <code>full</code>: research, auto-download, backup, gdpr, models-dev-fetcher, hardware-detection, hardware-nvml, model-recommender, self-correction</td></tr>
   <tr class=""><td colspan="4" style="background:var(--surface2);color:var(--accent2);font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.05em;">Opt-in features (not in full)</td></tr>
   <tr><td><code>p2p</code></td><td>No</td><td>distributed</td><td>P2P networking, NAT traversal, knowledge broadcast</td></tr>
-  <tr><td><code>distributed-network</code></td><td>No</td><td>quinn, rustls, rcgen, sha2</td><td>QUIC transport, Merkle sync, node security, TLS 1.3</td></tr>
+  <tr><td><code>distributed-network</code></td><td>No</td><td>distributed, quinn, rustls, rcgen, tokio, bincode</td><td>QUIC transport, Merkle sync, node security, TLS 1.3</td></tr>
   <tr><td><code>server-tls</code></td><td>No</td><td>rustls, rustls-pemfile</td><td>HTTPS for the std-thread HTTP server</td></tr>
-  <tr><td><code>server-axum</code></td><td>No</td><td>axum, tower, tower-http, dashmap</td><td>Axum-based async HTTP server (HTTP/2, WS, SSE)</td></tr>
+  <tr><td><code>server-axum</code></td><td>No</td><td>axum, tower, tower-http and several features</td><td>Axum-based async HTTP server (WebSocket, SSE)</td></tr>
   <tr><td><code>server-axum-tls</code></td><td>No</td><td>server-axum, axum-server, rustls</td><td>HTTPS for the axum server</td></tr>
-  <tr><td><code>server-cluster</code></td><td>No</td><td>server-axum, distributed-network</td><td>Cluster mode: CRDT sync, session affinity, health</td></tr>
-  <tr><td><code>server-openapi</code></td><td>No</td><td>server-axum, utoipa</td><td>OpenAPI 3.0 + Swagger UI at /swagger-ui</td></tr>
-  <tr><td><code>redis-backend</code></td><td>No</td><td>redis</td><td>Redis for rate limiting, sessions, caching</td></tr>
-  <tr><td><code>autonomous</code></td><td>No</td><td>&mdash;</td><td>Autonomous agent: 5 autonomy levels, policy, sandbox</td></tr>
-  <tr><td><code>scheduler</code></td><td>No</td><td>autonomous</td><td>Cron scheduling + event-driven triggers</td></tr>
-  <tr><td><code>butler</code></td><td>No</td><td>autonomous</td><td>Environment auto-detection and config recommendations</td></tr>
+  <tr><td><code>server-cluster</code></td><td>No</td><td>server-axum, distributed-network</td><td>Cluster mode: QUIC mesh, health, metrics</td></tr>
+  <tr><td><code>server-openapi</code></td><td>No</td><td>server-axum, utoipa</td><td>OpenAPI 3.0 + Swagger UI at /swagger-ui, for 6 endpoints</td></tr>
+  <tr><td><code>redis-backend</code></td><td>No</td><td>redis</td><td>Redis client types for your program; the servers do not use them</td></tr>
+  <tr><td><code>scheduler</code></td><td>No</td><td>autonomous</td><td>Cron scheduling, and triggers for events your program reports</td></tr>
   <tr><td><code>browser</code></td><td>No</td><td>autonomous</td><td>Chrome DevTools Protocol browser automation</td></tr>
-  <tr><td><code>distributed-agents</code></td><td>No</td><td>autonomous, distributed-network</td><td>Run agents across distributed cluster nodes</td></tr>
-  <tr><td><code>containers</code></td><td>No</td><td>bollard, tokio</td><td>Docker-based sandboxed code execution</td></tr>
+  <tr><td><code>distributed-agents</code></td><td>No</td><td>autonomous, distributed-network</td><td>A record of which node runs which agent task</td></tr>
+  <tr><td><code>containers</code></td><td>No</td><td>bollard, tokio, futures</td><td>Docker-based sandboxed code execution</td></tr>
   <tr><td><code>audio</code></td><td>No</td><td>&mdash;</td><td>Speech STT/TTS via cloud and local HTTP providers</td></tr>
   <tr><td><code>whisper-local</code></td><td>No</td><td>whisper-rs, audio</td><td>Offline STT via whisper.cpp (heavy native dep)</td></tr>
   <tr><td><code>workflows</code></td><td>No</td><td>tokio</td><td>Event-driven workflow engine, checkpointing, time-travel</td></tr>
   <tr><td><code>prompt-signatures</code></td><td>No</td><td>&mdash;</td><td>DSPy-style prompt optimization, bootstrap few-shot</td></tr>
-  <tr><td><code>a2a</code></td><td>No</td><td>tokio</td><td>Google A2A protocol: agent cards, JSON-RPC 2.0</td></tr>
-  <tr><td><code>voice-agent</code></td><td>No</td><td>tokio</td><td>Real-time voice agents, bidirectional audio, VAD</td></tr>
-  <tr><td><code>media-generation</code></td><td>No</td><td>&mdash;</td><td>Image (DALL-E, SD, Flux) and video (Runway, Sora) gen</td></tr>
-  <tr><td><code>distillation</code></td><td>No</td><td>&mdash;</td><td>Trajectory collection, scoring, dataset building</td></tr>
-  <tr><td><code>constrained-decoding</code></td><td>No</td><td>&mdash;</td><td>Grammar-guided generation (GBNF, JSON Schema)</td></tr>
-  <tr><td><code>hitl</code></td><td>No</td><td>&mdash;</td><td>Human-in-the-Loop: approval gates, confidence escalation</td></tr>
-  <tr><td><code>webrtc</code></td><td>No</td><td>tokio</td><td>WebRTC voice transport: SDP, ICE, RTP</td></tr>
-  <tr><td><code>devtools</code></td><td>No</td><td>&mdash;</td><td>Agent debugging, profiling, execution replay</td></tr>
-  <tr><td><code>eval-suite</code></td><td>No</td><td>eval</td><td>Standard benchmarks (HumanEval, MMLU) with real LLMs</td></tr>
+  <tr><td><code>a2a</code></td><td>No</td><td>&mdash;</td><td>Google A2A protocol: agent cards, JSON-RPC 2.0</td></tr>
+  <tr><td><code>voice-agent</code></td><td>No</td><td>tokio, audio</td><td>Real-time voice agents, bidirectional audio, VAD</td></tr>
+  <tr><td><code>media-generation</code></td><td>No</td><td>&mdash;</td><td>Images with DALL-E, Stable Diffusion and Replicate</td></tr>
+  <tr><td><code>distillation</code></td><td>No</td><td>&mdash;</td><td>Scores and exports the trajectories you hand it</td></tr>
+  <tr><td><code>constrained-decoding</code></td><td>No</td><td>&mdash;</td><td>Builds GBNF grammars, also from JSON Schema, and validates the answer</td></tr>
+  <tr><td><code>hitl</code></td><td>No</td><td>&mdash;</td><td>Approval by a person, and escalation pieces to call</td></tr>
+  <tr><td><code>webrtc</code></td><td>No</td><td>tokio, voice-agent</td><td>Simulated WebRTC transport: no real audio yet</td></tr>
+  <tr><td><code>devtools</code></td><td>No</td><td>&mdash;</td><td>Records, profiles and replays the events your program sends</td></tr>
+  <tr><td><code>eval-suite</code></td><td>No</td><td>eval, tools</td><td>Runs benchmarks (HumanEval, MMLU...) over the files you supply</td></tr>
   <tr><td><code>vector-lancedb</code></td><td>No</td><td>lancedb, arrow-*</td><td>LanceDB embedded vector DB (Tier 2)</td></tr>
-  <tr><td><code>vector-pgvector</code></td><td>No</td><td>&mdash;</td><td>PostgreSQL pgvector backend</td></tr>
-  <tr><td><code>aws-bedrock</code></td><td>No</td><td>hmac, sha2</td><td>AWS Bedrock SigV4 authentication</td></tr>
-  <tr><td><code>code-sandbox</code></td><td>No</td><td>autonomous</td><td>Isolated code execution for AI agents</td></tr>
+  <tr><td><code>vector-pgvector</code></td><td>No</td><td>embeddings</td><td>SQL generator for pgvector; it does not connect</td></tr>
+  <tr><td><code>aws-bedrock</code></td><td>No</td><td>hmac</td><td>AWS Bedrock SigV4 authentication</td></tr>
+  <tr><td><code>code-sandbox</code></td><td>No</td><td>autonomous</td><td>No effect today: the module is always compiled</td></tr>
   <tr><td><code>cloud-connectors</code></td><td>No</td><td>&mdash;</td><td>S3 and Google Drive storage</td></tr>
-  <tr><td><code>integrity-check</code></td><td>No</td><td>&mdash;</td><td>Binary integrity verification at startup</td></tr>
+  <tr><td><code>integrity-check</code></td><td>No</td><td>&mdash;</td><td>A function your program can call at start to check its own binary</td></tr>
   <tr><td><code>wasm</code></td><td>No</td><td>web-sys, js-sys, wasm-bindgen</td><td>WASM target (wasm32 only)</td></tr>
   <tr><td><code>egui-widgets</code></td><td>No</td><td>egui</td><td>egui chat UI widgets</td></tr>
 </tbody>
 </table>
 </div>
 
-<h2 class="section-title">Example Programs (14)</h2>
+<h2 class="section-title">13 of the 55 Example Programs</h2>
 <p class="section-desc">
-  Runnable examples in <code>examples/</code>. Each requires specific feature flags.
+  Runnable examples in <code>examples/</code>. Some need a feature flag.
 </p>
 
 <div class="table-wrap">
@@ -561,25 +555,25 @@ td code { font-size: 0.8rem; }
   <tr><th>Example</th><th>Features</th><th>Description</th></tr>
 </thead>
 <tbody>
-  <tr><td><code>autonomous_agent</code></td><td>autonomous</td><td>Autonomous agent with 5 autonomy levels</td></tr>
+  <tr><td><code>autonomous_agent</code></td><td>autonomous</td><td>Autonomous agent, with a simulated model</td></tr>
   <tr><td><code>encrypted_knowledge</code></td><td>rag</td><td>Create and use encrypted .kpkg packages</td></tr>
   <tr><td><code>knowledge_graph</code></td><td>rag</td><td>Build and query a knowledge graph</td></tr>
-  <tr><td><code>mcp_server</code></td><td>tools</td><td>MCP protocol server with tool registration</td></tr>
+  <tr><td><code>mcp_server</code></td><td>tools</td><td>The MCP API: registering tools and answering requests</td></tr>
   <tr><td><code>multi_agent</code></td><td>multi-agent</td><td>Multi-agent orchestration demo</td></tr>
-  <tr><td><code>p2p_network</code></td><td>p2p</td><td>P2P node discovery and knowledge sharing</td></tr>
-  <tr><td><code>rag_pipeline</code></td><td>rag</td><td>Full RAG pipeline: ingest, index, query</td></tr>
-  <tr><td><code>scheduler_agent</code></td><td>scheduler</td><td>Cron-scheduled autonomous tasks</td></tr>
+  <tr><td><code>p2p_network</code></td><td>p2p</td><td>The P2P types, in one process</td></tr>
+  <tr><td><code>rag_pipeline</code></td><td>rag</td><td>The steps of the RAG pipeline, with a simulated model</td></tr>
+  <tr><td><code>scheduler_agent</code></td><td>scheduler</td><td>Cron triggers firing</td></tr>
   <tr><td><code>vector_search</code></td><td>embeddings</td><td>Embed and search documents by similarity</td></tr>
-  <tr><td><code>repl_demo</code></td><td>full</td><td>Interactive REPL with all features</td></tr>
-  <tr><td><code>ab_testing_demo</code></td><td>full</td><td>A/B test comparison between models</td></tr>
+  <tr><td><code>repl_demo</code></td><td>full</td><td>The REPL engine, without a keyboard</td></tr>
+  <tr><td><code>ab_testing_demo</code></td><td>full</td><td>Statistics of an A/B test, over simulated users</td></tr>
   <tr><td><code>cost_tracking</code></td><td>full</td><td>Token usage and cost tracking</td></tr>
-  <tr><td><code>multimodal</code></td><td>full</td><td>Vision and multimodal input</td></tr>
+  <tr><td><code>multimodal</code></td><td>full</td><td>Search over text and image captions</td></tr>
 </tbody>
 </table>
 </div>
 
 <p style="color:var(--text-muted);font-size:0.8rem;text-align:center;margin-top:40px;">
-  ai_assistant v0.1.0 &mdash; Tools Catalog generated for v30 &mdash; 2026-03-06
+  ai_assistant &mdash; Tools Catalog &mdash; December 2026
 </p>
 
 </div><!-- .main -->

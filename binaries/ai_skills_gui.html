@@ -21,6 +21,8 @@
   <h2>Purpose</h2>
   <p>Desktop companion to <a href="ai_skills.html"><code>ai_skills</code></a>. Browses a directory of <code>.skill.json</code> files, shows metadata, live-verifies content and WASM Blake3 hashes, and renders the <code>SkillLedger</code> chain with colour-coded integrity status.</p>
 
+  <p>It reads on opening: give the skills folder and the ledger on the command line, or write it in the window and press Enter. What cannot be read is told in the window.</p>
+
   <h2>Build</h2>
   <pre><code>cargo build --release --bin ai_skills_gui --features "skill-forge gui-pro"</code></pre>
 

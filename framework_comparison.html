@@ -230,7 +230,7 @@
 <body>
 
 <h1>AI Assistant (Rust) — Comparative Framework Analysis</h1>
-<p class="subtitle">Comprehensive comparison against 20 industry AI/LLM frameworks &bull; v9 complete &bull; February 2026 &bull; <a href="https://github.com/OrlandoLuque/ai_assistant" target="_blank" rel="noopener">GitHub</a></p>
+<p class="subtitle">Against 20 AI/LLM frameworks &bull; the other frameworks as they were in February 2026; ai_assistant, in December 2026 &bull; <a href="https://github.com/OrlandoLuque/ai_assistant" target="_blank" rel="noopener">GitHub</a></p>
 
 <!-- Quick Stats -->
 <div class="stat-grid">
@@ -243,7 +243,7 @@
     <div class="stat-label">Comparison Dimensions</div>
   </div>
   <div class="stat-card">
-    <div class="stat-val" style="color:#8b5cf6">360</div>
+    <div class="stat-val" style="color:#8b5cf6">588</div>
     <div class="stat-label">Our Source Files</div>
   </div>
   <div class="stat-card">
@@ -251,16 +251,8 @@
     <div class="stat-label">Our Tests</div>
   </div>
   <div class="stat-card">
-    <div class="stat-val" style="color:#f59e0b">0</div>
-    <div class="stat-label">Stubs / TODOs</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-val" style="color:#f97316">90+</div>
+    <div class="stat-val" style="color:#f97316">99</div>
     <div class="stat-label">Feature Flags</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-val" style="color:#06b6d4">Rust</div>
-    <div class="stat-label">Only Rust AI Framework with Full Stack</div>
   </div>
 </div>
 
@@ -270,30 +262,20 @@
   <div class="tab" onclick="showTab('matrix')">Comparison Matrix</div>
   <div class="tab" onclick="showTab('detail')">Detailed Analysis</div>
   <div class="tab" onclick="showTab('rust')">Rust Ecosystem</div>
-  <div class="tab" onclick="showTab('gaps')">Gap Analysis (21/21 + Phase 6-11 + v2P1-4 + v5 + v6 + v9)</div>
-  <div class="tab" onclick="showTab('roadmap')">Improvement Roadmap</div>
+  <div class="tab" onclick="showTab('gaps')">What Is Missing</div>
 </div>
 
 <!-- ==================== TAB: OVERVIEW ==================== -->
 <div id="tab-overview" class="tab-content active">
 <h2>Framework Overview</h2>
-<p>This analysis compares <strong>ai_assistant</strong> (our Rust crate) against the most prominent AI/LLM frameworks across the industry.</p>
+<p>This analysis compares <strong>ai_assistant</strong> (our Rust crate) against 20 known AI/LLM frameworks. The bars and scores of the others are our opinion after reading their documentation in February 2026: they are not measurements, and those projects have moved on since.</p>
 
 <div class="summary-grid">
   <!-- ai_assistant -->
   <div class="fw-card" style="border-color: #8b5cf6;">
     <div class="fw-name text-purple">ai_assistant (Ours)</div>
-    <div class="fw-lang">Rust &bull; 591K LoC &bull; 9,400 tests &bull; 582 files &bull; 55 examples &bull; <strong style="color:#f59e0b">Experimental</strong></div>
-    <div class="fw-row"><span>LLM Providers</span><div class="fw-bar-bg"><div class="fw-bar" style="width:95%;background:#8b5cf6"></div></div></div>
-    <div class="fw-row"><span>RAG / Vector</span><div class="fw-bar-bg"><div class="fw-bar" style="width:96%;background:#8b5cf6"></div></div></div>
-    <div class="fw-row"><span>Agents</span><div class="fw-bar-bg"><div class="fw-bar" style="width:97%;background:#8b5cf6"></div></div></div>
-    <div class="fw-row"><span>Memory</span><div class="fw-bar-bg"><div class="fw-bar" style="width:96%;background:#8b5cf6"></div></div></div>
-    <div class="fw-row"><span>MCP</span><div class="fw-bar-bg"><div class="fw-bar" style="width:98%;background:#8b5cf6"></div></div></div>
-    <div class="fw-row"><span>Distributed</span><div class="fw-bar-bg"><div class="fw-bar" style="width:92%;background:#8b5cf6"></div></div></div>
-    <div class="fw-row"><span>Security</span><div class="fw-bar-bg"><div class="fw-bar" style="width:95%;background:#8b5cf6"></div></div></div>
-    <div class="fw-row"><span>Streaming</span><div class="fw-bar-bg"><div class="fw-bar" style="width:96%;background:#8b5cf6"></div></div></div>
-    <div class="fw-row"><span>Docs Processing</span><div class="fw-bar-bg"><div class="fw-bar" style="width:90%;background:#8b5cf6"></div></div></div>
-    <div class="fw-row"><span>Evaluation</span><div class="fw-bar-bg"><div class="fw-bar" style="width:97%;background:#8b5cf6"></div></div></div>
+    <div class="fw-lang">Rust &bull; 605K LoC &bull; 9,400 tests &bull; 588 files &bull; 55 examples &bull; <strong style="color:#f59e0b">Experimental</strong></div>
+    <p class="small">No bars here: we do not score ourselves. What works, what is half done and what is missing is in <a href="https://github.com/OrlandoLuque/ai_assistant/blob/master/docs/CAPABILITIES.md">CAPABILITIES.md</a>.</p>
   </div>
 
   <!-- LangChain -->
@@ -587,15 +569,14 @@
 
 <div class="card" style="margin-top: 16px;">
   <h3>Key Positioning Insight</h3>
-  <p><strong>ai_assistant</strong> is the <em>only</em> Rust-based AI framework offering a full-stack solution comparable to Python frameworks like LangChain or LlamaIndex. While Rig leads the Rust ecosystem for LLM provider integration, it covers only a fraction of what ai_assistant provides. Our crate uniquely combines RAG, agents, distributed computing (QUIC/CRDTs/P2P), security (RBAC/AES-256-GCM/guardrails), MCP protocol support, streaming, evaluation, and browser automation &mdash; all in a single Rust library. <strong>v6</strong> closes the remaining competitive gaps with 10 phases: full MCP spec completeness (Elicitation, Audio, Batching, Completions) + Remote MCP Client, full HITL (Human-in-the-Loop with approval gates, escalation, corrections, policies &mdash; closing the gap vs LangGraph 2.x), SIMBA prompt optimizer (closing the gap vs DSPy 2.6), Memory OS with auto-extraction (closing the gap vs Mem0/Zep/LangMem), discourse-aware chunking + MMR diversity (closing the gap vs LlamaIndex 0.12), agent eval with trajectory analysis + red teaming (closing the gap vs CLEAR/Google), MCTS + Process Reward Models (closing the gap vs LangGraph/AutoGen), WebRTC sub-200ms voice transport (closing the gap vs OpenAI Realtime/Google ADK), a sandbox over Docker or a child process, and agent DevTools (debugging, profiling, replay).</p>
-  <p class="dim small">The main Python frameworks have larger ecosystems and communities, but ai_assistant competes on feature depth, performance (Rust), being fully self-contained with no external service dependencies, and 9,400 tests with 0 compiler warnings across 582 source files. All 39/39 original roadmap items completed. v2 Phases 1-4 added providers, async plugin, LLM-as-Judge, GuardrailPipeline, CI/CD. v5 Phases 1-9 added DSPy-class prompt optimization, MCP v2, voice agents, media generation, distillation, OTel GenAI, durable execution, constrained decoding, and memory evolution. <strong>v6 Phases 1-10</strong> add HITL, full MCP spec, SIMBA optimizer, Memory OS, discourse-aware RAG, agent eval + red teaming, MCTS, WebRTC voice, multi-backend sandbox, and agent DevTools. <strong>v8</strong> hardens production infrastructure: HTTP server with auth middleware/CORS/correlation IDs/graceful shutdown/Prometheus metrics/request limits/TLS config, output guardrails (PII+toxicity PostReceive), file-based memory persistence with atomic writes, contextual error handling (ContextualError, ResultExt), config hot-reload (ConfigWatcher), Dockerfile, and structured provider + module-level logging. <strong>v9</strong> completes server API with SSE streaming, gzip compression, rate limiting, API versioning, feature integration (constrained decoding, HITL, MCP, distillation wired into server), audit logging, structured errors, and compressed snapshots. <strong>v12</strong> improves code quality: feature gating corrections, dead code audit (54&rarr;37 annotations), +194 tests, 6 new examples. All prior competitive gaps remain resolved.</p>
+  <p><strong>ai_assistant</strong> tries to cover in one Rust crate what usually takes several: model providers, search in documents, agents, networking between machines, security, MCP, streaming and evaluation. It covers a lot of ground and is <strong>experimental</strong>: part of it is built and used by no program yet, and it has never run in production. The frameworks beside it have users, communities and years of field use, and that is the main difference.</p>
 </div>
 </div>
 
 <!-- ==================== TAB: MATRIX ==================== -->
 <div id="tab-matrix" class="tab-content">
 <h2>Full Comparison Matrix</h2>
-<p class="dim small" style="margin-bottom:12px">Rating scale: <span class="badge r5">5 Excellent</span> <span class="badge r4">4 Strong</span> <span class="badge r3">3 Good</span> <span class="badge r2">2 Basic</span> <span class="badge r1">1 Minimal</span> <span class="badge r0">0 None</span> &bull; Purple column = ai_assistant (ours)</p>
+<p class="dim small" style="margin-bottom:12px">Rating scale: <span class="badge r5">5 Excellent</span> <span class="badge r4">4 Strong</span> <span class="badge r3">3 Good</span> <span class="badge r2">2 Basic</span> <span class="badge r1">1 Minimal</span> <span class="badge r0">0 None</span> &bull; Purple column = ai_assistant (ours), described and not scored</p>
 
 <div class="table-wrap">
 <table>
@@ -618,7 +599,7 @@
 <tr class="cat-row"><td colspan="10">LLM PROVIDER SUPPORT</td></tr>
 <tr>
   <td>Cloud providers (OpenAI, Anthropic, Google...)</td>
-  <td class="our-col"><span class="badge r5">5</span><br>OpenAI, Anthropic, Gemini (native), Mistral, HuggingFace, Bedrock + OpenAI-compat (Groq, Together, Fireworks, DeepSeek, Perplexity, OpenRouter) + EmbeddingProvider trait</td>
+  <td class="our-col">OpenAI, Anthropic, Gemini, Mistral, Bedrock, Azure OpenAI, Groq, Together, Fireworks, DeepSeek, Perplexity, OpenRouter, and any server that speaks the format of OpenAI</td>
   <td><span class="badge r5">5</span><br>50+ providers</td>
   <td><span class="badge r5">5</span><br>60+ providers</td>
   <td><span class="badge r4">4</span><br>10+ providers</td>
@@ -630,7 +611,7 @@
 </tr>
 <tr>
   <td>Local models (Ollama, LM Studio...)</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Ollama, LM Studio, llama.cpp (+PrismML fork), Kobold, LocalAI</td>
+  <td class="our-col">Ollama, LM Studio, llama.cpp (+PrismML fork), vLLM, Kobold.cpp, LocalAI, text-generation-webui</td>
   <td><span class="badge r5">5</span><br>Ollama, llama.cpp, HF local</td>
   <td><span class="badge r5">5</span><br>Ollama, LlamaCPP, HF</td>
   <td><span class="badge r4">4</span><br>Ollama, ONNX</td>
@@ -642,7 +623,7 @@
 </tr>
 <tr>
   <td>Provider auto-discovery</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Auto-detect + failover</td>
+  <td class="our-col">Finds the local ones; failover when you configure it</td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r2">2</span></td>
@@ -654,7 +635,7 @@
 </tr>
 <tr>
   <td>API key rotation &amp; failover</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Multi-key + auto-failover</td>
+  <td class="our-col">A pool of keys with rotation, that your program asks for the next one</td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r3">3</span><br>Via Azure</td>
@@ -669,7 +650,7 @@
 <tr class="cat-row"><td colspan="10">RAG / VECTOR STORE</td></tr>
 <tr>
   <td>Vector DB integrations</td>
-  <td class="our-col"><span class="badge r4">4</span><br>InMemory, Qdrant, LanceDB, Pinecone, Chroma, Milvus, pgvector</td>
+  <td class="our-col">In memory, Qdrant, LanceDB, Pinecone, Chroma, Milvus, Weaviate, Redis, Elasticsearch; an SQL generator for pgvector</td>
   <td><span class="badge r5">5</span><br>20+ DBs</td>
   <td><span class="badge r5">5</span><br>40+ DBs</td>
   <td><span class="badge r5">5</span><br>15+ DBs (RC)</td>
@@ -681,7 +662,7 @@
 </tr>
 <tr>
   <td>Retrieval sophistication</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Hybrid, Self-RAG, CRAG, Graph RAG, RAPTOR, reranking (CrossEncoder/RRF/MMR), discourse-aware chunking, MMR diversity</td>
+  <td class="our-col">By default, words (BM25 over SQLite) with optional embeddings. Self-RAG, retrieval grading, Graph RAG, RAPTOR and reranking as functions to call</td>
   <td><span class="badge r4">4</span><br>MMR, multi-query, ensemble</td>
   <td><span class="badge r5">5</span><br>Hybrid, agentic, multi-index</td>
   <td><span class="badge r3">3</span><br>Similarity, hybrid via Azure</td>
@@ -693,7 +674,7 @@
 </tr>
 <tr>
   <td>Chunking strategies</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Paragraph, Sentence, Sliding, Adaptive, Embedding-based Semantic, Discourse-aware</td>
+  <td class="our-col">Paragraph, sentence, sliding, adaptive, by structure, and by meaning if you bring the embeddings</td>
   <td><span class="badge r4">4</span><br>Recursive, semantic, token, code</td>
   <td><span class="badge r5">5</span><br>Sentence, semantic, topic, code</td>
   <td><span class="badge r2">2</span><br>Via Kernel Memory</td>
@@ -705,7 +686,7 @@
 </tr>
 <tr>
   <td>Embeddings</td>
-  <td class="our-col"><span class="badge r5">5</span><br>EmbeddingProvider trait: LocalTfIdf, Ollama, OpenAI, HuggingFace + dense+sparse, quantization</td>
+  <td class="our-col">EmbeddingProvider trait: LocalTfIdf, Ollama, OpenAI, HuggingFace</td>
   <td><span class="badge r5">5</span><br>OpenAI,Cohere,HF,custom</td>
   <td><span class="badge r5">5</span><br>OpenAI,HF(BGE,E5,Jina)</td>
   <td><span class="badge r4">4</span><br>OpenAI,Azure,HF,ONNX</td>
@@ -717,7 +698,7 @@
 </tr>
 <tr>
   <td>Knowledge graph</td>
-  <td class="our-col"><span class="badge r4">4</span><br>SQLite-backed, entity/relation extraction</td>
+  <td class="our-col">SQLite-backed, entity/relation extraction</td>
   <td><span class="badge r3">3</span><br>ConversationKGMemory</td>
   <td><span class="badge r4">4</span><br>KnowledgeGraphIndex</td>
   <td><span class="badge r2">2</span></td>
@@ -732,7 +713,7 @@
 <tr class="cat-row"><td colspan="10">AGENT SYSTEM</td></tr>
 <tr>
   <td>Autonomous agents</td>
-  <td class="our-col"><span class="badge r5">5</span><br>5 autonomy levels, tool calling, cost tracking, browser automation (CDP), distributed agents, MCTS + Process Reward Models, HITL approval gates</td>
+  <td class="our-col">3 autonomy levels, tool calling, cost tracking, browser tools (CDP), approval before risky tools; an MCTS planner to call</td>
   <td><span class="badge r5">5</span><br>LangGraph, Deep Agents</td>
   <td><span class="badge r4">4</span><br>AgentWorkflow</td>
   <td><span class="badge r4">4</span><br>ChatCompletionAgent</td>
@@ -744,7 +725,7 @@
 </tr>
 <tr>
   <td>Multi-agent orchestration</td>
-  <td class="our-col"><span class="badge r5">5</span><br>5 roles, shared memory, task decomposition, distributed multi-node execution, deterministic BestFit assignment</td>
+  <td class="our-col">11 roles, shared memory, task decomposition, 6 conversation patterns, BestFit assignment. In one process</td>
   <td><span class="badge r5">5</span><br>Graph-based, supervisor, swarm</td>
   <td><span class="badge r3">3</span><br>Orchestrator pattern</td>
   <td><span class="badge r5">5</span><br>Sequential,concurrent,handoff</td>
@@ -756,7 +737,7 @@
 </tr>
 <tr>
   <td>Task planning &amp; boards</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Kanban board, undo, priority, substeps</td>
+  <td class="our-col">Kanban board, undo, priority, substeps</td>
   <td><span class="badge r3">3</span><br>Plan-and-Execute</td>
   <td><span class="badge r3">3</span><br>LLM-generated plans</td>
   <td><span class="badge r3">3</span><br>Process Framework</td>
@@ -768,7 +749,7 @@
 </tr>
 <tr>
   <td>Safety &amp; policy system</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Policies, risk levels, approval gates, allowlists, HITL (escalation, corrections, policies)</td>
+  <td class="our-col">Policies, risk levels, approval before a tool runs, allowlists</td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r4">4</span><br>Content filters</td>
@@ -780,7 +761,7 @@
 </tr>
 <tr>
   <td>Scheduling (cron/triggers)</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Cron, FileChange, FeedUpdate, cooldown</td>
+  <td class="our-col">Cron, plus triggers for events your program reports; cooldown</td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r2">2</span><br>LlamaCloud pipelines</td>
   <td><span class="badge r3">3</span><br>Process Framework</td>
@@ -795,7 +776,7 @@
 <tr class="cat-row"><td colspan="10">MEMORY / CONTEXT</td></tr>
 <tr>
   <td>Conversation memory</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Sessions, journal, compaction, snapshots, semantic fact consolidation, temporal memory graphs, causal chains, MemRL, Memory OS with auto-extraction, file persistence (atomic writes)</td>
+  <td class="our-col">Sessions, journal, compaction, snapshots, facts, file persistence. Fact extraction and the temporal graph are pieces to call</td>
   <td><span class="badge r5">5</span><br>7+ memory types</td>
   <td><span class="badge r4">4</span><br>Memory blocks system</td>
   <td><span class="badge r4">4</span><br>ChatHistoryReducer</td>
@@ -807,7 +788,7 @@
 </tr>
 <tr>
   <td>Context window management</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Auto-compact at 70%, importance eviction, model-aware</td>
+  <td class="our-col">Trims to fit the model; optional compaction above a number of messages</td>
   <td><span class="badge r4">4</span><br>Summary + window</td>
   <td><span class="badge r4">4</span><br>Auto short/long flush</td>
   <td><span class="badge r4">4</span><br>Whiteboard memory</td>
@@ -819,7 +800,7 @@
 </tr>
 <tr>
   <td>Adaptive learning</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Preference extraction, style adaptation, few-shot, self-evolving procedures (MemRL), temporal causal reasoning</td>
+  <td class="our-col">Preference extraction, style adaptation, few-shot, self-evolving procedures (MemRL), temporal causal reasoning</td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r3">3</span><br>FactExtractionMemoryBlock</td>
   <td><span class="badge r2">2</span></td>
@@ -834,7 +815,7 @@
 <tr class="cat-row"><td colspan="10">MCP (MODEL CONTEXT PROTOCOL)</td></tr>
 <tr>
   <td>MCP protocol implementation</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Server+Client, JSON-RPC, tools/resources/prompts, MCP v2: Streamable HTTP, OAuth 2.1+PKCE, tool annotations, Elicitation, Audio, Batching, Completions, Remote MCP Client</td>
+  <td class="our-col">Server and client over JSON-RPC: tools, resources, prompts, tool annotations</td>
   <td><span class="badge r4">4</span><br>langchain-mcp-adapters + interceptors</td>
   <td><span class="badge r3">3</span><br>McpToolSpec</td>
   <td><span class="badge r5">5</span><br>Deep bidirectional, multi-lang</td>
@@ -846,7 +827,7 @@
 </tr>
 <tr>
   <td>MCP spec compliance</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Full MCP spec: Streamable HTTP, OAuth 2.1+PKCE, tool annotations, Elicitation, Audio, Batching, Completions, Remote Client</td>
+  <td class="our-col">2025-03-26, in part: elicitation, audio, batching and completions exist only as types</td>
   <td><span class="badge r4">4</span><br>2025-11-25 spec</td>
   <td><span class="badge r3">3</span><br>SSE + OAuth</td>
   <td><span class="badge r5">5</span><br>Full 2025-11-25</td>
@@ -861,7 +842,7 @@
 <tr class="cat-row"><td colspan="10">DISTRIBUTED / P2P</td></tr>
 <tr>
   <td>Distributed computing primitives</td>
-  <td class="our-col"><span class="badge r5">5</span><br>CRDTs(5 types), DHT, MapReduce, consistent hashing</td>
+  <td class="our-col">CRDTs (5 types), DHT, MapReduce, consistent hashing</td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r2">2</span><br>Ray integration</td>
   <td><span class="badge r4">4</span><br>Dapr, Orleans</td>
@@ -873,7 +854,7 @@
 </tr>
 <tr>
   <td>Network transport</td>
-  <td class="our-col"><span class="badge r5">5</span><br>QUIC+TLS 1.3, NAT traversal, ICE</td>
+  <td class="our-col">QUIC with TLS 1.3, UPnP port mapping</td>
   <td><span class="badge r0">0</span></td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r3">3</span><br>Azure services</td>
@@ -885,7 +866,7 @@
 </tr>
 <tr>
   <td>Data replication &amp; sync</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Merkle sync, anti-entropy, quorum writes</td>
+  <td class="our-col">Merkle comparison and exchange of keys, quorum writes. Cluster counters are not merged between nodes yet</td>
   <td><span class="badge r0">0</span></td>
   <td><span class="badge r0">0</span></td>
   <td><span class="badge r2">2</span></td>
@@ -897,7 +878,7 @@
 </tr>
 <tr>
   <td>P2P / peer discovery</td>
-  <td class="our-col"><span class="badge r5">5</span><br>LAN discovery, STUN/UPnP/NAT-PMP, reputation</td>
+  <td class="our-col">LAN broadcast, peer exchange, UPnP</td>
   <td><span class="badge r0">0</span></td>
   <td><span class="badge r0">0</span></td>
   <td><span class="badge r0">0</span></td>
@@ -912,7 +893,7 @@
 <tr class="cat-row"><td colspan="10">SECURITY</td></tr>
 <tr>
   <td>Access control (RBAC)</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Roles, permissions, MFA, CIDR, time windows</td>
+  <td class="our-col">A module for your program: roles, permissions, IPv4 ranges, validity period, an MFA mark you set</td>
   <td><span class="badge r3">3</span><br>@auth handlers</td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r5">5</span><br>Azure AD, Entra ID</td>
@@ -924,7 +905,7 @@
 </tr>
 <tr>
   <td>Content safety (guardrails)</td>
-  <td class="our-col"><span class="badge r5">5</span><br>GuardrailPipeline (6 guards), Constitutional AI, bias, toxicity, attack, PII, output guardrails (PII+toxicity PostReceive)</td>
+  <td class="our-col">GuardrailPipeline with 11 guards, on input, on output and while the answer streams. You turn them on</td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r2">2</span><br>LLM Guard</td>
   <td><span class="badge r4">4</span><br>Azure content safety</td>
@@ -936,7 +917,7 @@
 </tr>
 <tr>
   <td>Encryption</td>
-  <td class="our-col"><span class="badge r5">5</span><br>AES-256-GCM, SHA-256, HMAC-SHA256, mutual TLS, .kpkg, webhook signatures</td>
+  <td class="our-col">AES-256-GCM, SHA-256, HMAC-SHA256, mutual TLS, .kpkg, webhook signatures</td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r4">4</span><br>Azure Purview</td>
@@ -948,7 +929,7 @@
 </tr>
 <tr>
   <td>PII detection &amp; anonymization</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Multi-type PII, 4 redaction strategies, anonymization</td>
+  <td class="our-col">Multi-type PII, 4 redaction strategies, anonymization</td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r3">3</span></td>
@@ -963,7 +944,7 @@
 <tr class="cat-row"><td colspan="10">STREAMING / REAL-TIME</td></tr>
 <tr>
   <td>Token streaming</td>
-  <td class="our-col"><span class="badge r5">5</span><br>SSE (client+server), stream aggregator, chunker, resumable streaming, server-side rate limiting</td>
+  <td class="our-col">SSE (client and server), stream aggregator, chunker</td>
   <td><span class="badge r5">5</span><br>SSE, resumable, concurrent</td>
   <td><span class="badge r3">3</span><br>Token-by-token</td>
   <td><span class="badge r4">4</span><br>InvokeStreamingAsync</td>
@@ -975,7 +956,7 @@
 </tr>
 <tr>
   <td>WebSocket</td>
-  <td class="our-col"><span class="badge r5">5</span><br>RFC 6455, handshake from scratch, frames</td>
+  <td class="our-col">RFC 6455, handshake from scratch, frames</td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r2">2</span></td>
@@ -987,7 +968,7 @@
 </tr>
 <tr>
   <td>Compression</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Deflate, Gzip (server+client), stream stats, compressed snapshots</td>
+  <td class="our-col">Deflate, Gzip (server+client), stream stats, compressed snapshots</td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r1">1</span></td>
@@ -1002,7 +983,7 @@
 <tr class="cat-row"><td colspan="10">DOCUMENT PROCESSING</td></tr>
 <tr>
   <td>Format support</td>
-  <td class="our-col"><span class="badge r5">5</span><br>EPUB,DOCX,ODT,HTML,TXT,CSV,EML,PPTX,XLSX,Image metadata</td>
+  <td class="our-col">EPUB,DOCX,ODT,HTML,TXT,CSV,EML,PPTX,XLSX,Image metadata</td>
   <td><span class="badge r5">5</span><br>200+ loaders</td>
   <td><span class="badge r5">5</span><br>LlamaHub + LlamaParse</td>
   <td><span class="badge r4">4</span><br>Via Kernel Memory</td>
@@ -1014,7 +995,7 @@
 </tr>
 <tr>
   <td>Table extraction</td>
-  <td class="our-col"><span class="badge r4">4</span><br>Markdown,ASCII,HTML,CSV/TSV</td>
+  <td class="our-col">Markdown,ASCII,HTML,CSV/TSV</td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r4">4</span><br>LlamaParse structure</td>
   <td><span class="badge r3">3</span></td>
@@ -1026,7 +1007,7 @@
 </tr>
 <tr>
   <td>Feed parsing (RSS/Atom)</td>
-  <td class="our-col"><span class="badge r5">5</span><br>RSS 2.0, Atom, monitoring</td>
+  <td class="our-col">RSS 2.0, Atom, monitoring</td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r1">1</span></td>
@@ -1041,7 +1022,7 @@
 <tr class="cat-row"><td colspan="10">EVALUATION / TESTING</td></tr>
 <tr>
   <td>Evaluation framework</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Criterion benchmarks, metrics, hallucination, confidence, LLM-as-judge, JSON Schema validation + retry, trajectory analysis, red teaming, MCTS + Process Reward Models</td>
+  <td class="our-col">Criterion benchmarks, hallucination and confidence checks, LLM-as-judge, JSON Schema validation, five faithfulness datasets, attack prompts with a scorer</td>
   <td><span class="badge r5">5</span><br>LangSmith platform</td>
   <td><span class="badge r4">4</span><br>Built-in + RAGAS + DeepEval</td>
   <td><span class="badge r3">3</span><br>Via Azure services</td>
@@ -1053,7 +1034,7 @@
 </tr>
 <tr>
   <td>Prompt optimization</td>
-  <td class="our-col"><span class="badge r5">5</span><br>GEPA (NSGA-II genetic Pareto), MIPROv2, SIMBA optimizer, prompt assertions &amp; constraints, LM adapters, reasoning traces, LLM-as-Judge optimization</td>
+  <td class="our-col">GEPA (genetic, Pareto), MIPROv2, SIMBA, assertions, adapters</td>
   <td><span class="badge r2">2</span><br>Prompt engineering</td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r2">2</span></td>
@@ -1065,7 +1046,7 @@
 </tr>
 <tr>
   <td>Constrained decoding</td>
-  <td class="our-col"><span class="badge r5">5</span><br>GBNF grammar-guided gen, JSON Schema&rarr;grammar compiler, streaming structured validation</td>
+  <td class="our-col">Builds GBNF grammars, also from a JSON Schema, and validates the answer. It does not send the grammar to the model yet</td>
   <td><span class="badge r3">3</span><br>Structured output</td>
   <td><span class="badge r3">3</span><br>Pydantic output</td>
   <td><span class="badge r3">3</span></td>
@@ -1077,7 +1058,7 @@
 </tr>
 <tr>
   <td>Distillation / fine-tuning</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Trajectory collection, scoring, filtering, ChatML/Alpaca/ShareGPT, data flywheel</td>
+  <td class="our-col">Scores the trajectories you hand it and exports them: ChatML, Alpaca, ShareGPT</td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r1">1</span></td>
@@ -1089,7 +1070,7 @@
 </tr>
 <tr>
   <td>Model ensemble &amp; selection</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Ensemble voting, auto-selection, self-consistency, 7-model registry + v27: Multi-Armed Bandit (Thompson/UCB1/&epsilon;-greedy) + NFA/DFA compiled routing + closed-loop pipeline + 10 MCP runtime tools + v28: composite reward (quality+latency+cost), per-query routing overrides, auto-benchmark bootstrapping</td>
+  <td class="our-col">Ensemble voting, self-consistency, 7-model registry; a routing library with bandits, that no server uses by itself</td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r2">2</span></td>
@@ -1104,7 +1085,7 @@
 <tr class="cat-row"><td colspan="10">BROWSER / VISION / WASM</td></tr>
 <tr>
   <td>Browser automation</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Real CDP, Chrome management, fully wired into AiAssistant</td>
+  <td class="our-col">Chrome over CDP: a session and the tools, that you register in your agent</td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r1">1</span></td>
@@ -1116,7 +1097,7 @@
 </tr>
 <tr>
   <td>Vision / multimodal</td>
-  <td class="our-col"><span class="badge r4">4</span><br>ImageInput, preprocessing, batch, metadata extraction, image gen (DALL-E, Stable Diffusion, Replicate); provider traits, without calls yet, for Flux, image editing and video</td>
+  <td class="our-col">ImageInput, preprocessing, batch, metadata extraction, image gen (DALL-E, Stable Diffusion, Replicate); provider traits, without calls yet, for Flux, image editing and video</td>
   <td><span class="badge r4">4</span><br>Multimodal messages</td>
   <td><span class="badge r4">4</span><br>Multi-modal RAG</td>
   <td><span class="badge r3">3</span></td>
@@ -1128,7 +1109,7 @@
 </tr>
 <tr>
   <td>Voice / audio agents</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Bidirectional audio streaming, VAD, conversation turn management, WebRTC sub-200ms voice transport</td>
+  <td class="our-col">Speech to text, text to speech, VAD, turn management. WebRTC is simulated</td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r2">2</span></td>
@@ -1140,7 +1121,7 @@
 </tr>
 <tr>
   <td>Media generation</td>
-  <td class="our-col"><span class="badge r5">5</span><br>DALL-E, SD, Flux, local image gen; image editing; Runway/Sora/Replicate video gen</td>
+  <td class="our-col">Images with DALL-E, Stable Diffusion and Replicate. Image editing and video have interfaces and no provider yet</td>
   <td><span class="badge r2">2</span><br>Via tools</td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r2">2</span></td>
@@ -1152,7 +1133,7 @@
 </tr>
 <tr>
   <td>WASM support</td>
-  <td class="our-col"><span class="badge r4">4</span><br>web-sys, js-sys, wasm-bindgen, 3-variant cfg</td>
+  <td class="our-col">web-sys, js-sys, wasm-bindgen, 3-variant cfg</td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r2">2</span><br>TS version</td>
   <td><span class="badge r1">1</span></td>
@@ -1167,7 +1148,7 @@
 <tr class="cat-row"><td colspan="10">ADDITIONAL</td></tr>
 <tr>
   <td>Analytics / telemetry (OTel GenAI)</td>
-  <td class="our-col"><span class="badge r5">5</span><br>10+ metrics, Prometheus endpoint, OTel GenAI semantic attrs, hierarchical agent tracing, cost attribution + budget enforcement, structured provider logging, module-level logging</td>
+  <td class="our-col">Metrics, Prometheus endpoint, a tracer with the GenAI attributes that your program attaches (OTLP over HTTP)</td>
   <td><span class="badge r4">4</span><br>LangSmith tracing</td>
   <td><span class="badge r3">3</span><br>Observability integrations</td>
   <td><span class="badge r4">4</span><br>Azure telemetry</td>
@@ -1179,7 +1160,7 @@
 </tr>
 <tr>
   <td>i18n / multilingual</td>
-  <td class="our-col"><span class="badge r5">5</span><br>10+ languages, bilingual parser (EN/ES)</td>
+  <td class="our-col">10+ languages, bilingual parser (EN/ES)</td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r2">2</span></td>
@@ -1191,7 +1172,7 @@
 </tr>
 <tr>
   <td>Web search integration</td>
-  <td class="our-col"><span class="badge r4">4</span><br>DuckDuckGo, Brave, SearXNG</td>
+  <td class="our-col">DuckDuckGo, Brave, SearXNG</td>
   <td><span class="badge r5">5</span><br>Many search tools</td>
   <td><span class="badge r4">4</span></td>
   <td><span class="badge r3">3</span></td>
@@ -1203,7 +1184,7 @@
 </tr>
 <tr>
   <td>Export / import</td>
-  <td class="our-col"><span class="badge r5">5</span><br>JSON,MD,CSV,HTML + PII redaction</td>
+  <td class="our-col">JSON,MD,CSV,HTML + PII redaction</td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r2">2</span></td>
@@ -1215,7 +1196,7 @@
 </tr>
 <tr>
   <td>Durable execution / state persistence</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Auto state persistence, file-based memory persistence (atomic writes), 6 conversation patterns, declarative agents (JSON/TOML), handoffs w/ context, agent DevTools (debug/profile/replay)</td>
+  <td class="our-col">Event workflows with checkpoints and resume; memory saved to file with atomic writes; agents declared in JSON or basic TOML</td>
   <td><span class="badge r4">4</span><br>LangGraph checkpoints</td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r2">2</span></td>
@@ -1228,7 +1209,7 @@
 <tr class="cat-row"><td colspan="10">TOKEN EFFICIENCY &amp; COST CONTROL</td></tr>
 <tr>
   <td>Cost tracking</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Built-in CostDashboard + CostMiddleware, per-provider/model/session tracking, daily/monthly budgets</td>
+  <td class="our-col">CostDashboard and CostMiddleware: by model and by type of request, daily and monthly budgets</td>
   <td><span class="badge r2">2</span><br>LangSmith (paid SaaS)</td>
   <td><span class="badge r1">1</span><br>External only</td>
   <td><span class="badge r2">2</span><br>Azure Cost Management</td>
@@ -1240,7 +1221,7 @@
 </tr>
 <tr>
   <td>Token budget control</td>
-  <td class="our-col"><span class="badge r5">5</span><br>ContextBudgetAllocator + BudgetManager, per-segment allocation, auto-compression</td>
+  <td class="our-col">ContextBudgetAllocator and BudgetManager</td>
   <td><span class="badge r2">2</span><br>Manual token counting</td>
   <td><span class="badge r2">2</span><br>Manual token counting</td>
   <td><span class="badge r2">2</span><br>Manual</td>
@@ -1252,7 +1233,7 @@
 </tr>
 <tr>
   <td>Cost-aware routing</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Auto-model selection by cost, StrategyBandit ML optimization, local fallback</td>
+  <td class="our-col">Pieces to choose a model by cost; a local model first, a cloud one as fallback</td>
   <td><span class="badge r2">2</span><br>Manual router config</td>
   <td><span class="badge r2">2</span><br>Manual router config</td>
   <td><span class="badge r2">2</span><br>Manual</td>
@@ -1264,7 +1245,7 @@
 </tr>
 <tr>
   <td>Local LLM support (zero-cost inference)</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Native: Ollama, LM Studio, llama.cpp (+PrismML fork), Kobold, LocalAI</td>
+  <td class="our-col">Ollama, LM Studio, llama.cpp (+PrismML fork), vLLM, Kobold.cpp, LocalAI</td>
   <td><span class="badge r4">4</span><br>Via wrapper: Ollama, llama.cpp, HF</td>
   <td><span class="badge r4">4</span><br>Via wrapper: Ollama, LlamaCPP</td>
   <td><span class="badge r3">3</span><br>Ollama, ONNX</td>
@@ -1278,7 +1259,7 @@
 <tr class="cat-row"><td colspan="10">DOCUMENTATION, DX &amp; ECONOMICS</td></tr>
 <tr>
   <td>Documentation quality</td>
-  <td class="our-col"><span class="badge r5">5</span><br>163-entry concepts glossary (HTML), API reference, deployment guide, architecture docs, 138-section user guide, framework comparison</td>
+  <td class="our-col">313 concepts explained, API reference, user guide with 190+ sections, deployment guide, a status per capability</td>
   <td><span class="badge r3">3</span><br>Extensive but often out-of-sync with releases</td>
   <td><span class="badge r3">3</span><br>Good for RAG, narrower scope</td>
   <td><span class="badge r4">4</span><br>Microsoft Learn integration</td>
@@ -1290,7 +1271,7 @@
 </tr>
 <tr>
   <td>Ease of use / DX</td>
-  <td class="our-col"><span class="badge r4">4</span><br>Builder pattern, prelude, auto-detect environment, but Rust learning curve</td>
+  <td class="our-col">Finds your environment, has a prelude; Rust has its learning curve</td>
   <td><span class="badge r3">3</span><br>Powerful but steep learning curve, abstraction layers</td>
   <td><span class="badge r3">3</span><br>Simpler than LangChain for RAG</td>
   <td><span class="badge r3">3</span><br>Enterprise-grade, slight learning curve</td>
@@ -1302,7 +1283,7 @@
 </tr>
 <tr>
   <td>Automated test coverage</td>
-  <td class="our-col"><span class="badge r5">5</span><br>9,400 tests, 0 warnings, 42 benchmarks, CI-ready</td>
+  <td class="our-col">9,400 tests, 0 warnings, 49 benchmarks, 19 gates in CI</td>
   <td><span class="badge r3">3</span><br>Moderate (community-driven)</td>
   <td><span class="badge r3">3</span><br>Good RAG test coverage</td>
   <td><span class="badge r4">4</span><br>Microsoft CI/CD standards</td>
@@ -1314,7 +1295,7 @@
 </tr>
 <tr>
   <td>Relative performance</td>
-  <td class="our-col"><span class="badge r5">5</span><br>Native Rust: zero-cost abstractions, no GC, no GIL, compiled AOT</td>
+  <td class="our-col">Compiled, with no garbage collector. Not measured against the others</td>
   <td><span class="badge r3">3</span><br>Python overhead (GIL, interpreted)</td>
   <td><span class="badge r3">3</span><br>Python + LLM I/O bound</td>
   <td><span class="badge r4">4</span><br>.NET JIT, good concurrency</td>
@@ -1338,7 +1319,7 @@
 </tr>
 <tr>
   <td>License</td>
-  <td class="our-col"><span class="badge" style="background:#7c3aed">PolyForm NC</span><br>Commercial use requires paid license</td>
+  <td class="our-col"><span class="badge" style="background:#7c3aed">PolyForm NC</span><br>Noncommercial use only</td>
   <td>MIT</td>
   <td>MIT</td>
   <td>MIT</td>
@@ -1350,7 +1331,7 @@
 </tr>
 <tr>
   <td>Cost model</td>
-  <td class="our-col"><span class="badge" style="background:#7c3aed">Free NC</span><br>Free for personal/academic; commercial license negotiated</td>
+  <td class="our-col"><span class="badge" style="background:#7c3aed">Free NC</span><br>Free for noncommercial use</td>
   <td>Free OSS<br><span class="small">+ LangSmith $39/user/mo</span></td>
   <td>Free OSS<br><span class="small">+ LlamaCloud $50-500/mo</span></td>
   <td>Free OSS<br><span class="small">Azure API costs only</span></td>
@@ -1365,7 +1346,7 @@
 </div>
 
 <h3 style="margin-top:24px">Extended Comparison — Additional Frameworks</h3>
-<p class="dim small" style="margin-bottom:12px">Rating scale: <span class="badge r5">5 Excellent</span> <span class="badge r4">4 Strong</span> <span class="badge r3">3 Good</span> <span class="badge r2">2 Basic</span> <span class="badge r1">1 Minimal</span> <span class="badge r0">0 None</span> &bull; Purple column = ai_assistant (ours)</p>
+<p class="dim small" style="margin-bottom:12px">Rating scale: <span class="badge r5">5 Excellent</span> <span class="badge r4">4 Strong</span> <span class="badge r3">3 Good</span> <span class="badge r2">2 Basic</span> <span class="badge r1">1 Minimal</span> <span class="badge r0">0 None</span> &bull; Purple column = ai_assistant (ours), described and not scored</p>
 
 <div class="table-wrap">
 <table>
@@ -1389,7 +1370,7 @@
 <tr class="cat-row"><td colspan="12">CORE CAPABILITIES</td></tr>
 <tr>
   <td>LLM providers</td>
-  <td class="our-col"><span class="badge r5">5</span></td>
+  <td class="our-col"><span class="small">19 by name</span></td>
   <td><span class="badge r4">4</span></td>
   <td><span class="badge r4">4</span></td>
   <td><span class="badge r4">4</span></td>
@@ -1403,7 +1384,7 @@
 </tr>
 <tr>
   <td>RAG / retrieval</td>
-  <td class="our-col"><span class="badge r5">5</span></td>
+  <td class="our-col"><span class="small">BM25, optional embeddings; more as pieces</span></td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r4">4</span></td>
   <td><span class="badge r1">1</span></td>
@@ -1417,7 +1398,7 @@
 </tr>
 <tr>
   <td>Agent system</td>
-  <td class="our-col"><span class="badge r5">5</span></td>
+  <td class="our-col"><span class="small">Tools, policies, 11 roles</span></td>
   <td><span class="badge r4">4</span></td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r4">4</span></td>
@@ -1431,7 +1412,7 @@
 </tr>
 <tr>
   <td>Memory / context</td>
-  <td class="our-col"><span class="badge r5">5</span></td>
+  <td class="our-col"><span class="small">Sessions, facts, compaction</span></td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r2">2</span></td>
@@ -1445,7 +1426,7 @@
 </tr>
 <tr>
   <td>MCP support</td>
-  <td class="our-col"><span class="badge r5">5</span></td>
+  <td class="our-col"><span class="small">Server and client</span></td>
   <td><span class="badge r4">4</span></td>
   <td><span class="badge r0">0</span></td>
   <td><span class="badge r4">4</span></td>
@@ -1460,7 +1441,7 @@
 <tr class="cat-row"><td colspan="12">INFRASTRUCTURE</td></tr>
 <tr>
   <td>Distributed / P2P</td>
-  <td class="our-col"><span class="badge r5">5</span></td>
+  <td class="our-col"><span class="small">QUIC, CRDTs, DHT</span></td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r1">1</span></td>
@@ -1474,7 +1455,7 @@
 </tr>
 <tr>
   <td>Security</td>
-  <td class="our-col"><span class="badge r5">5</span></td>
+  <td class="our-col"><span class="small">Guards, PII, AES-GCM, RBAC module</span></td>
   <td><span class="badge r1">1</span><br><span class="small text-red">512 CVEs</span></td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r3">3</span></td>
@@ -1488,7 +1469,7 @@
 </tr>
 <tr>
   <td>Streaming</td>
-  <td class="our-col"><span class="badge r5">5</span></td>
+  <td class="our-col"><span class="small">SSE, WebSocket</span></td>
   <td><span class="badge r4">4</span></td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r3">3</span></td>
@@ -1502,7 +1483,7 @@
 </tr>
 <tr>
   <td>Document processing</td>
-  <td class="our-col"><span class="badge r5">5</span></td>
+  <td class="our-col"><span class="small">PDF, DOCX, EPUB, HTML and more</span></td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r1">1</span></td>
@@ -1516,7 +1497,7 @@
 </tr>
 <tr>
   <td>Evaluation</td>
-  <td class="our-col"><span class="badge r5">5</span></td>
+  <td class="our-col"><span class="small">Judges, datasets, A/B</span></td>
   <td><span class="badge r1">1</span></td>
   <td><span class="badge r5">5</span><br><span class="small">Optimizer-based</span></td>
   <td><span class="badge r3">3</span></td>
@@ -1531,7 +1512,7 @@
 <tr class="cat-row"><td colspan="12">DOCUMENTATION, DX &amp; ECONOMICS</td></tr>
 <tr>
   <td>Documentation quality</td>
-  <td class="our-col"><span class="badge r5">5</span></td>
+  <td class="our-col"><span class="small">313 concepts, guide, API</span></td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r4">4</span></td>
@@ -1545,7 +1526,7 @@
 </tr>
 <tr>
   <td>Ease of use / DX</td>
-  <td class="our-col"><span class="badge r4">4</span></td>
+  <td class="our-col"><span class="small">Rust learning curve</span></td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r4">4</span></td>
@@ -1559,7 +1540,7 @@
 </tr>
 <tr>
   <td>Automated test coverage</td>
-  <td class="our-col"><span class="badge r5">5</span></td>
+  <td class="our-col"><span class="small">9,400 tests</span></td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r4">4</span></td>
@@ -1573,7 +1554,7 @@
 </tr>
 <tr>
   <td>Relative performance</td>
-  <td class="our-col"><span class="badge r5">5</span></td>
+  <td class="our-col"><span class="small">Compiled, not measured</span></td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r3">3</span></td>
   <td><span class="badge r3">3</span></td>
@@ -1630,7 +1611,7 @@
 <tr class="cat-row"><td colspan="12">METADATA</td></tr>
 <tr>
   <td>GitHub stars</td>
-  <td class="our-col">Private</td>
+  <td class="our-col">Public repository</td>
   <td>~160k</td>
   <td>~23k</td>
   <td>~18.9k</td>
@@ -1672,7 +1653,7 @@
 </tr>
 <tr>
   <td>Unique trait</td>
-  <td class="our-col"><span class="small">Full-stack Rust, CRDTs, P2P, GEPA/SIMBA, HITL, MCTS, WebRTC, Memory OS, DevTools</span></td>
+  <td class="our-col"><span class="small">One Rust crate for the whole range, experimental</span></td>
   <td><span class="small">50+ messaging channels</span></td>
   <td><span class="small">Auto prompt optimization</span></td>
   <td><span class="small">Computer Use, handoffs</span></td>
@@ -1697,56 +1678,25 @@
 <div class="card" style="border-left: 4px solid #8b5cf6;">
   <h3 class="text-purple">ai_assistant (Ours) &mdash; Rust</h3>
   <p><strong style="color:#f59e0b">Status: Experimental</strong> &mdash; Active development, API surface may change. Not yet production-ready.</p>
-  <p><strong>What it is:</strong> A single Rust crate with a small mandatory dependency surface: <strong>12 of its 77 declared dependencies are required</strong> (serde, regex, chrono, ureq, uuid and a handful more) and the other 65 sit behind feature flags, so a narrow build pulls in very little. 582 source files, 591K LoC, <strong>9,400 library tests passing with 0 warnings</strong> under the CI feature set, 99 feature flags, 55 examples.</p>
+  <p><strong>What it is:</strong> A single Rust crate with a small mandatory dependency surface: <strong>12 of its 77 declared dependencies are required</strong> (serde, regex, chrono, ureq, uuid and a handful more) and the other 65 sit behind feature flags, so a narrow build pulls in very little. 588 source files, 605K LoC, <strong>9,400 library tests passing with 0 warnings</strong> under the CI feature set, 99 feature flags, 55 examples.</p>
   <p><strong>What it is not:</strong> finished. Completeness is tracked per capability in <code>docs/CAPABILITIES.md</code>, which marks each one <em>hecho</em> / <em>parcial</em> / <em>no</em>, rather than asserted in one word on this page.</p>
   <p style="font-size:0.85em; color:#94a3b8;"><em>Note: This comparison is based on the full GitHub project. The <code>ai_assistant_core</code> package on crates.io contains basic LLM providers only.</em></p>
-  <p><strong>Unique strengths:</strong></p>
+  <p><strong>What it has:</strong></p>
   <ul>
-    <li>Only full-stack Rust AI framework (RAG + agents + distributed + security + streaming + voice + media + distillation)</li>
-    <li>Built-in distributed computing: CRDTs, DHT, MapReduce, QUIC/TLS, P2P with NAT traversal</li>
-    <li>Security: RBAC, SHA-256 and HMAC-SHA256 implemented in-crate with known-answer tests against the published FIPS 180-4 and RFC 4231 vectors, AES-256-GCM via the <code>aes-gcm</code> crate, PII detection, bias/toxicity detection, Constitutional AI</li>
-    <li>Advanced RAG: Self-RAG, CRAG, Graph RAG, RAPTOR, 5-tier auto-selection, discourse-aware chunking, MMR diversity</li>
-    <li>EmbeddingProvider trait with 4 backends (LocalTfIdf, Ollama, OpenAI, HuggingFace) for unified embedding API</li>
-    <li>Native GeminiProvider (streaming SSE, embeddings, tool calling, model listing) + 7 OpenAI-compatible presets (Groq, Together, Fireworks, DeepSeek, Mistral, Perplexity, OpenRouter)</li>
-    <li>Provider auto-discovery with automatic failover and key rotation</li>
-    <li>Full autonomous agent system with 5 autonomy levels, task boards, scheduling, CDP browser automation, distributed multi-node agent execution</li>
-    <li>JSON Schema structured output with validation, enforcement, and retry loop</li>
-    <li><strong>[v5]</strong> Advanced prompt optimization: GEPA (NSGA-II genetic Pareto optimizer), MIPROv2 (multi-stage instruction proposal), prompt assertions &amp; constraints, LM adapters &mdash; comparable to DSPy</li>
-    <li><strong>[v5]</strong> MCP v2 protocol: Streamable HTTP transport, OAuth 2.1 with PKCE, tool annotations (read_only, destructive, idempotent)</li>
-    <li><strong>[v5]</strong> Real-time voice agents: Bidirectional audio streaming, VAD (Voice Activity Detection), conversation turn management</li>
-    <li><strong>[v5]</strong> Media generation: Image gen (DALL-E, Stable Diffusion, Flux, local), image editing, video gen (Runway, Sora, Replicate)</li>
-    <li><strong>[v5]</strong> Distillation pipeline: Trajectory collection, scoring &amp; filtering, dataset building (ChatML, Alpaca, ShareGPT), data flywheel orchestrator</li>
-    <li><strong>[v5]</strong> OTel GenAI conventions: GenAI semantic attributes, hierarchical agent tracing, cost attribution &amp; budget enforcement</li>
-    <li><strong>[v5]</strong> Durable execution &amp; agent patterns: Auto state persistence, 6 named conversation patterns, declarative agent definitions (JSON/TOML), agent handoffs with context transfer</li>
-    <li><strong>[v5]</strong> Constrained decoding: GBNF grammar-guided generation, JSON Schema &rarr; grammar compiler, streaming structured validation</li>
-    <li><strong>[v5]</strong> Memory evolution: Semantic fact consolidation, temporal memory graphs with causal chains, self-evolving procedures (MemRL)</li>
-    <li><strong>[v6]</strong> Full MCP spec: Elicitation, Audio, Batching, Completions + Remote MCP Client</li>
-    <li><strong>[v6]</strong> HITL (Human-in-the-Loop): Approval gates, escalation, corrections, policies &mdash; closes gap vs LangGraph 2.x</li>
-    <li><strong>[v6]</strong> SIMBA prompt optimizer: Closes gap vs DSPy 2.6, reasoning traces, LLM-as-Judge optimization</li>
-    <li><strong>[v6]</strong> Memory OS: Auto-extraction &mdash; closes gap vs Mem0/Zep/LangMem</li>
-    <li><strong>[v6]</strong> Discourse-aware chunking + MMR diversity &mdash; closes gap vs LlamaIndex 0.12</li>
-    <li><strong>[v6]</strong> Agent eval: Trajectory analysis + red teaming &mdash; closes gap vs CLEAR/Google</li>
-    <li><strong>[v6]</strong> MCTS + Process Reward Models &mdash; closes gap vs LangGraph/AutoGen</li>
-    <li><strong>[v6]</strong> WebRTC sub-200ms voice transport &mdash; closes gap vs OpenAI Realtime/Google ADK</li>
-    <li><strong>[v6]</strong> Multi-backend sandbox: Podman/WASM/Process &mdash; closes gap vs Daytona/E2B</li>
-    <li><strong>[v6]</strong> Agent DevTools: Debugging, profiling, replay</li>
-    <li><strong>[v8]</strong> HTTP server hardening: Auth middleware, CORS, request correlation IDs, graceful shutdown, Prometheus metrics endpoint, request limits, TLS config</li>
-    <li><strong>[v8]</strong> Output guardrails: PII + toxicity output guards (PostReceive stage)</li>
-    <li><strong>[v8]</strong> File-based memory persistence with atomic writes</li>
-    <li><strong>[v8]</strong> Contextual error handling: ContextualError, ResultExt for error context enrichment</li>
-    <li><strong>[v8]</strong> Config hot-reload: ConfigWatcher for runtime configuration changes</li>
-    <li><strong>[v8]</strong> Dockerfile for containerized deployment</li>
-    <li><strong>[v8]</strong> Structured provider logging + module-level logging</li>
-    <li><strong>[v9]</strong> Server API completeness: SSE streaming, gzip response compression, rate limiting middleware, API versioning (v1/v2)</li>
-    <li><strong>[v9]</strong> Feature integration: Constrained decoding, HITL, MCP, and distillation wired into HTTP server endpoints</li>
-    <li><strong>[v9]</strong> Audit logging, structured error responses, compressed memory snapshots</li>
-    <li>Reranking: CrossEncoder (word overlap by default, or your model), Reciprocal Rank Fusion, MMR diversity, cascade pipelines</li>
-    <li>A/B testing framework: ExperimentManager, VariantAssigner, significance testing</li>
-    <li>Per-request cost tracking: CostDashboard, CostMiddleware, CostAwareConfig, budget alerts</li>
-    <li>Zero external service dependencies &mdash; fully self-contained</li>
-    <li>Rust performance and memory safety</li>
+    <li>19 model providers by name, local and cloud, with streaming, retries and a configurable fallback</li>
+    <li>Search in your documents by words (BM25 over SQLite), with embeddings if you turn them on; Self-RAG, retrieval grading, Graph RAG, RAPTOR and reranking as functions to call</li>
+    <li>Agents that use tools, with 3 autonomy levels, policies, approval before risky tools, a task board and a cron scheduler</li>
+    <li>Teams of agents with 11 roles and 6 conversation patterns</li>
+    <li>MCP server and client: tools, resources and prompts</li>
+    <li>HTTP server with API key, CORS, Prometheus metrics, gzip, streaming, and TLS with a feature</li>
+    <li>A proxy with optional filters, rate limit, cache, budget and audit log</li>
+    <li>11 guards for input and output, PII detection, AES-256-GCM through the <code>aes-gcm</code> crate</li>
+    <li>Pieces to work on several machines: QUIC/TLS 1.3, CRDTs, DHT, MapReduce</li>
+    <li>Prompt optimisers: GEPA, MIPROv2 and SIMBA</li>
+    <li>Checks against invented answers, with five public datasets to measure them</li>
+    <li>Speech to text and text to speech; images with DALL-E, Stable Diffusion and Replicate</li>
   </ul>
-  <p><strong>Remaining gaps (honest assessment):</strong> No managed platform/SaaS. No public community or ecosystem yet. <span class="text-green">(v6 closes all remaining competitive gaps: HITL vs LangGraph, SIMBA vs DSPy, Memory OS vs Mem0/Zep, discourse-aware RAG vs LlamaIndex, agent eval + red teaming vs CLEAR, MCTS vs AutoGen, WebRTC voice vs OpenAI Realtime, multi-backend sandbox vs E2B, full MCP spec. v8 hardens production infrastructure: HTTP server with auth/CORS/Prometheus/TLS, output guardrails, memory persistence, contextual errors, config hot-reload, Dockerfile, structured logging. v9 completes server API: SSE streaming, gzip compression, rate limiting, API versioning, feature integration (constrained decoding, HITL, MCP, distillation), audit logging, structured errors, compressed snapshots. All technical feature gaps resolved.)</span></p>
+  <p><strong>What it lacks:</strong> users, a community, and time in production. See the tab &laquo;What Is Missing&raquo;.</p>
 </div>
 
 <div class="card" style="border-left: 4px solid #3b82f6;">
@@ -1811,7 +1761,7 @@
   <p><strong>What it is:</strong> Viral autonomous AI agent that connects LLMs to your local machine and 50+ messaging channels (WhatsApp, Telegram, Slack, Discord, Teams, iMessage, Signal, Matrix...).</p>
   <p><strong>Strengths:</strong> Massive adoption (fastest-growing GitHub repo), ClawRAG for knowledge indexing, skills marketplace (ClawHub), self-hosted/privacy-focused, broad LLM support.</p>
   <p><strong>Weaknesses:</strong> <span class="text-red"><strong>CRITICAL SECURITY ISSUES:</strong></span> 512 vulnerabilities found in audit (8 critical), authentication disabled by default, 30,000+ exposed instances found on internet, 341 malicious skills on ClawHub ("ClawHavoc" campaign). CrowdStrike, Sophos, and multiple security firms have published warnings. Architecture fundamentally questioned.</p>
-  <p class="small dim">OpenClaw is a cautionary tale: massive popularity doesn't equal security. Our Rust library's security-by-default approach (RBAC, AES-256-GCM, PII detection, Constitutional AI) is the exact opposite philosophy.</p>
+  <p class="small dim">OpenClaw is a cautionary tale: massive popularity doesn't equal security. The same applies to us: the server of ai_assistant asks for no key until you give it one, and its filters are off until you turn them on.</p>
 </div>
 
 <div class="card" style="border-left: 4px solid #84cc16;">
@@ -1894,7 +1844,7 @@
 
 <div class="card">
 <h3>ai_assistant vs. the Rust Landscape</h3>
-<p>The Rust AI ecosystem is still maturing. Most Rust libraries focus on a single concern (inference, LLM API clients, vector DBs), while <strong>ai_assistant</strong> is the only project attempting a comprehensive, full-stack AI framework comparable to Python's LangChain or LlamaIndex.</p>
+<p>The Rust AI ecosystem is still maturing. Most Rust libraries focus on a single concern (inference, LLM API clients, vector DBs), while <strong>ai_assistant</strong> tries to cover the whole range, as LangChain or LlamaIndex do in Python.</p>
 </div>
 
 <div class="table-wrap">
@@ -1911,36 +1861,36 @@
 </tr>
 </thead>
 <tbody>
-<tr><td>LLM Providers (cloud)</td><td class="our-col">OpenAI, Anthropic, Gemini (native), Mistral, HuggingFace, Bedrock + 7 OpenAI-compat presets</td><td>OpenAI, Anthropic, Cohere, Gemini</td><td>OpenAI, Anthropic, Ollama</td><td>ChatGPT, LLaMa</td><td>Local only (Candle)</td><td>Local only (inference)</td></tr>
-<tr><td>LLM Providers (local)</td><td class="our-col">Ollama, LM Studio, llama.cpp (+PrismML fork), Kobold, LocalAI</td><td>Ollama</td><td>Ollama</td><td>LLaMa, Alpaca</td><td>Pure Rust (no API)</td><td>HF, GGUF (native)</td></tr>
-<tr><td>RAG / Vector</td><td class="our-col">SQLite FTS5, Qdrant, LanceDB, Pinecone, Chroma, Milvus, pgvector, hybrid</td><td>Qdrant, MongoDB, LanceDB</td><td>SurrealDB, Qdrant</td><td>Basic</td><td>Built-in chunking</td><td>N/A</td></tr>
-<tr><td>Advanced RAG</td><td class="our-col">Self-RAG, CRAG, Graph RAG, RAPTOR, reranking, discourse-aware chunking, MMR diversity</td><td>VectorStoreIndex</td><td>Semantic routing</td><td>Data processing</td><td>Semantic chunks</td><td>N/A</td></tr>
-<tr><td>Agent System</td><td class="our-col">5 autonomy levels, multi-agent, task board, distributed agents, deterministic BestFit, HITL, MCTS, DevTools</td><td>Agentic pipelines, tool use</td><td>Chain-based agents</td><td>Chain architecture</td><td>No agent system</td><td>N/A (inference only)</td></tr>
-<tr><td>Memory</td><td class="our-col">Sessions, compaction, snapshots, adaptive, semantic facts, temporal graphs, causal chains, MemRL, Memory OS with auto-extraction, file persistence (atomic writes)</td><td>Conversation history</td><td>LangChain-style memory</td><td>Chain context</td><td>Document pipeline</td><td>N/A</td></tr>
-<tr><td>MCP</td><td class="our-col">Server + Client, full MCP spec: Streamable HTTP, OAuth 2.1+PKCE, tool annotations, Elicitation, Audio, Batching, Completions, Remote Client</td><td>Via mcp-rig</td><td>No</td><td>No</td><td>No</td><td>MCP server</td></tr>
-<tr><td>Distributed / P2P</td><td class="our-col">QUIC, CRDTs, DHT, MapReduce, NAT traversal</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
-<tr><td>Security</td><td class="our-col">RBAC, AES-256-GCM, SHA-256, HMAC-SHA256, PII, GuardrailPipeline (6 guards + output PII/toxicity), Constitutional AI, webhook signatures, HTTP auth middleware, rate limiting, audit logging</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
-<tr><td>Streaming</td><td class="our-col">SSE (client+server), WebSocket (RFC 6455), gzip compression, resumable, bidirectional audio, WebRTC, rate limiting</td><td>Async streaming</td><td>Async</td><td>Async</td><td>Structured gen</td><td>Streaming inference</td></tr>
+<tr><td>LLM Providers (cloud)</td><td class="our-col">OpenAI, Anthropic, Gemini, Mistral, Bedrock, Azure OpenAI, Groq, Together, Fireworks, DeepSeek, Perplexity, OpenRouter</td><td>OpenAI, Anthropic, Cohere, Gemini</td><td>OpenAI, Anthropic, Ollama</td><td>ChatGPT, LLaMa</td><td>Local only (Candle)</td><td>Local only (inference)</td></tr>
+<tr><td>LLM Providers (local)</td><td class="our-col">Ollama, LM Studio, llama.cpp (+PrismML fork), vLLM, Kobold.cpp, LocalAI, text-generation-webui</td><td>Ollama</td><td>Ollama</td><td>LLaMa, Alpaca</td><td>Pure Rust (no API)</td><td>HF, GGUF (native)</td></tr>
+<tr><td>RAG / Vector</td><td class="our-col">SQLite FTS5; clients for Qdrant, LanceDB, Pinecone, Chroma, Milvus, Weaviate, Redis, Elasticsearch</td><td>Qdrant, MongoDB, LanceDB</td><td>SurrealDB, Qdrant</td><td>Basic</td><td>Built-in chunking</td><td>N/A</td></tr>
+<tr><td>Advanced RAG</td><td class="our-col">Self-RAG, retrieval grading, Graph RAG, RAPTOR, reranking, to call from your program</td><td>VectorStoreIndex</td><td>Semantic routing</td><td>Data processing</td><td>Semantic chunks</td><td>N/A</td></tr>
+<tr><td>Agent System</td><td class="our-col">3 autonomy levels, multi-agent, task board, BestFit, MCTS planner to call</td><td>Agentic pipelines, tool use</td><td>Chain-based agents</td><td>Chain architecture</td><td>No agent system</td><td>N/A (inference only)</td></tr>
+<tr><td>Memory</td><td class="our-col">Sessions, compaction, snapshots, facts, file persistence (atomic writes)</td><td>Conversation history</td><td>LangChain-style memory</td><td>Chain context</td><td>Document pipeline</td><td>N/A</td></tr>
+<tr><td>MCP</td><td class="our-col">Server and client: tools, resources, prompts</td><td>Via mcp-rig</td><td>No</td><td>No</td><td>No</td><td>MCP server</td></tr>
+<tr><td>Distributed / P2P</td><td class="our-col">QUIC, CRDTs, DHT, MapReduce, UPnP</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td>Security</td><td class="our-col">PII, 11 guards, AES-256-GCM, SHA-256, HMAC-SHA256, RBAC module, API key on the server, signed webhooks</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td>Streaming</td><td class="our-col">SSE (client and server), WebSocket (RFC 6455), gzip compression</td><td>Async streaming</td><td>Async</td><td>Async</td><td>Structured gen</td><td>Streaming inference</td></tr>
 <tr><td>Documents</td><td class="our-col">PDF, EPUB, DOCX, ODT, HTML, CSV, EML, PPTX, XLSX, images, feeds, S3, GDrive</td><td>None</td><td>PDF, HTML, CSV</td><td>Summarization</td><td>Chunking only</td><td>None</td></tr>
-<tr><td>Evaluation</td><td class="our-col">Criterion benchmarks, hallucination, ensemble, LLM-as-judge, JSON Schema validation, A/B testing, cost tracking, GEPA/MIPROv2/SIMBA prompt optimization, trajectory analysis, red teaming, MCTS, Prometheus metrics, audit logging</td><td>None</td><td>None</td><td>None</td><td>None</td><td>Benchmarks (inference)</td></tr>
-<tr><td>Voice / Audio</td><td class="our-col">Bidirectional audio streaming, VAD, conversation turn management, WebRTC sub-200ms voice transport</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
-<tr><td>Media Generation</td><td class="our-col">Image gen (DALL-E/SD/Flux/local), image editing, video gen (Runway/Sora/Replicate)</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
-<tr><td>Distillation</td><td class="our-col">Trajectory collection/scoring/filtering, ChatML/Alpaca/ShareGPT, data flywheel</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
-<tr><td>Constrained Decoding</td><td class="our-col">GBNF grammar-guided gen, JSON Schema&rarr;grammar compiler, streaming validation</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
-<tr><td>Durable Execution</td><td class="our-col">Auto state persistence, file-based memory persistence (atomic writes), compressed snapshots, 6 conversation patterns, declarative agents (JSON/TOML), handoffs, agent DevTools</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
-<tr><td>Sandbox</td><td class="our-col">Multi-backend: Podman, WASM, Process sandboxing</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
-<tr><td>HITL / MCTS</td><td class="our-col">Approval gates, escalation, corrections; MCTS + Process Reward Models</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
-<tr><td>Browser</td><td class="our-col">Real CDP, Chrome management, wired into AiAssistant</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td>Evaluation</td><td class="our-col">Criterion benchmarks, hallucination checks, LLM-as-judge, JSON Schema validation, A/B testing, cost tracking, prompt optimisers, Prometheus metrics</td><td>None</td><td>None</td><td>None</td><td>None</td><td>Benchmarks (inference)</td></tr>
+<tr><td>Voice / Audio</td><td class="our-col">Speech to text, text to speech, VAD, turn management</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td>Media Generation</td><td class="our-col">Images (DALL-E, Stable Diffusion, Replicate)</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td>Distillation</td><td class="our-col">Scoring and export of the trajectories you hand it: ChatML, Alpaca, ShareGPT</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td>Constrained Decoding</td><td class="our-col">Builds GBNF grammars and validates the answer; does not send them yet</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td>Durable Execution</td><td class="our-col">Workflows with checkpoints and resume, memory in files, compressed snapshots, agents declared in JSON or basic TOML</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td>Sandbox</td><td class="our-col">Docker, or a child process without isolation. Podman and WASM are declared and not implemented</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td>HITL / MCTS</td><td class="our-col">Approval before a risky tool; MCTS planner to call</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td>Browser</td><td class="our-col">Chrome over CDP, to register in your agent</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
 <tr><td>WASM</td><td class="our-col">web-sys, js-sys, wasm-bindgen</td><td>N/A</td><td>N/A</td><td>N/A</td><td>WebGPU (planned)</td><td>N/A</td></tr>
 <tr><td>Tests</td><td class="our-col"><strong>9,400</strong> (0 warnings)</td><td>Moderate</td><td>Moderate</td><td>Basic</td><td>Moderate</td><td>Extensive (inference)</td></tr>
-<tr><td>GitHub Stars</td><td class="our-col">Private</td><td>~5.9k</td><td>~1.2k</td><td>~1.6k</td><td>~938</td><td>~6.3k</td></tr>
+<tr><td>GitHub Stars</td><td class="our-col">Public repository</td><td>~5.9k</td><td>~1.2k</td><td>~1.6k</td><td>~938</td><td>~6.3k</td></tr>
 </tbody>
 </table>
 </div>
 
 <div class="card" style="border-left: 4px solid #8b5cf6; margin-top: 16px;">
   <h3>Key Takeaway</h3>
-  <p><strong>ai_assistant covers 20x+ more feature surface</strong> than any other Rust AI library. While Rig leads in community adoption and clean API design for LLM interactions, it only covers ~15% of what ai_assistant implements. No other Rust project has distributed computing, security, evaluation, browser automation, document processing, voice agents, media generation, distillation pipelines, constrained decoding, or durable execution at all. With 9,400 tests across 582 source files and 99 feature flags, <strong>v6</strong> adds HITL (Human-in-the-Loop), full MCP spec completeness (Elicitation, Audio, Batching, Completions, Remote Client), SIMBA prompt optimizer, Memory OS with auto-extraction, discourse-aware chunking + MMR diversity, agent eval with trajectory analysis + red teaming, MCTS + Process Reward Models, WebRTC sub-200ms voice transport, multi-backend sandbox (Podman/WASM/Process), and agent DevTools (debugging, profiling, replay). <strong>v8</strong> hardens production infrastructure: HTTP server with auth/CORS/Prometheus/graceful shutdown/TLS, output guardrails, file-based memory persistence, contextual errors, config hot-reload, Dockerfile, and structured logging. <strong>v9</strong> completes server API: SSE streaming, gzip compression, rate limiting, API versioning, feature integration (constrained decoding, HITL, MCP, distillation), audit logging, structured errors, and compressed snapshots. <strong>v12</strong> improves code quality: proper feature gating, dead code audit, +194 tests, 6 new examples (37 total). ai_assistant now has production-grade tooling that exceeds most open-source AI frameworks in any language. All competitive gaps are closed.</p>
+  <p>ai_assistant covers more areas than the other Rust libraries in this table, and none of them in the depth of a library devoted to one. If you need model calls, tools and a simple RAG in Rust, with a community behind, Rig is the safer choice today.</p>
 </div>
 
 <div class="card">
@@ -1951,819 +1901,46 @@
     <li><strong>Scale:</strong> 97M+ monthly SDK downloads, 10,000+ active public servers</li>
     <li><strong>Latest spec:</strong> 2025-11-25 (Streamable HTTP, OAuth 2.1, server identity, async ops)</li>
     <li><strong>Rust SDK:</strong> Official <code>rmcp</code> crate supports 2025-11-25 spec, <code>#[tool]</code> macro</li>
-    <li><strong>Our status:</strong> Full MCP spec compliance: Streamable HTTP transport, OAuth 2.1 with PKCE, tool annotations (read_only, destructive, idempotent), Elicitation, Audio, Batching, Completions, and Remote MCP Client. v6 closes all remaining MCP gaps.</li>
+    <li><strong>Our status:</strong> Server and client on 2025-03-26: tools, resources, prompts, ping and tool annotations. Elicitation, audio, batching and completions exist only as types.</li>
   </ul>
 </div>
 </div>
 
 <!-- ==================== TAB: GAP ANALYSIS ==================== -->
 <div id="tab-gaps" class="tab-content">
-<h2>Gap Analysis &mdash; Phase 6-11 + v2 Phases 1-4 + v5 Phases 1-9 + v6 Phases 1-10 + v8 + v9 Updates (Feb 2026)</h2>
-<p class="dim" style="margin-bottom:16px">All 21 previously identified feature gaps have been implemented. Phases 6-11 closed all original roadmap items (39/39). v2 Phases 1-4 added providers, async plugin, evaluation, guardrails, and CI/CD. v5 Phases 1-9 added 9 major capability areas. <strong>v6 Phases 1-10</strong> close all remaining competitive gaps: full MCP spec completeness (Elicitation, Audio, Batching, Completions) + Remote MCP Client, HITL (approval gates, escalation, corrections, policies), SIMBA optimizer, Memory OS with auto-extraction, discourse-aware chunking + MMR diversity, agent eval (trajectory analysis + red teaming), MCTS + Process Reward Models, WebRTC sub-200ms voice transport, multi-backend sandbox (Podman/WASM/Process), and agent DevTools (debugging, profiling, replay). <strong>v8</strong> hardens production infrastructure: HTTP server (auth middleware, CORS, correlation IDs, graceful shutdown, Prometheus metrics, request limits, TLS), output guardrails (PII+toxicity PostReceive), file-based memory persistence (atomic writes), contextual error handling (ContextualError, ResultExt), config hot-reload (ConfigWatcher), Dockerfile, structured provider + module-level logging. <strong>v9</strong> completes server API with 26/26 items: SSE streaming, gzip compression, rate limiting, API versioning, feature integration (constrained decoding, HITL, MCP, distillation), audit logging, structured errors, compressed snapshots. <strong>v12</strong> improves code quality: proper feature gating, dead code audit (54&rarr;37), +194 tests, 6 new examples. 9,400 tests, 582 source files, 99 feature flags, 0 warnings. All technical feature gaps are now resolved.</p>
+<h2>What Is Missing</h2>
+<p>This tab used to list more than a hundred items marked as resolved. Reading the code one by one showed that several were not: they were built and connected to nothing, or simulated. This is what we know is missing at the end of December 2026. The status of each capability, with the test that proves it, is in <a href="https://github.com/OrlandoLuque/ai_assistant/blob/master/docs/CAPABILITIES.md">CAPABILITIES.md</a>.</p>
 
-<h3 style="color:#10b981">Resolved &mdash; Former Critical Gaps (Now Implemented)</h3>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Cloud LLM Provider Breadth</strong></p>
-  <p class="small">Now supports 15+ providers: OpenAI, Anthropic, Google Gemini (native GeminiProvider with streaming SSE, embeddings, tool calling), Mistral AI, HuggingFace Inference, AWS Bedrock, plus 7 OpenAI-compatible AiProvider presets (Groq, Together, Fireworks, DeepSeek, Mistral, Perplexity, OpenRouter). Dedicated EmbeddingProvider trait with 4 backends (LocalTfIdf, Ollama, OpenAI, HuggingFace). AsyncProviderPlugin trait with sync/async bridge adapters (v2 Phase 2). Unified tool calling: Ollama generate_with_tools() native + PromptToolFallback for KoboldCpp and any provider (v2 Phase 3). v2 Phase 1.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>MCP Full Spec Compliance</strong></p>
-  <p class="small">MCP v2 protocol with Streamable HTTP transport, OAuth 2.1 with PKCE, tool annotations (read_only, destructive, idempotent). v6 adds full spec completeness: Elicitation, Audio, Batching, Completions, and Remote MCP Client. Compatible with the MCP ecosystem of 10,000+ public servers. v5 Phase 2 + v6 Phase 1.</p>
-</div>
-
-<div class="gap-critical">
-  <p><span class="tag tag-crit">REMAINING</span> <strong>Community &amp; Ecosystem</strong></p>
-  <p class="small dim">A public repository with 1 star and no forks (measured 2026-12-30). LangChain has 120k stars and 2000+ contributors. Even Rig (Rust) has 5.9k stars. There is a documentation site (this one) and a basic providers-only package, <code>ai_assistant_core</code>, on crates.io; there is no Discord or other community channel.</p>
-  <p class="small"><strong>Impact:</strong> Zero ecosystem effect. No third-party integrations or contributions.</p>
-</div>
-
-<h3 style="color:#10b981">Resolved &mdash; Former Important Gaps (Now Implemented)</h3>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Vector DB Integrations</strong></p>
-  <p class="small">Now 7 backends: InMemory, Qdrant, LanceDB, Pinecone, Chroma, Milvus, pgvector. Covers the most commonly used vector databases in production.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Document Format Coverage</strong></p>
-  <p class="small">Now supports 12+ formats: PDF, EPUB, DOCX, ODT, HTML, TXT, CSV, EML (email), PPTX, XLSX, image metadata extraction, plus cloud connectors (S3, Google Drive).</p>
-</div>
-
-<div class="gap-important">
-  <p><span class="tag tag-imp">REMAINING</span> <strong>Managed Deployment / Platform</strong></p>
-  <p class="small dim">No equivalent to LangSmith, LlamaCloud, Haystack Enterprise, or CrewAI AMP. No hosted service, no dashboard. <strong>v8 partially mitigates:</strong> Dockerfile for containerized deployment, HTTP server with auth/CORS/Prometheus metrics/graceful shutdown/TLS config, config hot-reload via ConfigWatcher. <strong>v9 further mitigates:</strong> SSE streaming endpoints, gzip response compression, rate limiting middleware, API versioning (v1/v2), audit logging, and structured error responses cover what an external API consumer expects. It has not run in production and has no external users, so "ready" is not a claim this page makes.</p>
-  <p class="small"><strong>Impact:</strong> Deployment is easier with a Dockerfile and a hardened HTTP server (v8+v9), but there is no managed platform or SaaS.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Observability &amp; Tracing</strong></p>
-  <p class="small">Now includes OpenTelemetry integration for traces, spans, and metrics exportable to Jaeger, Grafana, and Datadog, alongside Prometheus metrics endpoint and flow analysis. v8 adds structured provider logging and module-level logging for fine-grained operational visibility. v9 adds audit logging for all server API operations.</p>
-</div>
-
-<h3 style="color:#10b981">Resolved &mdash; Former Nice-to-Have Gaps (Now Implemented)</h3>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Resumable Streaming</strong></p>
-  <p class="small">Stream checkpointing and reconnection support added. Clients can resume from disconnect point.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Code Execution Sandbox (Multi-Backend)</strong></p>
-  <p class="small">Sandboxed code execution environment implemented for safe agent code execution. v6 adds multi-backend support: Podman containers (rootless), WASM isolation, and OS process sandboxing. Closes gap vs Daytona/E2B.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>UI Framework Hooks</strong></p>
-  <p class="small">ChatStreamEvent (8 variants: Connected, TokenReceived, ToolCallStart, ToolCallEnd, Thinking, Error, UsageUpdate, Completed), ChatHooks (subscriber management), StreamAdapter, ChatSession, ChatStatus, UsageInfo, ChatMessage. Framework-agnostic hooks for UI integration. 16 tests. Phase 11.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Agent Graph Visualization</strong></p>
-  <p class="small">AgentGraph, AgentNode, AgentEdge, EdgeType (DataFlow, Control, Delegation, Feedback), ExecutionTrace, TraceStep, GraphAnalytics (critical path, bottleneck detection, utilization metrics). DOT/Mermaid/JSON export. from_dag() conversion for DAG executor integration. 17 tests. Phase 11.</p>
-</div>
-
-<h3 style="color:#10b981">Additional Resolved Items (Phases 1-5)</h3>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>LLM-as-Judge Evaluator (Full System)</strong></p>
-  <p class="small">LlmJudge with 6 EvalCriterion (relevance, coherence, fluency, harmlessness, accuracy, depth), pairwise comparison (PairwiseResult), RAG faithfulness evaluation (RagFaithfulnessResult), batch evaluation (BatchEvalResult). Builds evaluation prompts and parses LLM responses for quality assessment. 746 lines, 15 tests. v2 Phase 3.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Unified Tool Calling (Ollama + PromptToolFallback)</strong></p>
-  <p class="small">Ollama generate_with_tools() native support for local LLMs + PromptToolFallback struct for prompt-based tool calling fallback (works with KoboldCpp and any provider). Both Ollama and KoboldCpp now report tool_calling: true. v2 Phase 3 (3.3).</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Guardrail Pipeline (Unified Guard System)</strong></p>
-  <p class="small">New guardrail_pipeline.rs module (770 lines) with unified Guard trait, GuardrailPipeline orchestrator, 6 built-in guards: ContentLengthGuard, RateLimitGuard, PatternGuard, ToxicityGuard, PiiGuard, AttackGuard. Pipeline supports PreSend/PostReceive stages, configurable thresholds, violation logging/audit trail. v2 Phase 3 (3.5). v8 adds dedicated output guardrails: PII and toxicity guards on the PostReceive stage for automatic output filtering.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>CI/CD Pipeline</strong></p>
-  <p class="small">GitHub Actions CI workflow with check, test, clippy, and fmt jobs. Automated quality assurance for the entire project. v2 Phase 4 (4.4).</p>
-</div>
-
-<h3 style="color:#f97316">v5 New Capabilities (Feb 2026)</h3>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Advanced Prompt Optimization (GEPA + MIPROv2)</strong></p>
-  <p class="small">GEPA (Genetic Pareto Optimizer using NSGA-II), MIPROv2 (Multi-stage Instruction Proposal), prompt assertions &amp; constraints, LM adapters (provider-aware formatting). DSPy-class prompt optimization in Rust. v5 Phase 1.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>MCP v2 Protocol</strong></p>
-  <p class="small">Streamable HTTP transport, OAuth 2.1 with PKCE, tool annotations (read_only, destructive, idempotent). Full MCP v2 spec compliance. v5 Phase 2.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Real-Time Voice Agents</strong></p>
-  <p class="small">Bidirectional audio streaming, Voice Activity Detection (VAD), conversation turn management. Comparable to OpenAI Realtime API and Google ADK voice capabilities. v5 Phase 3.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Media Generation (Image + Video)</strong></p>
-  <p class="small">Image generation via DALL-E, Stable Diffusion, Flux, and local models. Image editing operations. Video generation via Runway, Sora, and Replicate. Comparable to Vercel AI SDK 6 and Stability AI. v5 Phase 4.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Distillation Pipeline (Data Flywheel)</strong></p>
-  <p class="small">Trajectory collection, scoring &amp; filtering, dataset building in ChatML/Alpaca/ShareGPT formats, data flywheel orchestrator. Comparable to OpenAI distillation and NVIDIA Blueprint flywheel. v5 Phase 5.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>OTel GenAI Conventions</strong></p>
-  <p class="small">GenAI semantic attributes following OTel GenAI spec, hierarchical agent tracing, cost attribution &amp; budget enforcement. Comparable to AG2, CrewAI, and LiteLLM observability. v5 Phase 6.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Durable Execution &amp; Agent Patterns</strong></p>
-  <p class="small">Automatic state persistence, 6 named conversation patterns, declarative agent definitions in JSON/TOML, agent handoffs with context transfer. Comparable to LangGraph, Pydantic AI, AG2/AutoGen, and OpenAI Agents SDK handoffs. v5 Phase 7.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Constrained Decoding (GBNF)</strong></p>
-  <p class="small">Grammar-guided generation using GBNF, JSON Schema &rarr; grammar compiler, streaming structured validation. Comparable to XGrammar, llguidance, Outlines, and Pydantic AI. v5 Phase 8.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Memory Evolution (Temporal Graphs + MemRL)</strong></p>
-  <p class="small">Enhanced memory consolidation with semantic facts, temporal memory graphs with causal chains, self-evolving procedures via MemRL. Based on academic research including MemAgents (ICLR 2026) and MemRL (ICLR 2026). v5 Phase 9.</p>
-</div>
-
-<h3 style="color:#6366f1">V91-V95 Capabilities (Apr 2026) &mdash; Claude Code Parity</h3>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">V91</span> <strong>Composable Prompt Fragments</strong></p>
-  <p class="small"><code>PromptBuilder</code> assembles system prompts from named, priority-ordered <code>PromptFragment</code>s (11 catalog, 6 presets: <code>Minimal</code>, <code>ToolUseChatbot</code>, <code>RagAssistant</code>, <code>AgenticLoop</code>, <code>ResearchAgent</code>, <code>CodeDeveloper</code>). Deterministic output + <code>AppliedFragments</code> manifest. Claude Code, Cursor, and LangChain all hand-stitch system prompts; this is the only Rust crate with a structured fragment-composition model + butler-driven preset recommendations. Behind feature <code>prompt-fragments</code>.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">V92</span> <strong>Claude Code Permission-Label Adapter</strong></p>
-  <p class="small">Maps internal <code>PermissionRequirement</code> / <code>DefaultDecision</code> triples to Claude Code's 5 permission labels (<code>ReadOnly</code>, <code>WorkspaceWrite</code>, <code>DangerFullAccess</code>, <code>Prompt</code>, <code>Allow</code>) via a table-driven <code>to_claude_code_label()</code>. Host applications (Claude Code, Cursor, custom IDEs) get native-feeling permission UX without hand-maintaining a second enum. Behind feature <code>autonomous</code>.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">V93-V95</span> <strong>In-Crate Stall Detection</strong></p>
-  <p class="small">Deterministic heuristics (no LLM call needed) detect when an agent burns budget without progress. Signals: <code>RepeatedToolCall</code> (FNV-1a hash ring buffer, hard invariant), <code>Overheating</code> (rate-based), <code>Frustrated</code> (EN/ES/FR/DE lexicons). Precedence: <code>RepeatedToolCall</code> &gt; <code>Overheating</code> &gt; <code>Frustrated</code>. Privacy invariant: only derived signals stored, never raw text. Optional <code>LlmAssistedStallDetector</code> wrapper consults a caller-provided LLM on a 30s cooldown for ambiguous cases. Auto-integrated into <code>AgenticLoop</code> &mdash; zero caller plumbing. LangGraph and AutoGen leave stall detection to the caller; this is the only framework shipping it in-crate. Behind features <code>stall-detection</code> + <code>stall-detection-llm</code>.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">V94</span> <strong>Ephemeral Sub-Agents (Fork / Teammate / Explore)</strong></p>
-  <p class="small">Fire-and-forget delegation orthogonal to the persistent <code>AgentOrchestrator</code>. Three <code>SubAgentKind</code> patterns mirror Claude Code's <code>Task</code> tool. <code>IsolationLevel</code>: <code>InProcess</code>, <code>ContextIsolated</code>, <code>ExternalProcess</code>. Default LLM-free runner + pluggable <code>SubAgentRunner</code> trait. Runners return <code>Deferred</code> (not <code>Failed</code>) when they can't handle a spec, enabling runner chaining (try default, fall back to worktree runner). Behind feature <code>sub-agents</code>.</p>
-</div>
-
-<h3 style="color:#ec4899">v6 New Capabilities (Feb 2026) &mdash; All Competitive Gaps Closed</h3>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Full MCP Spec Completeness (Elicitation, Audio, Batching, Completions) + Remote MCP Client</strong></p>
-  <p class="small">Complete MCP specification coverage including Elicitation (interactive prompts), Audio (streaming audio over MCP), Batching (bulk tool calls), Completions (argument auto-complete), and a Remote MCP Client for connecting to external MCP servers. v6 Phase 1.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>HITL (Human-in-the-Loop)</strong></p>
-  <p class="small">Full Human-in-the-Loop system with approval gates, escalation workflows, human corrections, and configurable policies. Closes the competitive gap vs LangGraph 2.x which pioneered HITL in agent workflows. v6 Phase 2.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>SIMBA Prompt Optimizer</strong></p>
-  <p class="small">SIMBA optimizer for automatic prompt optimization with reasoning traces and LLM-as-Judge evaluation. Closes the gap vs DSPy 2.6 which has BayesianSignatureOptimizer and MIPRO. v6 Phase 3.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Memory OS with Auto-Extraction</strong></p>
-  <p class="small">Memory Operating System with automatic fact extraction, knowledge base maintenance, and memory lifecycle management. Closes the gap vs Mem0, Zep, and LangMem which offer managed memory services. v6 Phase 4.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Discourse-Aware Chunking + MMR Diversity</strong></p>
-  <p class="small">Discourse-aware document chunking that respects rhetorical structure, plus Maximal Marginal Relevance diversity in retrieval results. Closes the gap vs LlamaIndex 0.12 which has advanced chunking strategies. v6 Phase 5.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Agent Eval: Trajectory Analysis + Red Teaming</strong></p>
-  <p class="small">Agent evaluation framework with trajectory analysis (step-by-step agent behavior scoring) and automated red teaming (adversarial testing of agent behavior). Closes the gap vs CLEAR and Google agent evaluation benchmarks. v6 Phase 6.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>MCTS + Process Reward Models</strong></p>
-  <p class="small">Monte Carlo Tree Search for agent planning with Process Reward Models for step-level evaluation. Enables look-ahead reasoning and optimal action selection. Closes the gap vs LangGraph and AutoGen advanced planning. v6 Phase 7.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>WebRTC Sub-200ms Voice Transport</strong></p>
-  <p class="small">WebRTC-based voice transport achieving sub-200ms latency for real-time voice interactions. Closes the gap vs OpenAI Realtime API and Google ADK voice capabilities. v6 Phase 8.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Multi-Backend Sandbox (Podman/WASM/Process)</strong></p>
-  <p class="small">Sandboxed code execution with multiple backends: Podman containers, WASM isolation, and OS process sandboxing. Closes the gap vs Daytona and E2B which offer managed sandbox environments. v6 Phase 9.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Agent DevTools (Debugging, Profiling, Replay)</strong></p>
-  <p class="small">Comprehensive agent development tools including step-through debugging, performance profiling, and execution replay for reproducible agent behavior analysis. v6 Phase 10.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Embedding-Based Semantic Chunking</strong></p>
-  <p class="small">Embedding-based split points for improved RAG quality, matching Haystack's semantic chunking capability.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Cloud Connectors (S3 + Google Drive)</strong></p>
-  <p class="small">Direct integration with AWS S3 and Google Drive for document ingestion from cloud storage.</p>
-</div>
-
-<h3 style="color:#10b981">Phase 6-8 Improvements (Feb 2026)</h3>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Cryptographic Security &mdash; Production-Grade</strong></p>
-  <p class="small">SHA-256 and HMAC-SHA256 are implemented in the crate itself and checked against the published FIPS 180-4 and RFC 4231 digests, so a build that needs only hashing pulls in no crypto crate. Webhook signature verification uses that HMAC-SHA256.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Structured Output (JSON Schema)</strong></p>
-  <p class="small">JSON Schema validation and enforcement with retry loop. Competitive with LangChain's structured output and LlamaIndex's Pydantic integration.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Model Registry</strong></p>
-  <p class="small">7-model registry with capability metadata: context window size, vision support, tool calling support, and cost tier. Competitive with LiteLLM's model catalog.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Webhook Signatures</strong></p>
-  <p class="small">Real HMAC-SHA256 verification for webhook payloads. Production-grade security for event-driven architectures.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Criterion Benchmark Suite</strong></p>
-  <p class="small">Professional Criterion benchmarks for performance regression testing. Matches the benchmarking standards of production Rust projects.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Test Coverage: 6417 Tests, 0 Warnings</strong></p>
-  <p class="small">9,400 tests with zero compiler warnings across 582 source files and 99 feature flags. Exceeds the test coverage of most open-source AI frameworks in any language.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Browser Automation Fully Wired</strong></p>
-  <p class="small">CDP-based browser tools (navigate, screenshot, click, type, extract) fully wired into the AiAssistant convenience API.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Distributed Agents Fully Wired</strong></p>
-  <p class="small">Multi-node agent execution fully wired into AiAssistant. Agents can be distributed across nodes with deterministic BestFit assignment.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Deterministic Agent Assignment</strong></p>
-  <p class="small">BestFit agent assignment is now deterministic &mdash; same inputs always produce the same agent selection, improving reproducibility and testability.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Example Coverage</strong></p>
-  <p class="small">19 examples covering all major features (providers, RAG, agents, MCP, streaming, evaluation, token counting, cost tracking, multi-modal, UI hooks, agent graph, etc.). Competitive with LangChain's example library.</p>
-</div>
-
-<h3 style="color:#10b981">Phase 9 Improvements (Feb 2026)</h3>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Interactive REPL/CLI Engine</strong></p>
-  <p class="small">Full interactive shell with command history, slash commands (/help, /clear, /model, /export, etc.), autocompletion, real-time streaming output, and configurable provider selection. Binary: ai_assistant_cli. 21 tests. Phase 9.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Neural Reranking (CrossEncoder, RRF, MMR)</strong></p>
-  <p class="small">CrossEncoder neural reranking, Reciprocal Rank Fusion (RRF), Maximal Marginal Relevance (MMR) for diversity, cascade reranking pipelines. Competitive with Haystack and LlamaIndex reranking capabilities. 15 tests. Phase 9.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>A/B Testing Framework</strong></p>
-  <p class="small">ExperimentManager with VariantAssigner, significance testing, traffic allocation, experiment lifecycle management. Side-by-side comparison of prompt variants and model configurations. 20 tests. Phase 9.</p>
-</div>
-
-<h3 style="color:#ef4444">Honest Remaining Gaps</h3>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Per-Request Cost Tracking</strong></p>
-  <p class="small">CostDashboard, CostMiddleware, CostAwareConfig, RequestCostEntry. Per-request cost tracking with budget alerts and model-aware pricing. Competitive with LiteLLM and LangSmith cost tracking. 12 tests. Phase 10.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Vision &amp; Media Generation (v5 Phase 4)</strong></p>
-  <p class="small">Multi-modal RAG pipeline (MultiModalRetriever, cross-modal fusion). v5 adds image generation (DALL-E, Stable Diffusion, Flux, local), image editing operations, and video generation (Runway, Sora, Replicate). Competitive with Vercel AI SDK 6 generateImage. v5 Phase 4.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">RESOLVED</span> <strong>Real-Time Voice Agents (v5 Phase 3)</strong></p>
-  <p class="small">Bidirectional audio streaming, Voice Activity Detection (VAD), conversation turn management. Competitive with OpenAI Realtime API and Google ADK voice capabilities. v5 Phase 3.</p>
-</div>
-
-<h3 style="color:#10b981">Our Unique Strengths (What Others Don't Have)</h3>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">UNIQUE</span> <strong>Full Distributed Computing Stack</strong></p>
-  <p class="small">CRDTs (5 types), DHT (Kademlia), MapReduce, consistent hashing, phi-accrual failure detection, Merkle sync, anti-entropy, QUIC/TLS 1.3, P2P with STUN/UPnP/NAT-PMP. <em>No other AI framework in any language</em> has this.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">UNIQUE</span> <strong>Comprehensive Built-in Security</strong></p>
-  <p class="small">RBAC with MFA/CIDR/time-windows, AES-256-GCM encryption, PII detection with 4 redaction strategies, Constitutional AI, 8-dimension bias detection, 9-category toxicity detection, injection detection (6 types). Most frameworks have 0-2 of these.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">UNIQUE</span> <strong>Provider Auto-Discovery + Failover + EmbeddingProvider Trait</strong></p>
-  <p class="small">Automatic detection of available LLM providers with configurable failover, API key rotation, and context window caching. Dedicated EmbeddingProvider trait (4 backends: LocalTfIdf, Ollama, OpenAI, HuggingFace) for unified embedding API. AsyncProviderPlugin with sync/async bridge adapters. Native GeminiProvider + 7 OpenAI-compatible presets. No other framework does this automatically.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">UNIQUE</span> <strong>Advanced RAG Techniques in Rust</strong></p>
-  <p class="small">Self-RAG, CRAG, Graph RAG, RAPTOR, 5-tier auto-selection, reranking (CrossEncoder, RRF, MMR diversity, cascade pipelines), multi-modal RAG (cross-modal retrieval and fusion), discourse-aware chunking &mdash; the algorithms are written in this crate rather than wrapped from a third-party library, though the storage underneath is not (SQLite via <code>rusqlite</code>, and one crate per vector backend).</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">STRENGTH</span> <strong>A small required dependency surface, and no external service needed to run</strong></p>
-  <p class="small">9,400 library tests pass with 0 warnings across 582 source files, and 12 of 77 declared dependencies are mandatory &mdash; everything else is behind one of 99 feature flags. Nothing calls out to a hosted service to work.</p>
-  <p class="small"><strong>This block used to claim "zero stubs" and that "every module is fully implemented".</strong> That was not stale, it was false: capability built and never connected is the recurring defect class in this project, and two documented sweeps went looking for exactly that and found it &mdash; silent degradations, four MCP tools returning placeholders, a guardrail pipeline ignoring its own block action. They are in the <a href="https://github.com/OrlandoLuque/ai_assistant/blob/master/CHANGELOG.md">changelog</a> with what each one was. Per-capability status lives in <code>docs/CAPABILITIES.md</code>; this page no longer summarises it in a word.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">UNIQUE</span> <strong>DSPy-Class Prompt Optimization in Rust</strong></p>
-  <p class="small">GEPA (NSGA-II genetic Pareto optimizer), MIPROv2 (multi-stage instruction proposal), and SIMBA optimizer with reasoning traces &mdash; the only Rust framework with automatic prompt optimization comparable to DSPy 2.6. Includes prompt assertions, constraints, LLM-as-Judge optimization, and provider-aware LM adapters.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">UNIQUE</span> <strong>Full HITL + MCTS Agent Planning</strong></p>
-  <p class="small">Human-in-the-Loop with approval gates, escalation, and corrections combined with Monte Carlo Tree Search + Process Reward Models for look-ahead planning. No other Rust AI framework has either capability, let alone both.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">UNIQUE</span> <strong>Agent DevTools + Red Teaming</strong></p>
-  <p class="small">Step-through debugging, performance profiling, execution replay, trajectory analysis, and automated red teaming for adversarial agent testing. Comprehensive developer tooling unprecedented in any Rust AI framework.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">UNIQUE</span> <strong>Full Media Pipeline (Image + Video Generation)</strong></p>
-  <p class="small">Image generation (DALL-E, Stable Diffusion, Flux, local), image editing, and video generation (Runway, Sora, Replicate) &mdash; no other Rust AI framework offers any media generation capabilities.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">UNIQUE</span> <strong>Distillation Pipeline with Data Flywheel</strong></p>
-  <p class="small">Trajectory collection, scoring, filtering, and dataset building in ChatML/Alpaca/ShareGPT formats with a data flywheel orchestrator. Comparable to OpenAI distillation and NVIDIA Blueprint &mdash; unprecedented in Rust.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">UNIQUE</span> <strong>GBNF Constrained Decoding</strong></p>
-  <p class="small">Grammar-guided generation using GBNF, JSON Schema to grammar compiler, and streaming structured validation. Comparable to XGrammar and Outlines &mdash; no other Rust AI framework has this.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">UNIQUE</span> <strong>Task Board with Undo System</strong></p>
-  <p class="small">Kanban-style task management built into the agent system with full undo, priorities, and listener callbacks. No other framework has this.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">UNIQUE</span> <strong>Encrypted Knowledge Packages (.kpkg)</strong></p>
-  <p class="small">AES-256-GCM encrypted, portable knowledge packages with manifest, examples, and configuration. Novel format for secure knowledge distribution.</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">STRENGTH</span> <strong>Hashing in-crate, so a minimal build needs no crypto stack</strong></p>
-  <p class="small">SHA-256, HMAC-SHA256, SHA-1 and base64 are implemented in the crate itself, with known-answer tests against the published FIPS 180-4 and RFC 4231 vectors. <strong>AES-256-GCM is not</strong> &mdash; that one uses the <code>aes-gcm</code> crate, behind the feature of the same name. The honest shape of it: encryption pulls in a dependency, hashing does not, and a build that only hashes links nothing extra. (This block previously said all four were from scratch with "no OpenSSL, no ring, no RustCrypto"; <code>Cargo.lock</code> resolves all three, so it was wrong on every count.)</p>
-</div>
-
-<div class="gap-strength">
-  <p><span class="tag tag-str">UNIQUE</span> <strong>6417 Tests with 0 Compiler Warnings</strong></p>
-  <p class="small">More tests than most open-source AI frameworks in any language. LangChain has ~4k tests for 120k stars; ai_assistant has 9,400 tests across 582 source files with 99 feature flags for a private crate. Zero compiler warnings across the entire codebase. Criterion benchmark suite for performance regression testing.</p>
-</div>
-</div>
-
-<!-- ==================== TAB: ROADMAP ==================== -->
-<div id="tab-roadmap" class="tab-content">
-<h2>Improvement Roadmap &mdash; 39/39 + v2 P1-4 + v5 P1-9 + v6 P1-10 + v8 + v9 All Completed</h2>
-<p class="dim" style="margin-bottom:16px">All 39/39 original roadmap items are complete. v2 Phases 1-4 added providers, async plugin, evaluation, guardrails, and CI/CD. v5 Phases 1-9 added 9 major new capability areas. <strong>v6 Phases 1-10</strong> close all remaining competitive gaps: full MCP spec (Elicitation, Audio, Batching, Completions, Remote Client), HITL, SIMBA optimizer, Memory OS, discourse-aware RAG, agent eval + red teaming, MCTS, WebRTC voice, multi-backend sandbox, and agent DevTools. <strong>v8</strong> hardens production infrastructure: HTTP server (auth, CORS, Prometheus, graceful shutdown, TLS), output guardrails, memory persistence, contextual errors, config hot-reload, Dockerfile, structured logging. <strong>v9</strong> completes server API with 26/26 items: SSE streaming, gzip compression, rate limiting, API versioning, feature integration (constrained decoding, HITL, MCP, distillation), audit logging, structured errors, compressed snapshots. <strong>v12</strong> improves code quality: feature gating, dead code audit, +194 tests, 6 new examples. 9,400 tests, 582 source files, 99 feature flags, 0 warnings.</p>
-
-<div class="card" style="border-left: 4px solid #10b981;">
-<h3 style="color:#10b981">Phase 1 &mdash; Critical (High ROI) &mdash; ALL COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Impact</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Upgrade MCP to 2025-03-26 spec</s></td><td class="text-green">DONE</td><td><span class="badge r5">Very High</span></td><td>Upgraded to 2025-03-26 spec with Streamable HTTP transport and OAuth 2.1.</td></tr>
-<tr><td style="text-align:left"><s>Add Google Gemini provider</s></td><td class="text-green">DONE</td><td><span class="badge r5">Very High</span></td><td>Google Gemini provider implemented. v2 Phase 1: native GeminiProvider with streaming SSE, embeddings, tool calling, model listing.</td></tr>
-<tr><td style="text-align:left"><s>Add Mistral AI provider</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>Mistral AI provider implemented.</td></tr>
-<tr><td style="text-align:left"><s>Add generic OpenAI-compatible adapter</s></td><td class="text-green">DONE</td><td><span class="badge r5">Very High</span></td><td>OpenAI-compatible presets: Groq, Together, Fireworks, DeepSeek, Mistral, Perplexity, OpenRouter (7 total, v2 Phase 1 expanded from 5).</td></tr>
-<tr><td style="text-align:left"><s>PowerPoint/Excel document support</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>PPTX and XLSX parsing implemented.</td></tr>
-<tr><td style="text-align:left"><s>CSV document parsing</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>Built-in CSV parsing added.</td></tr>
-<tr><td style="text-align:left"><s>Email (.eml) parsing</s></td><td class="text-green">DONE</td><td><span class="badge r3">Medium</span></td><td>EML file parsing with header/body extraction.</td></tr>
-<tr><td style="text-align:left"><s>Image metadata extraction</s></td><td class="text-green">DONE</td><td><span class="badge r3">Medium</span></td><td>Image metadata extraction from common formats.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #10b981;">
-<h3 style="color:#10b981">Phase 2 &mdash; Important (Medium ROI) &mdash; ALL COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Impact</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Add HuggingFace Inference connector</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>HuggingFace Inference provider implemented.</td></tr>
-<tr><td style="text-align:left"><s>Add AWS Bedrock connector</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>AWS Bedrock provider implemented.</td></tr>
-<tr><td style="text-align:left"><s>More vector DB integrations</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>Added Pinecone, Chroma, Milvus, pgvector (4 new backends).</td></tr>
-<tr><td style="text-align:left"><s>OpenTelemetry integration</s></td><td class="text-green">DONE</td><td><span class="badge r3">Medium</span></td><td>OpenTelemetry traces, spans, metrics export to Jaeger/Grafana/Datadog.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #10b981;">
-<h3 style="color:#10b981">Phase 3 &mdash; Enhancement (Lower ROI) &mdash; ALL 7 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Impact</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Resumable streaming</s></td><td class="text-green">DONE</td><td><span class="badge r3">Medium</span></td><td>Stream checkpointing and reconnection support added.</td></tr>
-<tr><td style="text-align:left"><s>Sandboxed code execution</s></td><td class="text-green">DONE</td><td><span class="badge r3">Medium</span></td><td>Sandboxed code execution environment implemented.</td></tr>
-<tr><td style="text-align:left"><s>Agent graph visualization</s></td><td class="text-green">DONE</td><td><span class="badge r2">Low</span></td><td>AgentGraph, AgentNode, AgentEdge, ExecutionTrace, GraphAnalytics. DOT/Mermaid/JSON export. Completed in Phase 11.</td></tr>
-<tr><td style="text-align:left"><s>UI framework bindings</s></td><td class="text-green">DONE</td><td><span class="badge r2">Low</span></td><td>ChatStreamEvent (8 variants), ChatHooks, StreamAdapter, ChatSession. Completed in Phase 11.</td></tr>
-<tr><td style="text-align:left"><s>Semantic chunking</s></td><td class="text-green">DONE</td><td><span class="badge r3">Medium</span></td><td>Embedding-based semantic chunking implemented.</td></tr>
-<tr><td style="text-align:left"><s>LLM-as-judge evaluation</s></td><td class="text-green">DONE</td><td><span class="badge r3">Medium</span></td><td>LLM-based response evaluation implemented.</td></tr>
-<tr><td style="text-align:left"><s>Cloud connectors (S3 + Google Drive)</s></td><td class="text-green">DONE</td><td><span class="badge r3">Medium</span></td><td>S3 and Google Drive cloud connectors implemented.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #10b981;">
-<h3 style="color:#10b981">Phase 6-8 &mdash; Quality &amp; Parity (Feb 2026) &mdash; ALL 10 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Impact</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Real SHA-256 + HMAC-SHA256</s></td><td class="text-green">DONE</td><td><span class="badge r5">Very High</span></td><td>Implemented in-crate, with known-answer tests against the published FIPS 180-4 and RFC 4231 vectors.</td></tr>
-<tr><td style="text-align:left"><s>JSON Schema structured output</s></td><td class="text-green">DONE</td><td><span class="badge r5">Very High</span></td><td>Validation, enforcement, and retry loop. Competitive with LangChain/LlamaIndex.</td></tr>
-<tr><td style="text-align:left"><s>Model registry (7 models)</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>Context window, vision, tool calling, cost tier metadata. Competitive with LiteLLM.</td></tr>
-<tr><td style="text-align:left"><s>Webhook HMAC-SHA256 signatures</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>Production-grade webhook payload verification.</td></tr>
-<tr><td style="text-align:left"><s>Criterion benchmark suite</s></td><td class="text-green">DONE</td><td><span class="badge r3">Medium</span></td><td>Professional performance benchmarking and regression testing.</td></tr>
-<tr><td style="text-align:left"><s>Test coverage: 2510 tests, 0 warnings</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>+724 tests from 1786 (2510 total, +27 in v2 Phase 1, +27 in v2 Phases 2-3, +25 in v2 Phases 3-4). Exceeds most open-source AI frameworks.</td></tr>
-<tr><td style="text-align:left"><s>Browser automation fully wired</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>CDP browser tools accessible from AiAssistant convenience API.</td></tr>
-<tr><td style="text-align:left"><s>Distributed agents fully wired</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>Multi-node agent execution integrated into AiAssistant.</td></tr>
-<tr><td style="text-align:left"><s>Deterministic BestFit assignment</s></td><td class="text-green">DONE</td><td><span class="badge r3">Medium</span></td><td>Reproducible agent assignment for testing and debugging.</td></tr>
-<tr><td style="text-align:left"><s>19 examples for all features</s></td><td class="text-green">DONE</td><td><span class="badge r3">Medium</span></td><td>Comprehensive example coverage matching professional frameworks. Phase 11 added 2 more (ui_hooks_demo, agent_graph_demo).</td></tr>
-</tbody>
-</table>
-<p class="small dim" style="margin-top:8px">31 of 33 original roadmap items completed. Phase 9 added 3 more (all completed). Phase 10 added 3 more (all completed). Phase 11 added 2 more (all completed). 39/39 total.</p>
-</div>
-
-<div class="card" style="border-left: 4px solid #10b981;">
-<h3 style="color:#10b981">Phase 9 &mdash; New Features (Feb 2026) &mdash; ALL 3 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Impact</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Interactive REPL/CLI Engine</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>Full interactive shell with slash commands, history, streaming, autocompletion. Binary: ai_assistant_cli. 21 tests.</td></tr>
-<tr><td style="text-align:left"><s>Neural Reranking (CrossEncoder, RRF, MMR)</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>CrossEncoder, Reciprocal Rank Fusion, MMR diversity, cascade pipelines. Competitive with Haystack/LlamaIndex. 15 tests.</td></tr>
-<tr><td style="text-align:left"><s>A/B Testing Framework</s></td><td class="text-green">DONE</td><td><span class="badge r3">Medium</span></td><td>ExperimentManager, VariantAssigner, significance testing, traffic allocation. 20 tests.</td></tr>
-</tbody>
-</table>
-<p class="small dim" style="margin-top:8px">34 of 36 roadmap items completed at this point. Phase 10 added 3 more. Phase 11 added 2 more. 39/39 total.</p>
-</div>
-
-<div class="card" style="border-left: 4px solid #10b981;">
-<h3 style="color:#10b981">Phase 10 &mdash; New Features (Feb 2026) &mdash; ALL 3 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Impact</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>BPE Token Counter</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>TokenCounter trait, BpeTokenCounter, ApproximateCounter, ProviderTokenCounter, TokenBudget. Precise token counting for context management. 15 tests.</td></tr>
-<tr><td style="text-align:left"><s>Cost Integration Dashboard</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>CostDashboard, CostMiddleware, CostAwareConfig, RequestCostEntry. Per-request cost tracking with budget alerts. Resolves gap vs LiteLLM/LangSmith. 12 tests.</td></tr>
-<tr><td style="text-align:left"><s>Multi-Modal RAG Pipeline</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>MultiModalRetriever, MultiModalPipeline, ImageCaptionExtractor, ModalityType. Cross-modal retrieval and fusion. Competitive with LlamaIndex multi-modal RAG. 15 tests.</td></tr>
-</tbody>
-</table>
-<p class="small dim" style="margin-top:8px">37 of 39 roadmap items completed at this point. Phase 11 adds 2 more below.</p>
-</div>
-
-<div class="card" style="border-left: 4px solid #10b981;">
-<h3 style="color:#10b981">Phase 11 &mdash; Final Features (Feb 2026) &mdash; ALL 2 COMPLETED &mdash; ROADMAP COMPLETE</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Impact</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>UI Framework Hooks</s></td><td class="text-green">DONE</td><td><span class="badge r3">Medium</span></td><td>ChatStreamEvent (8 variants), ChatHooks, StreamAdapter, ChatSession, ChatStatus, UsageInfo, ChatMessage. Framework-agnostic UI integration hooks. 16 tests.</td></tr>
-<tr><td style="text-align:left"><s>Agent Graph Visualization</s></td><td class="text-green">DONE</td><td><span class="badge r3">Medium</span></td><td>AgentGraph, AgentNode, AgentEdge, EdgeType, ExecutionTrace, TraceStep, GraphAnalytics. DOT/Mermaid/JSON export. from_dag() conversion. 17 tests.</td></tr>
-</tbody>
-</table>
-<p class="small dim" style="margin-top:8px"><strong>39 of 39 total roadmap items completed. ALL GAPS CLOSED.</strong></p>
-</div>
-
-<div class="card" style="border-left: 4px solid #8b5cf6;">
-<h3 style="color:#8b5cf6">v2 Phase 1 &mdash; Provider Expansion (Feb 2026) &mdash; ALL 3 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Impact</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>EmbeddingProvider Trait (4 backends)</s></td><td class="text-green">DONE</td><td><span class="badge r5">Very High</span></td><td>Unified EmbeddingProvider trait with LocalTfIdf, Ollama, OpenAI, HuggingFace implementations (embedding_providers.rs). 27 new tests.</td></tr>
-<tr><td style="text-align:left"><s>GeminiProvider (native API)</s></td><td class="text-green">DONE</td><td><span class="badge r5">Very High</span></td><td>ProviderPlugin for Google Gemini with native API: generate, streaming SSE, embeddings, tool calling, model listing (gemini_provider.rs). Gemini routing fix in providers.rs.</td></tr>
-<tr><td style="text-align:left"><s>7 New AiProvider Presets</s></td><td class="text-green">DONE</td><td><span class="badge r4">High</span></td><td>OpenAI-compatible AiProvider variants: Groq, Together, Fireworks, DeepSeek, Mistral, Perplexity, OpenRouter. Env var API keys. MCP verified at 2025-03-26 spec.</td></tr>
-</tbody>
-</table>
-<p class="small dim" style="margin-top:8px">2458 tests (+27), 0 failures, 0 clippy warnings, 211 source files.</p>
-</div>
-
-<div class="card" style="border-left: 4px solid #8b5cf6;">
-<h3 style="color:#8b5cf6">v2 Phases 2-3 &mdash; Async Providers &amp; Evaluation (Feb 2026) &mdash; ALL 9/9 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Phase</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>2.1 Provider trait refactor</s></td><td class="text-green">HECHO</td><td>v2 P2</td><td>Provider trait refactored for async/sync duality.</td></tr>
-<tr><td style="text-align:left"><s>2.2 Streaming overhaul</s></td><td class="text-green">HECHO</td><td>v2 P2</td><td>Streaming infrastructure updated for async providers.</td></tr>
-<tr><td style="text-align:left"><s>2.3 Error taxonomy</s></td><td class="text-green">HECHO</td><td>v2 P2</td><td>Structured error types for provider operations.</td></tr>
-<tr><td style="text-align:left"><s>2.4 AsyncProviderPlugin</s></td><td class="text-green">HECHO</td><td>v2 P2</td><td>AsyncProviderPlugin trait, SyncToAsyncAdapter, AsyncToSyncAdapter, AsyncProviderRegistry. Pin&lt;Box&lt;dyn Future&gt;&gt; pattern. 690 lines, 12 tests.</td></tr>
-<tr><td style="text-align:left"><s>3.1 Observability hooks</s></td><td class="text-green">HECHO</td><td>v2 P3</td><td>Observability hooks for provider operations.</td></tr>
-<tr><td style="text-align:left"><s>3.2 LLM-as-Judge</s></td><td class="text-green">HECHO</td><td>v2 P3</td><td>LlmJudge, EvalCriterion (6 criteria), JudgeResult, PairwiseResult, RagFaithfulnessResult, BatchEvalResult. Prompt building + response parsing. 746 lines, 15 tests.</td></tr>
-<tr><td style="text-align:left"><s>3.3 Tool calling unificado</s></td><td class="text-green">HECHO</td><td>v2 P3</td><td>Ollama generate_with_tools() native + PromptToolFallback struct para tool calling basado en prompt (KoboldCpp y cualquier provider). Ambos reportan tool_calling: true.</td></tr>
-<tr><td style="text-align:left"><s>3.4 Prompt templates</s></td><td class="text-green">HECHO</td><td>v2 P3</td><td>Template system for prompt engineering.</td></tr>
-<tr><td style="text-align:left"><s>3.5 Guardrails v2 Pipeline</s></td><td class="text-green">HECHO</td><td>v2 P3</td><td>guardrail_pipeline.rs (770 lines): Guard trait, GuardrailPipeline orchestrator, 6 built-in guards (ContentLength, RateLimit, Pattern, Toxicity, Pii, Attack). PreSend/PostReceive stages, umbrales configurables, audit trail.</td></tr>
-</tbody>
-</table>
-<p class="small dim" style="margin-top:8px">Phase 2: 4/4 items complete (2.1-2.4 all HECHO). Phase 3: 5/5 items complete (3.1-3.5 all HECHO). 2510 tests (+52 from v2 phases), 0 failures, 0 clippy warnings, 215 source files.</p>
-</div>
-
-<div class="card" style="border-left: 4px solid #8b5cf6;">
-<h3 style="color:#8b5cf6">v2 Phase 4 &mdash; CI/CD &amp; Quality (Feb 2026) &mdash; COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Phase</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>4.4 CI/CD Pipeline</s></td><td class="text-green">HECHO</td><td>v2 P4</td><td>GitHub Actions CI workflow: check, test, clippy, fmt. .github/workflows/ci.yml. Automated quality assurance.</td></tr>
-</tbody>
-</table>
-<p class="small dim" style="margin-top:8px">2510 tests, 0 failures, 0 clippy warnings, 215 source files.</p>
-</div>
-
-<div class="card" style="border-left: 4px solid #f97316;">
-<h3 style="color:#f97316">v5 Phase 1 &mdash; Advanced Prompt Optimization (Feb 2026) &mdash; ALL 4 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>GEPA (Genetic Pareto Optimizer, NSGA-II)</s></td><td class="text-green">DONE</td><td>Multi-objective genetic optimization for prompt tuning. Comparable to DSPy optimizers.</td></tr>
-<tr><td style="text-align:left"><s>MIPROv2 (Multi-stage Instruction Proposal)</s></td><td class="text-green">DONE</td><td>Multi-stage instruction proposal optimizer. DSPy-class automatic prompt optimization.</td></tr>
-<tr><td style="text-align:left"><s>Prompt Assertions &amp; Constraints</s></td><td class="text-green">DONE</td><td>Declarative prompt assertions and constraint validation. Like DSPy assertions.</td></tr>
-<tr><td style="text-align:left"><s>LM Adapters (provider-aware formatting)</s></td><td class="text-green">DONE</td><td>Provider-aware prompt formatting adapters. Automatic prompt adaptation per LLM provider.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #f97316;">
-<h3 style="color:#f97316">v5 Phase 2 &mdash; MCP v2 Protocol (Feb 2026) &mdash; ALL 3 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Streamable HTTP Transport</s></td><td class="text-green">DONE</td><td>MCP v2 Streamable HTTP transport. Following latest MCP v2 spec.</td></tr>
-<tr><td style="text-align:left"><s>OAuth 2.1 with PKCE</s></td><td class="text-green">DONE</td><td>OAuth 2.1 authentication with PKCE flow. Following MCP v2 spec.</td></tr>
-<tr><td style="text-align:left"><s>Tool Annotations (read_only, destructive, idempotent)</s></td><td class="text-green">DONE</td><td>Tool behavior annotations for safety classification. Following MCP v2 spec.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #f97316;">
-<h3 style="color:#f97316">v5 Phase 3 &mdash; Real-time Voice Agents (Feb 2026) &mdash; ALL 3 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Bidirectional Audio Streaming</s></td><td class="text-green">DONE</td><td>Full-duplex audio streaming. Like OpenAI Realtime API, Google ADK.</td></tr>
-<tr><td style="text-align:left"><s>VAD (Voice Activity Detection)</s></td><td class="text-green">DONE</td><td>Voice activity detection for speech segmentation. Like OpenAI Agents SDK.</td></tr>
-<tr><td style="text-align:left"><s>Conversation Turn Management</s></td><td class="text-green">DONE</td><td>Turn-taking protocol for natural voice conversations. Like Google ADK.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #f97316;">
-<h3 style="color:#f97316">v5 Phase 4 &mdash; Media Generation (Feb 2026) &mdash; ALL 3 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Image Generation (DALL-E, SD, Flux, local)</s></td><td class="text-green">DONE</td><td>Multi-provider image generation. Like Vercel AI SDK 6 generateImage.</td></tr>
-<tr><td style="text-align:left"><s>Image Editing Operations</s></td><td class="text-green">DONE</td><td>Image editing (crop, resize, filter, inpaint). Like Stability AI.</td></tr>
-<tr><td style="text-align:left"><s>Video Generation (Runway, Sora, Replicate)</s></td><td class="text-green">DONE</td><td>Multi-provider video generation. Like Vercel AI SDK 6.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #f97316;">
-<h3 style="color:#f97316">v5 Phase 5 &mdash; Distillation Pipeline (Feb 2026) &mdash; ALL 4 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Trajectory Collection</s></td><td class="text-green">DONE</td><td>Automatic collection of LLM interaction trajectories. Like OpenAI distillation.</td></tr>
-<tr><td style="text-align:left"><s>Trajectory Scoring &amp; Filtering</s></td><td class="text-green">DONE</td><td>Quality scoring and filtering of collected trajectories. Like NVIDIA Flywheel.</td></tr>
-<tr><td style="text-align:left"><s>Dataset Building (ChatML, Alpaca, ShareGPT)</s></td><td class="text-green">DONE</td><td>Multi-format dataset export for fine-tuning. Like OpenAI data pipelines.</td></tr>
-<tr><td style="text-align:left"><s>Data Flywheel Orchestrator</s></td><td class="text-green">DONE</td><td>End-to-end data flywheel orchestration. Like NVIDIA Blueprint.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #f97316;">
-<h3 style="color:#f97316">v5 Phase 6 &mdash; OTel GenAI Conventions (Feb 2026) &mdash; ALL 3 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>GenAI Semantic Attributes</s></td><td class="text-green">DONE</td><td>OTel GenAI semantic conventions for LLM spans. Following OTel GenAI spec.</td></tr>
-<tr><td style="text-align:left"><s>Hierarchical Agent Tracing</s></td><td class="text-green">DONE</td><td>Nested agent execution traces. Like AG2 and CrewAI observability.</td></tr>
-<tr><td style="text-align:left"><s>Cost Attribution &amp; Budget Enforcement</s></td><td class="text-green">DONE</td><td>Per-agent cost tracking with budget limits and enforcement. Like LiteLLM.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #f97316;">
-<h3 style="color:#f97316">v5 Phase 7 &mdash; Durable Execution &amp; Agent Patterns (Feb 2026) &mdash; ALL 4 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Automatic State Persistence</s></td><td class="text-green">DONE</td><td>Auto-persist agent state across restarts. Like LangGraph, Pydantic AI.</td></tr>
-<tr><td style="text-align:left"><s>Named Conversation Patterns (6 types)</s></td><td class="text-green">DONE</td><td>6 built-in patterns (sequential, round-robin, supervisor, swarm, debate, consensus). Like AG2/AutoGen.</td></tr>
-<tr><td style="text-align:left"><s>Declarative Agent Definitions (JSON/TOML)</s></td><td class="text-green">DONE</td><td>Define agents declaratively in config files. Like Microsoft Agent Framework.</td></tr>
-<tr><td style="text-align:left"><s>Agent Handoffs with Context Transfer</s></td><td class="text-green">DONE</td><td>Seamless agent-to-agent handoffs preserving conversation context. Like OpenAI Agents SDK.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #f97316;">
-<h3 style="color:#f97316">v5 Phase 8 &mdash; Constrained Decoding (Feb 2026) &mdash; ALL 3 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Grammar-Guided Generation (GBNF)</s></td><td class="text-green">DONE</td><td>GBNF grammar-guided constrained decoding. Like XGrammar, llguidance.</td></tr>
-<tr><td style="text-align:left"><s>JSON Schema &rarr; Grammar Compiler</s></td><td class="text-green">DONE</td><td>Automatic JSON Schema to GBNF grammar compilation. Like XGrammar, Outlines.</td></tr>
-<tr><td style="text-align:left"><s>Streaming Structured Validation</s></td><td class="text-green">DONE</td><td>Real-time validation during streaming output. Like Pydantic AI.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #f97316;">
-<h3 style="color:#f97316">v5 Phase 9 &mdash; Memory Evolution (Feb 2026) &mdash; ALL 3 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Enhanced Memory Consolidation (Semantic Facts)</s></td><td class="text-green">DONE</td><td>Semantic fact extraction and consolidation for long-term memory. Academic research-grade.</td></tr>
-<tr><td style="text-align:left"><s>Temporal Memory Graphs (Causal Chains)</s></td><td class="text-green">DONE</td><td>Temporal graphs with causal chain reasoning. Like MemAgents (ICLR 2026).</td></tr>
-<tr><td style="text-align:left"><s>Self-Evolving Procedures (MemRL)</s></td><td class="text-green">DONE</td><td>Procedures that learn and improve from experience. Like MemRL (ICLR 2026).</td></tr>
-</tbody>
-</table>
-<p class="small dim" style="margin-top:8px"><strong>v5: 30/30 items completed across 9 phases.</strong></p>
-</div>
-
-<div class="card" style="border-left: 4px solid #ec4899;">
-<h3 style="color:#ec4899">v6 Phase 1 &mdash; MCP Full Spec + Remote Client (Feb 2026) &mdash; COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Elicitation (interactive prompts)</s></td><td class="text-green">DONE</td><td>MCP Elicitation support for interactive user prompts during tool execution.</td></tr>
-<tr><td style="text-align:left"><s>Audio (streaming audio over MCP)</s></td><td class="text-green">DONE</td><td>MCP Audio support for streaming audio data in tool calls.</td></tr>
-<tr><td style="text-align:left"><s>Batching (bulk tool calls)</s></td><td class="text-green">DONE</td><td>MCP Batching for executing multiple tool calls in a single request.</td></tr>
-<tr><td style="text-align:left"><s>Completions (argument auto-complete)</s></td><td class="text-green">DONE</td><td>MCP Completions for argument auto-completion in tool schemas.</td></tr>
-<tr><td style="text-align:left"><s>Remote MCP Client</s></td><td class="text-green">DONE</td><td>Client for connecting to remote MCP servers. Full MCP spec completeness achieved.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #ec4899;">
-<h3 style="color:#ec4899">v6 Phase 2 &mdash; HITL (Human-in-the-Loop) (Feb 2026) &mdash; COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Approval Gates</s></td><td class="text-green">DONE</td><td>Configurable approval gates for agent actions requiring human sign-off.</td></tr>
-<tr><td style="text-align:left"><s>Escalation Workflows</s></td><td class="text-green">DONE</td><td>Automatic escalation to human operators based on risk/confidence thresholds.</td></tr>
-<tr><td style="text-align:left"><s>Human Corrections</s></td><td class="text-green">DONE</td><td>Mechanism for humans to correct agent outputs and feed back into the loop.</td></tr>
-<tr><td style="text-align:left"><s>HITL Policies</s></td><td class="text-green">DONE</td><td>Configurable policies controlling when HITL is triggered. Closes gap vs LangGraph 2.x.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #ec4899;">
-<h3 style="color:#ec4899">v6 Phase 3 &mdash; SIMBA Prompt Optimizer (Feb 2026) &mdash; COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>SIMBA Optimizer</s></td><td class="text-green">DONE</td><td>SIMBA prompt optimization algorithm. Closes gap vs DSPy 2.6.</td></tr>
-<tr><td style="text-align:left"><s>Reasoning Traces</s></td><td class="text-green">DONE</td><td>Capture and analyze reasoning traces for optimization feedback.</td></tr>
-<tr><td style="text-align:left"><s>LLM-as-Judge Optimization</s></td><td class="text-green">DONE</td><td>Use LLM-as-Judge evaluations to guide prompt optimization loops.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #ec4899;">
-<h3 style="color:#ec4899">v6 Phase 4 &mdash; Memory OS (Feb 2026) &mdash; COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Memory OS with Auto-Extraction</s></td><td class="text-green">DONE</td><td>Memory Operating System with automatic fact extraction and lifecycle management. Closes gap vs Mem0/Zep/LangMem.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #ec4899;">
-<h3 style="color:#ec4899">v6 Phase 5 &mdash; Discourse-Aware RAG (Feb 2026) &mdash; COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Discourse-Aware Chunking</s></td><td class="text-green">DONE</td><td>Document chunking respecting rhetorical structure. Closes gap vs LlamaIndex 0.12.</td></tr>
-<tr><td style="text-align:left"><s>MMR Diversity in Retrieval</s></td><td class="text-green">DONE</td><td>Maximal Marginal Relevance for diverse retrieval results.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #ec4899;">
-<h3 style="color:#ec4899">v6 Phase 6 &mdash; Agent Eval + Red Teaming (Feb 2026) &mdash; COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Trajectory Analysis</s></td><td class="text-green">DONE</td><td>Step-by-step agent behavior scoring and analysis. Closes gap vs CLEAR/Google.</td></tr>
-<tr><td style="text-align:left"><s>Automated Red Teaming</s></td><td class="text-green">DONE</td><td>Adversarial testing of agent behavior for safety and robustness.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #ec4899;">
-<h3 style="color:#ec4899">v6 Phase 7 &mdash; MCTS + Process Reward Models (Feb 2026) &mdash; COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Monte Carlo Tree Search</s></td><td class="text-green">DONE</td><td>MCTS for look-ahead agent planning. Closes gap vs LangGraph/AutoGen.</td></tr>
-<tr><td style="text-align:left"><s>Process Reward Models</s></td><td class="text-green">DONE</td><td>Step-level evaluation for optimal action selection.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #ec4899;">
-<h3 style="color:#ec4899">v6 Phase 8 &mdash; WebRTC Voice Transport (Feb 2026) &mdash; COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>WebRTC Sub-200ms Voice Transport</s></td><td class="text-green">DONE</td><td>WebRTC-based voice transport with sub-200ms latency. Closes gap vs OpenAI Realtime/Google ADK.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #ec4899;">
-<h3 style="color:#ec4899">v6 Phase 9 &mdash; Multi-Backend Sandbox (Feb 2026) &mdash; COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Podman Backend</s></td><td class="text-green">DONE</td><td>Container-based sandboxing via Podman (rootless). Closes gap vs Daytona/E2B.</td></tr>
-<tr><td style="text-align:left"><s>WASM Backend</s></td><td class="text-green">DONE</td><td>WASM-isolated code execution for lightweight sandboxing.</td></tr>
-<tr><td style="text-align:left"><s>Process Backend</s></td><td class="text-green">DONE</td><td>OS process-level sandboxing for quick execution without containers.</td></tr>
-</tbody>
-</table>
-</div>
-
-<div class="card" style="border-left: 4px solid #ec4899;">
-<h3 style="color:#ec4899">v6 Phase 10 &mdash; Agent DevTools (Feb 2026) &mdash; COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>Step-Through Debugging</s></td><td class="text-green">DONE</td><td>Interactive agent debugging with breakpoints and step execution.</td></tr>
-<tr><td style="text-align:left"><s>Performance Profiling</s></td><td class="text-green">DONE</td><td>Agent execution profiling with latency and cost metrics.</td></tr>
-<tr><td style="text-align:left"><s>Execution Replay</s></td><td class="text-green">DONE</td><td>Record and replay agent executions for reproducible debugging.</td></tr>
-</tbody>
-</table>
-<p class="small dim" style="margin-top:8px"><strong>v6: All items completed across 10 phases. v8: Production hardening complete. v9: Server API completeness complete. v11: Test depth + documentation. v12: Feature gating + dead code audit + 194 new tests + 6 new examples. v13: RAG test depth + production safety + module docs + 6 examples. v14: Test depth (tools, assistant, knowledge_graph) + 12 benchmarks + 4 examples. 9,400 tests, 0 failures, 0 clippy warnings, 582 source files, 99 feature flags, 55 examples, 42 benchmarks. All competitive gaps closed.</strong></p>
-</div>
-
-<div class="card" style="border-left: 4px solid #06b6d4;">
-<h3 style="color:#06b6d4">v9 &mdash; Server API Completeness + Integration Wiring (Feb 2026) &mdash; ALL 26/26 COMPLETED</h3>
-<table style="min-width:auto">
-<thead><tr><th style="text-align:left">Item</th><th>Status</th><th>Details</th></tr></thead>
-<tbody>
-<tr><td style="text-align:left"><s>SSE Streaming Endpoints</s></td><td class="text-green">DONE</td><td>Server-Sent Events streaming for real-time API responses. Production-grade SSE over HTTP server.</td></tr>
-<tr><td style="text-align:left"><s>Gzip Response Compression</s></td><td class="text-green">DONE</td><td>Transparent gzip compression for API responses. Reduces bandwidth for large payloads.</td></tr>
-<tr><td style="text-align:left"><s>Rate Limiting Middleware</s></td><td class="text-green">DONE</td><td>Per-endpoint and per-client rate limiting. Token bucket algorithm with configurable limits.</td></tr>
-<tr><td style="text-align:left"><s>API Versioning (v1/v2)</s></td><td class="text-green">DONE</td><td>URL-based API versioning for backward-compatible endpoint evolution.</td></tr>
-<tr><td style="text-align:left"><s>Constrained Decoding Integration</s></td><td class="text-green">DONE</td><td>GBNF constrained decoding wired into HTTP server endpoints.</td></tr>
-<tr><td style="text-align:left"><s>HITL Integration</s></td><td class="text-green">DONE</td><td>Human-in-the-Loop approval gates wired into server API.</td></tr>
-<tr><td style="text-align:left"><s>MCP Integration</s></td><td class="text-green">DONE</td><td>MCP protocol endpoints exposed via HTTP server.</td></tr>
-<tr><td style="text-align:left"><s>Distillation Integration</s></td><td class="text-green">DONE</td><td>Distillation pipeline endpoints wired into HTTP server.</td></tr>
-<tr><td style="text-align:left"><s>Audit Logging</s></td><td class="text-green">DONE</td><td>Comprehensive audit logging for all server API operations. Structured log entries with request/response metadata.</td></tr>
-<tr><td style="text-align:left"><s>Structured Error Responses</s></td><td class="text-green">DONE</td><td>Consistent JSON error responses with error codes, messages, and context.</td></tr>
-<tr><td style="text-align:left"><s>Compressed Memory Snapshots</s></td><td class="text-green">DONE</td><td>Gzip-compressed memory snapshots for efficient persistence and transfer.</td></tr>
-</tbody>
-</table>
-<p class="small dim" style="margin-top:8px"><strong>v9: 26/26 items completed. +152 tests (4882 &rarr; 5034). Server API now production-complete with SSE, compression, rate limiting, versioning, full feature integration, audit trail, and structured errors.</strong></p>
-</div>
-
-<div class="card" style="border-left: 4px solid #10b981;">
-<h3 style="color:#10b981">Strategic Recommendations (Updated Feb 2026)</h3>
+<h3>Simulated, or answers with an error</h3>
 <ul>
-  <li><strong>Publish to crates.io</strong> &mdash; With 39/39 original gaps closed, v2 Phases 1-4, v5 Phases 1-9, v6 Phases 1-10, v8 production hardening, v9 server API completeness, v12 code quality improvements, v13 test depth + examples, and v14 test depth + benchmarks + examples, 9,400 tests, 582 source files, 99 feature flags, 55 examples, 42 benchmarks, ai_assistant is the most comprehensive Rust AI library by a wide margin. Today a basic providers-only package, <code>ai_assistant_core</code>, is published there; the full library is installed from the GitHub repository.</li>
-  <li><s><strong>Adopt rmcp</strong></s> &mdash; <span class="text-green">DONE.</span> MCP upgraded to full spec with Streamable HTTP, OAuth 2.1+PKCE, tool annotations, Elicitation, Audio, Batching, Completions, Remote Client (v5+v6).</li>
-  <li><s><strong>Generic OpenAI-compatible adapter</strong></s> &mdash; <span class="text-green">DONE.</span> Now 7 presets: Groq, Together, Fireworks, DeepSeek, Mistral, Perplexity, OpenRouter (v2 Phase 1).</li>
-  <li><s><strong>Audio/speech support</strong></s> &mdash; <span class="text-green">DONE.</span> Real-time voice agents with bidirectional audio streaming, VAD, conversation turn management (v5 Phase 3). WebRTC sub-200ms voice transport (v6 Phase 8).</li>
-  <li><s><strong>HITL (Human-in-the-Loop)</strong></s> &mdash; <span class="text-green">DONE.</span> Approval gates, escalation, corrections, policies. Closes gap vs LangGraph 2.x (v6 Phase 2).</li>
-  <li><s><strong>Agent eval + red teaming</strong></s> &mdash; <span class="text-green">DONE.</span> Trajectory analysis, automated red teaming. Closes gap vs CLEAR/Google (v6 Phase 6).</li>
-  <li><strong>Position as "LangChain for Rust"</strong> &mdash; With 15+ LLM providers, 7 vector DBs, 12+ document formats, full MCP spec, DSPy-class prompt optimization (GEPA/MIPROv2/SIMBA), HITL, MCTS, voice agents + WebRTC, media generation, distillation, OTel GenAI, durable execution, GBNF constrained decoding, Memory OS, agent DevTools, and multi-backend sandbox, the "full-stack" claim is backed by unmatched coverage. No framework in any language covers all these areas.</li>
-  <li><strong>Leverage distributed uniqueness</strong> &mdash; No competitor has built-in P2P, CRDTs, or QUIC. Distributed agents now fully wired. This is a differentiator worth marketing.</li>
-  <li><strong>Leverage prompt optimization uniqueness</strong> &mdash; GEPA (NSGA-II), MIPROv2, and SIMBA make ai_assistant the only non-Python framework with DSPy-class automatic prompt optimization. Combined with constrained decoding (GBNF), reasoning traces, and LLM-as-Judge optimization, this is a powerful differentiator.</li>
-  <li><strong>Leverage HITL + MCTS uniqueness</strong> &mdash; Full HITL with approval gates + MCTS with Process Reward Models is unique among all AI frameworks. Enterprise buyers need human oversight; researchers need look-ahead planning.</li>
-  <li><strong>Leverage media generation uniqueness</strong> &mdash; Image gen (DALL-E/SD/Flux/local) + video gen (Runway/Sora/Replicate) + distillation pipeline make ai_assistant unique among Rust frameworks and competitive with cutting-edge Python frameworks.</li>
-  <li><strong>Leverage advanced routing uniqueness</strong> &mdash; Multi-Armed Bandit (Thompson/UCB1/&epsilon;-greedy) with composite reward (quality+latency+cost), per-query routing overrides via RoutingPreferences, private arms (ArmVisibility), auto-benchmark bootstrapping (BanditBootstrapper), contextual routing (RoutingContext + FeatureImportance), and NFA/DFA compiled routing pipeline. No other AI framework offers per-query routing overrides, composite multi-objective reward, or auto-benchmark bootstrapping for model selection.</li>
-  <li><strong>Security-first messaging</strong> &mdash; Hashing implemented in-crate against published test vectors, plus RBAC, PII, Constitutional AI, bias detection, GuardrailPipeline (6 guards + output PII/toxicity), OTel GenAI cost attribution with budget enforcement, HITL approval gates, and HTTP auth middleware is unmatched. Enterprise buyers care deeply about this.</li>
-  <li><strong>Deployment hardening (v8+v9)</strong> &mdash; HTTP server with auth middleware, CORS, request correlation IDs, graceful shutdown, Prometheus metrics, request limits, and TLS config (v8). Dockerfile for containerized deployment. Config hot-reload via ConfigWatcher. Structured provider logging + module-level logging. Contextual error handling with ContextualError and ResultExt. File-based memory persistence with atomic writes. v9 adds SSE streaming endpoints, gzip response compression, rate limiting middleware, API versioning, full feature integration (constrained decoding, HITL, MCP, distillation), audit logging, structured error responses, and compressed snapshots. These are enterprise table-stakes features.</li>
-  <li><strong>Address remaining gaps honestly</strong> &mdash; Community and ecosystem growth are the main areas for improvement. No managed platform/SaaS (partially mitigated by v8 Dockerfile and v9 production-complete HTTP server). All technical feature gaps are now closed with v6+v8+v9.</li>
+  <li><strong>WebRTC and speech-to-speech</strong>: the types are there, with no real transport.</li>
+  <li><strong>Video generation and image editing</strong>: interfaces without a provider that makes the call.</li>
+  <li><strong>Podman and WASM sandboxes</strong>: declared, not implemented. Docker is.</li>
+  <li><strong>pgvector</strong>: only writes the SQL.</li>
 </ul>
-</div>
+
+<h3>Built, and used by no program of ours</h3>
+<ul>
+  <li><strong>The RAG pipeline and its tiers</strong>, the vector stores and the rerankers: your program connects them.</li>
+  <li><strong>The routing library</strong> (bandits and automata): no server chooses a model with it.</li>
+  <li><strong>The fact extractor, the temporal graph, the MCTS planner, the agent debugger and the distillation pipeline.</strong></li>
+  <li><strong>RBAC</strong>: a module for your program; the servers do not consult it.</li>
+</ul>
+
+<h3>Half done</h3>
+<ul>
+  <li><strong>Grammars</strong>: they are built and used to validate the answer, but not sent to the model.</li>
+  <li><strong>Cluster</strong>: the nodes find each other and talk, and their shared counters are not merged yet.</li>
+  <li><strong>MCP</strong>: elicitation, audio, batching and completions exist only as types.</li>
+  <li><strong>The servers</strong>: no orderly shutdown that waits for open connections.</li>
+</ul>
+
+<h3>What code does not fix</h3>
+<ul>
+  <li>It has never run in production or had an external user.</li>
+  <li>One author, no community, no managed service.</li>
+  <li>The full library is on GitHub. On crates.io there is only <code>ai_assistant_core</code>, with the basic providers.</li>
+</ul>
 </div>
 
 <script>
@@ -2776,7 +1953,7 @@ function showTab(name) {
 </script>
 
 <p class="dim small" style="text-align:center; margin-top:30px; padding-top:16px; border-top:1px solid var(--border);">
-  Updated 2026-02-24 (v9 server API completeness) &bull; ai_assistant Framework Comparison &bull;
+  ai_assistant updated 2026-12-31; the other frameworks, February 2026 &bull; ai_assistant Framework Comparison &bull;
   Data sources: GitHub, official docs, crates.io, PyPI, npm, web research
 </p>
 

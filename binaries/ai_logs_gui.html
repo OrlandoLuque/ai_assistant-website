@@ -19,13 +19,15 @@
   </dl>
 
   <h2>Purpose</h2>
-  <p>Desktop viewer for distributed log streams emitted by <a href="ai_logs.html"><code>ai_logs</code></a>. Live tail, per-node filtering, severity colour-coding, JSON pretty-printing.</p>
+  <p>Desktop viewer for the same local JSONL trace logs that <code>ai_logs</code> reads.</p>
 
   <h2>Build</h2>
   <pre><code>cargo build --release --bin ai_logs_gui --features gui-logs</code></pre>
 
   <h2>Usage</h2>
-  <pre><code>ai_logs_gui</code></pre>
+  <pre><code>ai_logs_gui             # reads ./logs
+ai_logs_gui /var/log/ai # another folder, or a file</code></pre>
+  <p><strong>Live</strong> follows every <code>.jsonl</code> file of the folder: in a cluster, every node.</p>
 
   <h2>See also</h2>
   <ul>

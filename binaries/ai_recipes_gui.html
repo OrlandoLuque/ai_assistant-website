@@ -21,6 +21,8 @@
   <h2>Purpose</h2>
   <p>Visual read-only auditor for recipes. Pairs with the CLI auditor <code>ai_recipes</code>. Shows: list panel of discovered recipes, metadata grid, per-recipe validation status, sub-recipe call-graph view (with MISSING flagged in red), aggregate summary panel.</p>
 
+  <p>It reads on opening: give the recipes folder on the command line, or write it in the window and press Enter. What cannot be read is told in the window.</p>
+
   <h2>Build</h2>
   <pre><code>cargo build --release --bin ai_recipes_gui --features gui-recipes</code></pre>
 

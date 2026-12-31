@@ -10,7 +10,7 @@
 <body>
 <main class="page">
   <nav class="crumbs"><a href="../index.html">ai_assistant</a> &rsaquo; <a href="../binaries.html">Binaries</a> &rsaquo; <code>ai_optimize</code></nav>
-  <h1>ai_optimize<small>Configuration optimiser (ML-assisted)</small></h1>
+  <h1>ai_optimize<small>Configuration optimiser</small></h1>
 
   <dl class="meta">
     <dt>Group</dt><dd>Setup &amp; Ops</dd>
@@ -19,14 +19,18 @@
   </dl>
 
   <h2>Purpose</h2>
-  <p>Analyses a running deployment (provider mix, typical workloads, hardware) and proposes configuration changes to squeeze more throughput or lower cost. ML-assisted (V71) &mdash; learns from snapshot data across runs.</p>
+  <p>Asks a model questions whose answer you know, with different values of <code>temperature</code>, <code>top_p</code> and the limit of the reply, and says with which ones it gets more of them right. The rest of the configuration (RAG, cache, guardrails) is not tried: a question to the model does not go through it.</p>
 
   <h2>Build</h2>
   <pre><code>cargo build --release --bin ai_optimize --features full</code></pre>
 
   <h2>Usage</h2>
-  <pre><code>ai_optimize --snapshot cost.json
-ai_optimize --recommend --format json</code></pre>
+  <pre><code># tasks.json: [{"prompt": "What is 17 + 25? Only the number.", "expect": "42"}]
+ai_optimize run --tasks tasks.json --model llama3.2:3b --rounds 20
+ai_optimize status
+ai_optimize report --json</code></pre>
+  <p>The score is the part of the answers that have the text of <code>expect</code>, so a round with ten tasks moves in steps of 0.1: with few tasks, differences between configurations are chance. Each round asks every task once or twice.</p>
+  <p>The state is kept in <code>.ai_optimizer_state.json</code>, in the directory it runs in, with the model and the tasks it was measured on. With others it asks for <code>ai_optimize reset</code>.</p>
 
   <h2>See also</h2>
   <ul>
