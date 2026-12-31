@@ -2386,11 +2386,13 @@ let since_1970 = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default(
 </div>
 <div class="card-body"><p><strong>The fundamental idea</strong>: Knowledge comes in many formats — EPUB ebooks, DOCX Word documents, ODT LibreOffice files, HTML web pages, plain text. A RAG system needs to extract clean text from all of them.</p>
 <h4>The ZIP Container Pattern</h4>
-<p>EPUB, DOCX, and ODT are all ZIP archives containing XML files:</p>
+<p>EPUB, DOCX, ODT, PPTX and XLSX are all ZIP archives containing XML files:</p>
 <ul>
 <li><strong>EPUB</strong>: ZIP → <code>META-INF/container.xml</code> → <code>.opf</code> manifest → XHTML chapter files</li>
 <li><strong>DOCX</strong>: ZIP → <code>word/document.xml</code> with <code>&lt;w:p&gt;</code> paragraphs and <code>&lt;w:r&gt;</code> runs</li>
 <li><strong>ODT</strong>: ZIP → <code>content.xml</code> with <code>&lt;text:p&gt;</code> paragraphs</li>
+<li><strong>PPTX</strong>: ZIP → <code>ppt/presentation.xml</code> has the order, and <code>ppt/slides/</code> a file for each slide</li>
+<li><strong>XLSX</strong>: ZIP → <code>xl/worksheets/</code> has the cells, and most texts are apart, in <code>xl/sharedStrings.xml</code>: the cell only has their number</li>
 </ul>
 <p>The parser opens the ZIP, finds the right XML files, strips tags, and extracts clean text with sections, metadata (title, author, language), and structure.</p>
 <h4>HTML Extraction</h4>
@@ -3115,7 +3117,7 @@ Level 2:         [global summary]</code></pre>
 <p><strong>Mixed quorum (per-operation)</strong>: Different operations within the same system may need different guarantees. User authentication requires strict consistency (you must never read stale credentials), while activity feeds tolerate eventual consistency. In this crate <code>Mixed</code> sets one level for reading and another for writing, the same for everything.</p>
 <p><strong>Read repair</strong>: When a read quorum detects that some nodes have stale data (the values disagree), it proactively pushes the latest value to the stale nodes. This is an opportunistic consistency mechanism — reads gradually heal inconsistencies without requiring a separate background synchronization process.</p>
 <p><strong>Hinted handoff</strong>: When a write cannot reach its target node (the node is temporarily down), the write is stored as a "hint" on another node. When the target node recovers, the hint is forwarded to it. This prevents data loss during transient failures without blocking the write or lowering the quorum — the write still counts toward quorum on the substitute node, and durability is maintained through the handoff mechanism.</p>
-<p><strong>In this crate</strong>: <code>QuorumConfig</code> works out the numbers, a node can wait for a write quorum, and what could not be delivered when copies are made again is kept for later (hinted handoff). A read with a quorum gives the newest value of those that answer, and is an error if too few do. Read repair is not implemented: there is a type for it and no code that repairs.</p>
+<p><strong>In this crate</strong>: <code>QuorumConfig</code> works out the numbers, a node can wait for a write quorum, and what could not be delivered when copies are made again is kept for later (hinted handoff). A read with a quorum gives the newest value of those that answer, and is an error if too few do. If the node that reads has that newest value, it sends it to the replicas that have an older one (<code>NetworkEvent::ReadRepair</code>); a replica without the key is left as it is, because it may have deleted it.</p>
 </div>
 
 <a href="#top" class="back-to-top">Back to top</a>
