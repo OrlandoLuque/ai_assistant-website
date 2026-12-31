@@ -274,7 +274,7 @@
   <!-- ai_assistant -->
   <div class="fw-card" style="border-color: #8b5cf6;">
     <div class="fw-name text-purple">ai_assistant (Ours)</div>
-    <div class="fw-lang">Rust &bull; 605K LoC &bull; 9,400 tests &bull; 588 files &bull; 55 examples &bull; <strong style="color:#f59e0b">Experimental</strong></div>
+    <div class="fw-lang">Rust &bull; 613K LoC &bull; 9,400 tests &bull; 588 files &bull; 55 examples &bull; <strong style="color:#f59e0b">Experimental</strong></div>
     <p class="small">No bars here: we do not score ourselves. What works, what is half done and what is missing is in <a href="https://github.com/OrlandoLuque/ai_assistant/blob/master/docs/CAPABILITIES.md">CAPABILITIES.md</a>.</p>
   </div>
 
@@ -1678,7 +1678,7 @@
 <div class="card" style="border-left: 4px solid #8b5cf6;">
   <h3 class="text-purple">ai_assistant (Ours) &mdash; Rust</h3>
   <p><strong style="color:#f59e0b">Status: Experimental</strong> &mdash; Active development, API surface may change. Not yet production-ready.</p>
-  <p><strong>What it is:</strong> A single Rust crate with a small mandatory dependency surface: <strong>12 of its 77 declared dependencies are required</strong> (serde, regex, chrono, ureq, uuid and a handful more) and the other 65 sit behind feature flags, so a narrow build pulls in very little. 588 source files, 605K LoC, <strong>9,400 library tests passing with 0 warnings</strong> under the CI feature set, 99 feature flags, 55 examples.</p>
+  <p><strong>What it is:</strong> A single Rust crate with a small mandatory dependency surface: <strong>12 of its 77 declared dependencies are required</strong> (serde, regex, chrono, ureq, uuid and a handful more) and the other 65 sit behind feature flags, so a narrow build pulls in very little. 588 source files, 613K LoC, <strong>9,400 library tests passing with 0 warnings</strong> under the CI feature set, 99 feature flags, 55 examples.</p>
   <p><strong>What it is not:</strong> finished. Completeness is tracked per capability in <code>docs/CAPABILITIES.md</code>, which marks each one <em>hecho</em> / <em>parcial</em> / <em>no</em>, rather than asserted in one word on this page.</p>
   <p style="font-size:0.85em; color:#94a3b8;"><em>Note: This comparison is based on the full GitHub project. The <code>ai_assistant_core</code> package on crates.io contains basic LLM providers only.</em></p>
   <p><strong>What it has:</strong></p>
@@ -1929,10 +1929,9 @@
 
 <h3>Half done</h3>
 <ul>
-  <li><strong>Grammars</strong>: they are built and used to validate the answer, but not sent to the model.</li>
+  <li><strong>Grammars</strong>: sent to llama.cpp, vLLM, LocalAI, Kobold.cpp and text-generation-webui, and tested here only against llama.cpp. With another provider it is an error.</li>
   <li><strong>Cluster</strong>: the nodes find each other and talk, and their shared counters are not merged yet.</li>
   <li><strong>MCP</strong>: elicitation, audio, batching and completions exist only as types.</li>
-  <li><strong>The servers</strong>: no orderly shutdown that waits for open connections.</li>
 </ul>
 
 <h3>What code does not fix</h3>

@@ -780,10 +780,14 @@ ai_server_request_duration_seconds_total 45.123456</pre>
       <table class="api-table">
         <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td>model</td><td>string</td><td>No</td><td>Echoed back; the server always uses the model it is configured with</td></tr>
+          <tr><td>model</td><td>string</td><td>No</td><td>The model that answers. Without it, the one selected in the server</td></tr>
           <tr><td>messages</td><td>array</td><td>Yes</td><td>Array of <code>{role, content}</code> message objects</td></tr>
-          <tr><td>temperature</td><td>float</td><td>No</td><td>Accepted and not used</td></tr>
-          <tr><td>max_tokens</td><td>integer</td><td>No</td><td>Accepted and not used</td></tr>
+          <tr><td>temperature</td><td>float</td><td>No</td><td>How free the choice of each word is (0.0-2.0)</td></tr>
+          <tr><td>max_tokens</td><td>integer</td><td>No</td><td>Maximum tokens to generate</td></tr>
+          <tr><td>top_p</td><td>float</td><td>No</td><td>Nucleus sampling (0.0-1.0)</td></tr>
+          <tr><td>stop</td><td>string or array</td><td>No</td><td>Where to stop writing</td></tr>
+          <tr><td>seed</td><td>integer</td><td>No</td><td>Asks for the same random choices each time. It does not promise the same answer: that depends on the server</td></tr>
+          <tr><td>top_k, repeat_penalty</td><td>number</td><td>No</td><td>Not of OpenAI; for the models that take them</td></tr>
           <tr><td>stream</td><td>boolean</td><td>No</td><td>Enable SSE streaming (default: false)</td></tr>
         </tbody>
       </table>
@@ -1066,7 +1070,7 @@ ws.onmessage = (event) => {
   <div class="container">
     <h2 class="section-title">Conversations and Models</h2>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 12px;">
-      The OpenAI-compatible and Ollama routes keep nothing between requests: the conversation is the one in <code>messages</code>, and <code>model</code>, <code>temperature</code> and <code>max_tokens</code> (in Ollama's, <code>options.temperature</code> and <code>options.num_predict</code>) hold for that request. Without <code>model</code> it is the one selected in the server; a name that the backend does not have is the backend's error.
+      The OpenAI-compatible and Ollama routes keep nothing between requests: the conversation is the one in <code>messages</code>, and <code>model</code>, <code>temperature</code>, <code>max_tokens</code>, <code>top_p</code>, <code>top_k</code>, <code>repeat_penalty</code>, <code>seed</code> and <code>stop</code> (in Ollama's, inside <code>options</code>, with <code>num_predict</code> for the limit) hold for that request. Without <code>model</code> it is the one selected in the server; a name that the backend does not have is the backend's error.
     </p>
     <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 12px;">
       <code>/chat</code>, <code>/chat/stream</code> and <code>/ws</code> are one conversation, the one of the server's assistant, shared by all who write in it. They are for one user.
@@ -1129,7 +1133,7 @@ ws.onmessage = (event) => {
       <strong style="color: var(--text-bright);">model_selection</strong> (5),
       <strong style="color: var(--text-bright);">cost</strong> (5),
       <strong style="color: var(--text-bright);">thinking</strong> (7).
-      <strong style="color: var(--text-bright);">context</strong> and <strong style="color: var(--text-bright);">model_selection</strong> have no effect yet.
+      <strong style="color: var(--text-bright);">context</strong> and <strong style="color: var(--text-bright);">model_selection</strong> do nothing yet, and the server does not start if you turn them on.
     </p>
   </div>
 </section>

@@ -304,7 +304,7 @@ footer {
     <h2 class="section-title">Architecture Overview</h2>
     <div class="prose">
       <p>
-        ai_assistant is a <strong>single Rust crate</strong> (605K LOC, 588 source files) organized as a modular
+        ai_assistant is a <strong>single Rust crate</strong> (613K LOC, 588 source files) organized as a modular
         library with feature-flag-based compilation. The central type is <code>AiAssistant</code>, which provides
         a unified interface to all subsystems.
       </p>
@@ -648,8 +648,8 @@ User Query
 // Create an encrypted package
 let package = KpkgBuilder::with_key_provider(CustomKeyProvider::new("my-secret-key"))
     .name("guides")
-    .add_document("guide.md", content, None)
-    .add_document("faq.txt", faq_content, None)
+    .add_document("guide.md", "# Guide\nHow to start.", None)
+    .add_document("faq.txt", "Q: Is it free? A: For noncommercial use.", None)
     .build()?;
 
 // Read and decrypt
@@ -686,14 +686,36 @@ for doc in &amp;reader.read(&amp;package)? {
       </p>
     </div>
     <div class="code-block">
-      <pre>use ai_assistant::{RagPipeline, VectorDbRetrieval};
-use ai_assistant::vector_db::{InMemoryVectorDb, VectorDbConfig};
+      <pre>use ai_assistant::vector_db::{InMemoryVectorDb, VectorDb, VectorDbConfig};
+use ai_assistant::{
+    EmbeddingCallback, LlmCallback, RagPipeline, RagTier, RagTierConfig, VectorDbRetrieval,
+};
+use serde_json::json;
 
-let db = InMemoryVectorDb::new(VectorDbConfig::default());
-// ...insert vectors, each with a `content` key in its metadata...
+// Stand-ins for your embedding model and your LLM
+struct MyEmbedder;
+impl EmbeddingCallback for MyEmbedder {
+    fn embed(&amp;self, _text: &amp;str) -&gt; Result&lt;Vec&lt;f32&gt;, String&gt; { Ok(vec![0.9, 0.1, 0.0]) }
+    fn dimension(&amp;self) -&gt; usize { 3 }
+    fn model_name(&amp;self) -&gt; &amp;str { "my-embedder" }
+}
+struct MyLlm;
+impl LlmCallback for MyLlm {
+    fn generate(&amp;self, _prompt: &amp;str, _max_tokens: usize) -&gt; Result&lt;String, String&gt; {
+        Err("the Semantic tier does not call the model".to_string())
+    }
+    fn model_name(&amp;self) -&gt; &amp;str { "my-model" }
+}
 
-let retrieval = VectorDbRetrieval::new(&amp;db).with_keyword_search(&amp;my_fts_retriever);
-let result = pipeline.process(query, &amp;my_llm, Some(&amp;my_embedder), &amp;retrieval, None)?;</pre>
+let mut db = InMemoryVectorDb::new(VectorDbConfig::default().with_dimensions(3));
+// Insert vectors, each with a `content` key in its metadata
+db.insert("x", vec![1.0, 0.0, 0.0], json!({"content": "About the X axis", "page": 7}))?;
+db.insert("y", vec![0.0, 1.0, 0.0], json!({"content": "About the Y axis", "page": 8}))?;
+
+// `.with_keyword_search(&amp;yours)` adds a keyword index, for the tiers that use one
+let retrieval = VectorDbRetrieval::new(&amp;db);
+let mut pipeline = RagPipeline::new(RagTierConfig::with_tier(RagTier::Semantic));
+let result = pipeline.process("which axis?", &amp;MyLlm, Some(&amp;MyEmbedder), &amp;retrieval, None)?;</pre>
 
     <h3 class="sub-title">Deleting: <code>delete()</code> Answers Locally, <code>delete_detailed()</code> Asks the Server</h3>
     <div class="prose">
@@ -709,8 +731,10 @@ let result = pipeline.process(query, &amp;my_llm, Some(&amp;my_embedder), &amp;r
       </p>
     </div>
     <span class="code-label rust">Rust</span>
-    <pre>use ai_assistant::{DeleteConfirmation, VectorDb};
+    <pre>use ai_assistant::{DeleteConfirmation, InMemoryVectorDb, VectorDb, VectorDbConfig};
 
+// Or any other of the backends
+let mut db = InMemoryVectorDb::new(VectorDbConfig::default());
 let outcome = db.delete_detailed("vec_1")?;
 if !outcome.confirmed_by_server() {
     // The local copy is gone; the server never said so.
@@ -769,9 +793,13 @@ match outcome.server {
     </div>
 
     <span class="code-label rust">Rust</span>
-    <pre>use ai_assistant::{AgentRole, AgentTask, AutonomousAgent, MultiAgentSession, OrchestrationStrategy};
+    <pre>use ai_assistant::{
+    AgentGenerator, AgentRole, AgentTask, AutonomousAgent, MultiAgentSession, OrchestrationStrategy,
+};
+use std::sync::Arc;
 
-// `generator` is the function that asks your model
+// Stand-in for your model: conversation and sampling in, next message out
+let generator: AgentGenerator = Arc::new(|_conversation, _sampling| "Done.".to_string());
 let researcher = AutonomousAgent::builder("researcher", generator.clone()).build();
 let writer = AutonomousAgent::builder("writer", generator).build();
 
@@ -921,7 +949,9 @@ let (prompt, applied) = PromptBuilder::new()
     </table>
     </div>
     <span class="code-label rust">rust</span>
-    <pre>let policy = AgentPolicyBuilder::new()
+    <pre>use ai_assistant::{AgentPolicyBuilder, AgentRiskLevel, AutonomyLevel, InternetMode};
+
+let policy = AgentPolicyBuilder::new()
     .autonomy(AutonomyLevel::Normal)
     .internet(InternetMode::SearchOnly)
     .allow_path("/home/user/project")
@@ -1151,7 +1181,16 @@ assert_eq!(result.spec_id, "review-1");</pre>
 
     <h3 class="sub-title">Building an Agent (Full Example)</h3>
     <span class="code-label rust">rust</span>
-    <pre>// Layer 1: Policy — WHAT it can do
+    <pre>use ai_assistant::{
+    AgentGenerator, AgentMethodology, AgentPolicyBuilder, AutonomousAgent, AutonomyLevel,
+    InternetMode,
+};
+use std::sync::Arc;
+
+// Stand-in for your model: conversation and sampling in, next message out
+let generator: AgentGenerator = Arc::new(|_conversation, _sampling| "Done.".to_string());
+
+// Layer 1: Policy — WHAT it can do
 let policy = AgentPolicyBuilder::new()
     .autonomy(AutonomyLevel::Normal)
     .internet(InternetMode::SearchOnly)
@@ -1163,14 +1202,12 @@ let policy = AgentPolicyBuilder::new()
 let methodology = AgentMethodology::careful();
 
 // Layer 3: Build runtime agent
-let mut agent = AutonomousAgent::builder("auditor", response_gen)
+let mut agent = AutonomousAgent::builder("auditor", generator)
     .system_prompt("You are a security auditor...")
     .policy(policy)
     .methodology(methodology)
     .max_iterations(100)
-    .tool_registry(tools)
-    .with_knowledge_provider(rag_provider)
-    .interaction(interaction)
+    // And, if it has them: .tool_registry(), .with_knowledge_provider(), .interaction()
     .build();
 
 // Run
@@ -1185,16 +1222,24 @@ let result = agent.run("Analyze the codebase for vulnerabilities")?;</pre>
       </p>
     </div>
     <span class="code-label rust">rust</span>
-    <pre>let mut session = MultiAgentSession::new("code-review", OrchestrationStrategy::Sequential, None);
+    <pre>use ai_assistant::{
+    AgentGenerator, AgentMethodology, AgentPolicy, AgentRole, AutonomousAgent, MultiAgentSession,
+    OrchestrationStrategy,
+};
+use std::sync::Arc;
+
+// Stand-in for your model: conversation and sampling in, next message out
+let generator: AgentGenerator = Arc::new(|_conversation, _sampling| "Done.".to_string());
+let mut session = MultiAgentSession::new("code-review", OrchestrationStrategy::Sequential, None);
 
 // Agent 1: Careful reviewer
-let reviewer = AutonomousAgent::builder("reviewer", gen.clone())
+let reviewer = AutonomousAgent::builder("reviewer", generator.clone())
     .policy(AgentPolicy::default())
     .methodology(AgentMethodology::research())
     .build();
 
 // Agent 2: Fast fixer
-let fixer = AutonomousAgent::builder("fixer", gen.clone())
+let fixer = AutonomousAgent::builder("fixer", generator)
     .policy(AgentPolicy::autonomous())
     .methodology(AgentMethodology::fast())
     .build();
@@ -1331,7 +1376,9 @@ let review = session.run_agent("reviewer", "Review src/lib.rs")?;</pre>
       </p>
     </div>
     <span class="code-label rust">Rust</span>
-    <pre>pub enum AiResponse {
+    <pre>use ai_assistant::{ImageData, ModelInfo};
+
+pub enum AiResponse {
     Chunk(String),                 // A piece of the answer
     Complete(String),              // The whole answer
     Cancelled(String),             // Stopped, with what there was
@@ -1498,7 +1545,9 @@ assistant.set_system_prompt("You are a helpful coding assistant.");</pre>
     </div>
 
     <span class="code-label rust">Rust</span>
-    <pre>pub enum AiError {
+    <pre>use ai_assistant::error::*;
+
+pub enum AiError {
     Config(ConfigError),
     Provider(ProviderError),            // the model's server
     Rag(RagError),
@@ -1509,10 +1558,10 @@ assistant.set_system_prompt("You are a helpful coding assistant.");</pre>
     Serialization(SerializationError),
     // ... one for each of the larger subsystems
     Other(String),
-}
-
-// Contextual errors with ResultExt trait
-use ai_assistant::{AiError, ResultExt};
+}</pre>
+    <p>Contextual errors with the <code>ResultExt</code> trait:</p>
+    <span class="code-label rust">Rust</span>
+    <pre>use ai_assistant::{AiError, ResultExt};
 
 let data = std::fs::read("file.txt")
     .map_err(AiError::from)
@@ -1549,6 +1598,7 @@ let data = std::fs::read("file.txt")
     <span class="code-label rust">Rust</span>
     <pre>use ai_assistant::AiError;
 
+let error = AiError::Other("for example".to_string());
 match error {
     AiError::Provider(e) => log::error!("provider: {e}"),
     AiError::Config(e)   => log::error!("config: {e}"),
@@ -1590,7 +1640,9 @@ let config = VectorDbConfig::default()
       </p>
     </div>
     <span class="code-label rust">Rust</span>
-    <pre>let mut config = VectorDbConfig::default();
+    <pre>use ai_assistant::VectorDbConfig;
+
+let mut config = VectorDbConfig::default();
 config.dimensions = 1536;        // compiles: `pub` field, value you own</pre>
 
     <div class="info-box warning">
@@ -1620,7 +1672,10 @@ config.dimensions = 1536;        // compiles: `pub` field, value you own</pre>
       </p>
     </div>
     <span class="code-label rust">Rust</span>
-    <pre>pub trait LlmProvider: Send + Sync {
+    <pre>use ai_assistant::ChatMessage;
+use anyhow::Result;
+
+pub trait LlmProvider: Send + Sync {
     fn generate(&amp;self, conversation: &amp;[ChatMessage], system_prompt: &amp;str) -&gt; Result&lt;String&gt;;
     // ... the two streaming methods
 
@@ -2103,7 +2158,10 @@ cargo run --bin ai_test_harness --features "full,browser" -- --category=precisio
 
     <h3 class="sub-title">CRUD API</h3>
     <div class="code-label rust">Rust</div>
-    <pre>let mut ai = AiAssistant::new();
+    <pre>use ai_assistant::{AiAssistant, Procedure};
+use std::path::Path;
+
+let mut ai = AiAssistant::new();
 ai.enable_procedural_memory(50);
 
 ai.add_procedure(Procedure {
@@ -2119,14 +2177,18 @@ ai.add_procedure(Procedure {
 let found = ai.find_procedures("deploy rust application");
 
 // Persistence
-ai.save_procedures(Path::new("procedures.json")).unwrap();
-ai.load_procedures(Path::new("procedures.json"), 50).unwrap();</pre>
+ai.save_procedures(Path::new("procedures.json"))?;
+ai.load_procedures(Path::new("procedures.json"), 50)?;</pre>
 
     <h3 class="sub-title">One store with the memory service (V536)</h3>
     <div class="prose">
       <p>The memory service learns procedures by consolidating episodes. Give its store to the conversation and the two use the same one: what consolidation learns is offered in the prompt, and the outcomes the conversation records move the counts the service ranks by.</p>
     </div>
-    <pre>let svc = start_memory_service(MemoryServiceConfig::default());
+    <pre>use ai_assistant::memory_service::{start_memory_service, MemoryServiceConfig};
+use ai_assistant::AiAssistant;
+
+let mut ai = AiAssistant::new();
+let svc = start_memory_service(MemoryServiceConfig::default());
 ai.share_procedural_store(svc.procedural_store());</pre>
     <div class="prose">
       <p><code>list_procedures()</code> and <code>find_procedures()</code> return copies since V536, and <code>procedural_store()</code> became <code>procedural_snapshot()</code>: the store can be shared with the service's thread behind a lock, and a borrow cannot outlive the lock.</p>

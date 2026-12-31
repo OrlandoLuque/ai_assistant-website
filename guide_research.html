@@ -711,11 +711,11 @@ for section in &metadata.sections {
 
 let scorer = FaithfulnessScorer::new(FaithfulnessConfig::default());
 
-// The text to check, and the abstracts of the papers it talks about
-let abstracts: Vec&lt;&amp;str&gt; = review.papers.iter()
-    .filter_map(|p| p.abstract_text.as_deref())
-    .collect();
-let report = scorer.score(&amp;text, &amp;abstracts);
+// The text to check, and the abstracts of the papers it talks about: the
+// `abstract_text` of each paper that the search found
+let text = "Transformers use attention. They were invented in 1950.";
+let abstracts = ["We propose the Transformer, a model that uses only attention."];
+let report = scorer.score(text, &amp;abstracts);
 
 println!("With support: {:.0}%", report.overall_score * 100.0);
 for claim in &amp;report.claims {
@@ -734,7 +734,7 @@ for claim in &amp;report.claims {
     <pre>use ai_assistant::quality_gates::{QualityGate, QualityMetric};
 
 let gate = QualityGate::fail_below("faithfulness", QualityMetric::Faithfulness, 0.7);
-let check = gate.check(report.overall_score);
+let check = gate.check(0.5); // The `overall_score` of the report above
 if !check.passed {
     eprintln!("{}", check.summary());
 }</pre>
@@ -749,16 +749,16 @@ if !check.passed {
     <span class="code-label rust">Rust API</span>
     <pre>use ai_assistant::chain_of_verification::{ChainOfVerification, CoVeConfig, VerificationContext};
 
-let sources: Vec&lt;VerificationContext&gt; = review.papers.iter()
-    .filter_map(|p| Some(VerificationContext {
-        source_id: p.id.clone(),
-        source_type: "RAG".to_string(),
-        content: p.abstract_text.clone()?,
-        reliability: 1.0,
-    }))
-    .collect();
+let text = "Transformers use attention. They were invented in 1950.";
+// One for each paper that the search found
+let sources = [VerificationContext {
+    source_id: "attention-paper".to_string(),
+    source_type: "RAG".to_string(),
+    content: "We propose the Transformer, a model that uses only attention.".to_string(),
+    reliability: 1.0,
+}];
 
-let result = ChainOfVerification::new(CoVeConfig::default()).verify(&amp;text, &amp;sources);
+let result = ChainOfVerification::new(CoVeConfig::default()).verify(text, &amp;sources);
 for claim in &amp;result.verified_claims {
     println!("{:?}: {}", claim.status, claim.claim);
 }</pre>

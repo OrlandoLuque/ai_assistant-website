@@ -358,10 +358,14 @@ let cove_config = CoVeConfig::default()
         <em>Supported / Contradicted / Unsupported</em> prompt to the
         model and uses its verdict.</p>
       <span class="code-label rust">Rust</span>
-      <pre>let cove_engine = ChainOfVerification::new(cove_config)
-    .with_llm_verifier(|prompt: &amp;str| -&gt; Option&lt;String&gt; {
-        my_llm_client.complete(prompt).ok()
-    });</pre>
+      <pre>use ai_assistant::chain_of_verification::{ChainOfVerification, CoVeConfig};
+
+// Stand-in for the call to your model: `None` if it does not answer
+fn ask(_prompt: &amp;str) -&gt; Option&lt;String&gt; {
+    Some("Supported".to_string())
+}
+
+let cove_engine = ChainOfVerification::new(CoVeConfig::default()).with_llm_verifier(ask);</pre>
       <p><code>ai_cli verify --cove --knowledge &lt;file&gt;</code> wires
         this for you and sets
         <code>verification_source = VerificationSource::Both</code> so
@@ -537,7 +541,9 @@ let cove_config = CoVeConfig::default()
     </p>
 
     <span class="code-label rust">Rust</span>
-    <pre>let config = AntiHallucinationConfig::default()
+    <pre>use ai_assistant::anti_hallucination::{AntiHallucinationConfig, AntiHallucinationPipeline};
+
+let config = AntiHallucinationConfig::default()
     .with_enabled(true)
     .with_abstention_enabled(true)
     .with_abstention_threshold(0.3)  // Abstain if confidence &lt; 30%
@@ -546,8 +552,11 @@ let cove_config = CoVeConfig::default()
          Please provide more context or rephrase the question.".into()
     ));
 
+let response = "The Eiffel Tower is 512 metres tall.";
+let context = "The Eiffel Tower is in Paris.";
+
 let pipeline = AntiHallucinationPipeline::new(config);
-let result = pipeline.process(response, context);
+let result = pipeline.process(response, Some(context));
 
 if result.abstained {
     println!("Pipeline abstained: {}", result.abstention_reason.unwrap_or_default());
@@ -930,7 +939,7 @@ let permissive = AntiHallucinationConfig::permissive();</pre>
         <tr>
           <td style="color:var(--green);">POST</td>
           <td>/api/v1/verify/quality-check</td>
-          <td>Run the gates on the scores you send. 503 unless the assistant of the server has a <code>quality_gate_runner</code>, which <code>ai_assistant_standalone</code> has no option to set</td>
+          <td>Run the gates on the scores you send. The gates are those of <code>enrichment.quality_gates</code> in the configuration of the server; without any, 503</td>
         </tr>
         <tr>
           <td style="color:var(--cyan);">GET</td>
@@ -1007,7 +1016,7 @@ curl -X POST http://localhost:8090/api/v1/verify/quality-check \
         </tr>
         <tr>
           <td>run_quality_gates</td>
-          <td>The default gates on the scores you send</td>
+          <td>The gates of the configuration, or the default ones, on the scores you send</td>
           <td><code>faithfulness</code>, <code>confidence</code>, ...</td>
         </tr>
       </tbody>
@@ -1039,7 +1048,10 @@ curl -X POST http://localhost:8090/api/v1/verify/quality-check \
          there. <code>AntiHallucinationConfig::max_extra_llm_calls</code> is for your program to
          respect: the pipeline makes no call.</p>
       <span class="code-label rust">Rust</span>
-      <pre>let faithfulness = FaithfulnessConfig::default()
+      <pre>use ai_assistant::chain_of_verification::CoVeConfig;
+use ai_assistant::faithfulness::FaithfulnessConfig;
+
+let faithfulness = FaithfulnessConfig::default()
     .with_max_llm_calls(3);        // Tight budget
 
 let cove = CoVeConfig::default()
@@ -1129,15 +1141,20 @@ GET /api/v1/benchmarks...   &rarr; same, versioned prefix</pre>
     <h3 style="margin-top: 28px; color: var(--text-bright);">Programmatic use</h3>
     <span class="code-label rust">Rust</span>
     <pre>use ai_assistant::eval_benchmarks::{
-    get_loader, run, sweep, default_grid, Objective, RunOptions, report,
+    default_grid, get_loader, report, run, sweep, BenchmarkCache, Objective, RunOptions,
 };
 
-let loader = get_loader("truthfulqa").unwrap();
-let path = loader.download(cache.dir_for(loader.name())?)?;
+fn my_llm_call(_prompt: &amp;str) -&gt; Result&lt;String, String&gt; {
+    Ok("your model's answer".to_string())
+}
+
+let cache = BenchmarkCache::default_root();
+let loader = get_loader("truthfulqa").ok_or("no such dataset")?;
+let path = loader.download(&amp;cache.dir_for(loader.name())?)?;
 let samples = loader.load(&amp;path, Some(100))?;
 
 let r = run(loader.name(), &amp;samples, &amp;RunOptions::default(), |prompt| {
-    my_llm_call(prompt) // Result&lt;String, String&gt;
+    my_llm_call(prompt)
 });
 
 println!("{}", report::to_text(&amp;r));
