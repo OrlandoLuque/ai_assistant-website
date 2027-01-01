@@ -1862,14 +1862,14 @@ time. I&#x27;d say it&#x27;s about 80% positive, maybe 20% mixed feelings...&quo
 <p><strong>What gets adjusted</strong>:</p>
 <ol>
 <li><strong>Temperature</strong>: decreases with depth (creative for chat, precise for reasoning)</li>
-<li><strong>max_tokens</strong>: a suggestion for your program; it is not applied</li>
+<li><strong>Length</strong>: the model is asked for a short answer on trivial and simple queries, and for a long one on complex and expert ones. It is asked, not cut: there is no token limit. What the user wants goes first</li>
 <li><strong>RAG tier</strong>: a suggestion. <code>rag_tiers::tier_for_thinking</code> weighs it with the tier you chose, and your program gives the result to the pipeline</li>
 <li><strong>System prompt</strong>: CoT instructions injected for Complex/Expert queries</li>
 <li><strong>Model profile</strong>: a suggestion for your program; it is not applied</li>
 </ol>
 <p><strong>Thinking tag parsing</strong>: Some models (DeepSeek-R1, QwQ) emit <code>&lt;think&gt;...&lt;/think&gt;</code> blocks in their output, containing their internal reasoning. The <code>ThinkingTagParser</code> handles this in streaming mode, separating visible response from reasoning content — even when tags span multiple streaming chunks.</p>
 <pre><code class="lang-text">User query → QueryClassifier (heuristic) → ThinkingStrategy
-    → adjust temp, tokens, prompt, RAG tier
+    → adjust temp, length, prompt, RAG tier
     → LLM call with adapted parameters
     → ThinkingTagParser strips &lt;think&gt; tags from stream
     → visible response to user, reasoning stored separately</code></pre>
@@ -2297,7 +2297,7 @@ let since_1970 = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default(
 <tr><td>PauseTask</td><td>Revert to InProgress</td></tr>
 <tr><td>ResumeTask</td><td>Revert to Blocked</td></tr>
 <tr><td>CancelTask</td><td>Revert to Pending</td></tr>
-<tr><td>CompleteTask</td><td>Revert to InProgress</td></tr>
+<tr><td>CompleteTask, FailTask</td><td>Revert to InProgress</td></tr>
 </table></div>
 <p>Some commands (RemoveTask, PauseAll) are inherently irreversible and return an error if undo is attempted.</p>
 </div>
@@ -4968,7 +4968,7 @@ let nfa = NfaRuleBuilder::new()
 <article class="concept-card" id="concept-226" data-num="226" data-title="MCP Home Automation" data-category="Tools">
 <div class="card-header"><h3><span class="concept-num">226</span>MCP Home Automation</h3>
 <div class="card-badges"><span class="badge badge-cat">Tools</span></div></div>
-<div class="card-body"><p>10 MCP tools for smart home control via <code>HomeBackend</code> trait: list/get devices, turn on/off/toggle, generic service calls (climate.set_temperature, cover.set_position, etc.), scenes, automations. Primary: <code>HomeAssistantBackend</code> (REST API). Supports all device types: lights, switches, sensors, climate/HVAC, covers, fans, locks, media players. Security: SSRF protection, path traversal prevention, domain/service validation.</p></div>
+<div class="card-body"><p>10 MCP tools for smart home control via <code>HomeBackend</code> trait: list/get devices, turn on/off/toggle, generic service calls (climate.set_temperature, cover.set_position, etc.), scenes, automations. Backends: Home Assistant, OpenHAB and MQTT. The servers open the one that <code>AI_HOME_URL</code>, <code>AI_HOME_TYPE</code> and <code>AI_HOME_TOKEN</code> say; without an address there are no home tools. Supports all device types: lights, switches, sensors, climate/HVAC, covers, fans, locks, media players. Security: SSRF protection, path traversal prevention, domain/service validation.</p></div>
 <a href="#top" class="back-to-top">Back to top</a></article>
 
 <article class="concept-card" id="concept-227" data-num="227" data-title="Universal Event System" data-category="Tools">
