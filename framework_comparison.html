@@ -243,7 +243,7 @@
     <div class="stat-label">Comparison Dimensions</div>
   </div>
   <div class="stat-card">
-    <div class="stat-val" style="color:#8b5cf6">593</div>
+    <div class="stat-val" style="color:#8b5cf6">594</div>
     <div class="stat-label">Our Source Files</div>
   </div>
   <div class="stat-card">
@@ -274,7 +274,7 @@
   <!-- ai_assistant -->
   <div class="fw-card" style="border-color: #8b5cf6;">
     <div class="fw-name text-purple">ai_assistant (Ours)</div>
-    <div class="fw-lang">Rust &bull; 616K LoC &bull; 10,023 tests &bull; 593 files &bull; 55 examples &bull; <strong style="color:#f59e0b">Experimental</strong></div>
+    <div class="fw-lang">Rust &bull; 616K LoC &bull; 10,023 tests &bull; 594 files &bull; 55 examples &bull; <strong style="color:#f59e0b">Experimental</strong></div>
     <p class="small">No bars here: we do not score ourselves. What works, what is half done and what is missing is in <a href="https://github.com/OrlandoLuque/ai_assistant/blob/master/docs/CAPABILITIES.md">CAPABILITIES.md</a>.</p>
   </div>
 
@@ -1097,7 +1097,7 @@
 </tr>
 <tr>
   <td>Vision / multimodal</td>
-  <td class="our-col">ImageInput, preprocessing, batch, metadata extraction, image gen (DALL-E, Stable Diffusion, Replicate); provider traits, without calls yet, for Flux, image editing and video</td>
+  <td class="our-col">ImageInput, preprocessing, batch, metadata extraction, image generation (OpenAI, Stable Diffusion, Flux, Replicate, local server), image editing (OpenAI, Stability AI) and video (Runway, Replicate), tested against a simulated server</td>
   <td><span class="badge r4">4</span><br>Multimodal messages</td>
   <td><span class="badge r4">4</span><br>Multi-modal RAG</td>
   <td><span class="badge r3">3</span></td>
@@ -1121,7 +1121,7 @@
 </tr>
 <tr>
   <td>Media generation</td>
-  <td class="our-col">Images with DALL-E, Stable Diffusion and Replicate. Image editing and video have interfaces and no provider yet</td>
+  <td class="our-col">Images with OpenAI, Stable Diffusion, Flux and Replicate; image editing with OpenAI and Stability AI; video with Runway and Replicate. Tested against a simulated server</td>
   <td><span class="badge r2">2</span><br>Via tools</td>
   <td><span class="badge r2">2</span></td>
   <td><span class="badge r2">2</span></td>
@@ -1678,7 +1678,7 @@
 <div class="card" style="border-left: 4px solid #8b5cf6;">
   <h3 class="text-purple">ai_assistant (Ours) &mdash; Rust</h3>
   <p><strong style="color:#f59e0b">Status: Experimental</strong> &mdash; Active development, API surface may change. Not yet production-ready.</p>
-  <p><strong>What it is:</strong> A single Rust crate with a small mandatory dependency surface: <strong>12 of its 77 declared dependencies are required</strong> (serde, regex, chrono, ureq, uuid and a handful more) and the other 65 sit behind feature flags, so a narrow build pulls in very little. 593 source files, 616K LoC, <strong>10,023 library tests passing with 0 warnings</strong> under the CI feature set, 99 feature flags, 55 examples.</p>
+  <p><strong>What it is:</strong> A single Rust crate with a small mandatory dependency surface: <strong>12 of its 77 declared dependencies are required</strong> (serde, regex, chrono, ureq, uuid and a handful more) and the other 65 sit behind feature flags, so a narrow build pulls in very little. 594 source files, 616K LoC, <strong>10,023 library tests passing with 0 warnings</strong> under the CI feature set, 99 feature flags, 55 examples.</p>
   <p><strong>What it is not:</strong> finished. Completeness is tracked per capability in <code>docs/CAPABILITIES.md</code>, which marks each one <em>hecho</em> / <em>parcial</em> / <em>no</em>, rather than asserted in one word on this page.</p>
   <p style="font-size:0.85em; color:#94a3b8;"><em>Note: This comparison is based on the full GitHub project. The <code>ai_assistant_core</code> package on crates.io contains basic LLM providers only.</em></p>
   <p><strong>What it has:</strong></p>
@@ -1694,7 +1694,7 @@
     <li>Pieces to work on several machines: QUIC/TLS 1.3, CRDTs, DHT, MapReduce</li>
     <li>Prompt optimisers: GEPA, MIPROv2 and SIMBA</li>
     <li>Checks against invented answers, with five public datasets to measure them</li>
-    <li>Speech to text and text to speech; images with DALL-E, Stable Diffusion and Replicate</li>
+    <li>Speech to text and text to speech; images with OpenAI, Stable Diffusion, Flux and Replicate; video with Runway and Replicate</li>
   </ul>
   <p><strong>What it lacks:</strong> users, a community, and time in production. See the tab &laquo;What Is Missing&raquo;.</p>
 </div>
@@ -1874,7 +1874,7 @@
 <tr><td>Documents</td><td class="our-col">PDF, EPUB, DOCX, ODT, HTML, CSV, EML, PPTX, XLSX, images, feeds, S3, GDrive</td><td>None</td><td>PDF, HTML, CSV</td><td>Summarization</td><td>Chunking only</td><td>None</td></tr>
 <tr><td>Evaluation</td><td class="our-col">Criterion benchmarks, hallucination checks, LLM-as-judge, JSON Schema validation, A/B testing, cost tracking, prompt optimisers, Prometheus metrics</td><td>None</td><td>None</td><td>None</td><td>None</td><td>Benchmarks (inference)</td></tr>
 <tr><td>Voice / Audio</td><td class="our-col">Speech to text, text to speech, VAD, turn management</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
-<tr><td>Media Generation</td><td class="our-col">Images (DALL-E, Stable Diffusion, Replicate)</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td>Media Generation</td><td class="our-col">Images (OpenAI, Stable Diffusion, Flux, Replicate), image editing and video (Runway, Replicate)</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
 <tr><td>Distillation</td><td class="our-col">Scoring and export of the trajectories you hand it: ChatML, Alpaca, ShareGPT</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
 <tr><td>Constrained Decoding</td><td class="our-col">Builds GBNF grammars and validates the answer; does not send them yet</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
 <tr><td>Durable Execution</td><td class="our-col">Workflows with checkpoints and resume, memory in files, compressed snapshots, agents declared in JSON or basic TOML</td><td>None</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>

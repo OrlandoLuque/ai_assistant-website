@@ -11,7 +11,7 @@
 <style>pre code.hljs{background:transparent;padding:0}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Developer Guide &mdash; ai_assistant</title>
-<meta name="description" content="Developer guide for ai_assistant: architecture, the 593-file module layout, 99 feature flags, the public API surface, and how to extend the crate.">
+<meta name="description" content="Developer guide for ai_assistant: architecture, the 594-file module layout, 99 feature flags, the public API surface, and how to extend the crate.">
 <style>
 /* ── Theme Variables ──────────────────────────────────────── */
 :root {
@@ -304,7 +304,7 @@ footer {
     <h2 class="section-title">Architecture Overview</h2>
     <div class="prose">
       <p>
-        ai_assistant is a <strong>single Rust crate</strong> (616K LOC, 593 source files) organized as a modular
+        ai_assistant is a <strong>single Rust crate</strong> (616K LOC, 594 source files) organized as a modular
         library with feature-flag-based compilation. The central type is <code>AiAssistant</code>, which provides
         a unified interface to all subsystems.
       </p>
@@ -425,7 +425,7 @@ footer {
 
     <div class="info-box">
       <strong>Full module list:</strong> See the <a href="feature_matrix.html">Feature Matrix</a> for the complete list
-      of 593 source files with their feature gates and test counts.
+      of 594 source files with their feature gates and test counts.
     </div>
   </div>
 </section>
@@ -794,12 +794,12 @@ match outcome.server {
 
     <span class="code-label rust">Rust</span>
     <pre>use ai_assistant::{
-    AgentGenerator, AgentRole, AgentTask, AutonomousAgent, MultiAgentSession, OrchestrationStrategy,
+    make_response_generator,
+    AgentRole, AgentTask, AutonomousAgent, MultiAgentSession, OrchestrationStrategy,
 };
-use std::sync::Arc;
 
 // Stand-in for your model: conversation and sampling in, next message out
-let generator: AgentGenerator = Arc::new(|_conversation, _sampling| "Done.".to_string());
+let generator = make_response_generator(|_conversation, _sampling| "Done.".to_string());
 let researcher = AutonomousAgent::builder("researcher", generator.clone()).build();
 let writer = AutonomousAgent::builder("writer", generator).build();
 
@@ -1182,13 +1182,13 @@ assert_eq!(result.spec_id, "review-1");</pre>
     <h3 class="sub-title">Building an Agent (Full Example)</h3>
     <span class="code-label rust">rust</span>
     <pre>use ai_assistant::{
-    AgentGenerator, AgentMethodology, AgentPolicyBuilder, AutonomousAgent, AutonomyLevel,
+    make_response_generator,
+    AgentMethodology, AgentPolicyBuilder, AutonomousAgent, AutonomyLevel,
     InternetMode,
 };
-use std::sync::Arc;
 
 // Stand-in for your model: conversation and sampling in, next message out
-let generator: AgentGenerator = Arc::new(|_conversation, _sampling| "Done.".to_string());
+let generator = make_response_generator(|_conversation, _sampling| "Done.".to_string());
 
 // Layer 1: Policy — WHAT it can do
 let policy = AgentPolicyBuilder::new()
@@ -1223,13 +1223,13 @@ let result = agent.run("Analyze the codebase for vulnerabilities")?;</pre>
     </div>
     <span class="code-label rust">rust</span>
     <pre>use ai_assistant::{
-    AgentGenerator, AgentMethodology, AgentPolicy, AgentRole, AutonomousAgent, MultiAgentSession,
+    make_response_generator,
+    AgentMethodology, AgentPolicy, AgentRole, AutonomousAgent, MultiAgentSession,
     OrchestrationStrategy,
 };
-use std::sync::Arc;
 
 // Stand-in for your model: conversation and sampling in, next message out
-let generator: AgentGenerator = Arc::new(|_conversation, _sampling| "Done.".to_string());
+let generator = make_response_generator(|_conversation, _sampling| "Done.".to_string());
 let mut session = MultiAgentSession::new("code-review", OrchestrationStrategy::Sequential, None);
 
 // Agent 1: Careful reviewer
