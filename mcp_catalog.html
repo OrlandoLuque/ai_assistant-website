@@ -1447,13 +1447,13 @@ const CATEGORIES = [
     name: 'Distributed Agents Exports',
     icon: '<img class="icon-img" src="favicons/cluster.svg" alt="">',
     feature: 'distributed-agents', featureInFull: false,
-    desc: 'Un registro en memoria de qué nodo hace qué tarea. No envía ni ejecuta nada: tu programa mueve el trabajo y apunta aquí el resultado.',
+    desc: 'Agentes que trabajan en otras máquinas del clúster. Cada una ejecuta solo sus propias definiciones, y solo para los nodos a los que se lo permite.',
     items: [
       { name: 'DistributedAgentManager', type: 'type',
         desc: 'Registro de tareas y nodos',
         params: [],
         module: 'distributed_agents.rs',
-        notes: 'submit_task(descripción, perfil, prioridad), get_task, list_tasks, cancel_task, claim_task, complete_task, fail_task, register_node, active_nodes, stale_nodes, submit_map_reduce.'
+        notes: 'submit_task(descripción, perfil, prioridad), get_task, list_tasks, cancel_task, claim_task, complete_task, fail_task, register_node, active_nodes, stale_nodes, submit_map_reduce, run_over.'
       },
       { name: 'DistributedTask', type: 'type',
         desc: 'Una tarea apuntada',
@@ -1471,13 +1471,13 @@ const CATEGORIES = [
         desc: 'Lo que se sabe de un nodo',
         params: [],
         module: 'distributed_agents.rs',
-        notes: 'Campos: node_id, agent_profile, status, current_task, load, last_heartbeat.'
+        notes: 'Campos: node_id, profiles, status, current_task, load, last_heartbeat.'
       },
       { name: 'MapReduceAgentJob', type: 'type',
         desc: 'Un trabajo map-reduce apuntado',
         params: [],
         module: 'distributed_agents.rs',
-        notes: 'Guarda las tareas de map, el prompt de reduce y los resultados que tú traes. No los ejecuta ni los reparte de nuevo si cae un nodo.'
+        notes: 'Guarda las tareas de map, el prompt de reduce y los resultados. run_over crea sus tareas, las reparte y, si un nodo se calla, las manda a otro.'
       },
       { name: 'MapReduceStatus', type: 'type',
         desc: 'Estado de un trabajo map-reduce',

@@ -3725,7 +3725,7 @@ Level 2:         [global summary]</code></pre>
 <div class="card-badges"><span class="badge badge-cat">Memory &amp; Knowledge</span><span class="badge flag-feature">full</span></div>
 </div>
 <div class="card-body"><p>What is in memory is lost when the program ends. The memory stores are saved as JSON in a temporary file that is renamed at the end, so a cut halfway does not spoil the one there was. <code>rotate_snapshots</code> keeps the last ones and deletes the rest.</p>
-<p><strong>In this crate</strong>: your program calls the save. <code>AutoPersistenceConfig</code> has fields for saving every so often and on closing, and only your program can read them: nothing here saves by itself.</p></div>
+<p><strong>In this crate</strong>: <code>AutoPersistenceConfig::keep_saving</code> saves every so often and at the end what your function gives it, in another thread, and only if it has changed. Or your program calls <code>save_compressed</code> when it wants.</p></div>
 
 <a href="#top" class="back-to-top">Back to top</a>
 </article>
@@ -4837,7 +4837,8 @@ let nfa = NfaRuleBuilder::new()
 <div class="card-header"><h3><span class="concept-num">207</span>Filesystem Snapshot Rollback</h3>
 <div class="card-badges"><span class="badge badge-cat">Agents</span><span class="badge flag-core">autonomous</span></div></div>
 <div class="card-body"><p>To undo what an agent did, keep a copy before each change and go back through them in reverse order (the Saga pattern). <code>SnapshotStore</code> does it with files, in a folder of its own: <code>snapshot_write</code>, <code>snapshot_delete</code> and <code>snapshot_rename</code>.</p>
-<p><strong>In this crate</strong>: your program calls it before each change. The tools of the agent do not take snapshots on their own.</p></div>
+<p>In a git repository, <code>GitCheckpoints</code> notes the whole folder after each iteration, in commits of a temporary branch, in the current one, in tags or in the stash. If the task does not end well, the folder goes back to how it was and the last state of the agent is kept apart.</p>
+<p><strong>In this crate</strong>: your program calls <code>SnapshotStore</code> before each change, the tools of the agent do not. The git one the agent does on its own, with <code>git_rollback</code> in its builder or in <code>AgentCreateOptions</code>.</p></div>
 <a href="#top" class="back-to-top">Back to top</a></article>
 
 <article class="concept-card" id="concept-208" data-num="208" data-title="Knowledge Auto-Reindex" data-category="RAG">
@@ -4900,7 +4901,7 @@ let nfa = NfaRuleBuilder::new()
 <div class="card-header"><h3><span class="concept-num">216</span>Distributed RAG Knowledge Sharing</h3>
 <div class="card-badges"><span class="badge badge-cat">Distributed</span></div></div>
 <div class="card-body"><p>The documents of one machine can answer the questions of another, if their owner shares them.</p>
-<p><strong>In this crate</strong>: <code>distributed_rag</code> has the types (what is private, what is shared, how long it lasts). Sending, renewing and joining the results is not written.</p></div>
+<p><strong>In this crate</strong>: <code>SharedRag</code> puts the chunks of the shared documents in the store of the cluster, which keeps copies, and asks all the nodes. Everything is private unless you say otherwise. What is shared can be read by every node, or only by the ones with the key if it is encrypted, and it expires if its owner stops renewing it. <code>AiAssistant::share_knowledge</code> adds to an answer what the others share.</p></div>
 <a href="#top" class="back-to-top">Back to top</a></article>
 
 <article class="concept-card" id="concept-217" data-num="217" data-title="ICE NAT Traversal" data-category="Distributed">
@@ -4994,20 +4995,20 @@ let nfa = NfaRuleBuilder::new()
 <article class="concept-card" id="concept-230" data-num="230" data-title="CoAP Backend (IoT)" data-category="Tools">
 <div class="card-header"><h3><span class="concept-num">230</span>CoAP Backend (IoT)</h3>
 <div class="card-badges"><span class="badge badge-cat">Tools</span></div></div>
-<div class="card-body"><p>CoAP is like HTTP for tiny devices, over UDP. The client does GET, repeating it with a longer wait each time if there is no answer, and PUT, which is sent once. Subscribing to a sensor (OBSERVE) is not implemented. It comes with the <code>home-automation</code> feature.</p></div>
+<div class="card-body"><p>CoAP is like HTTP for tiny devices, over UDP. The client does GET, repeating it with a longer wait each time if there is no answer, and PUT, which is sent once. With <code>observe_enabled</code>, <code>observe</code> asks a sensor to tell its changes by itself (RFC 7641), for as many at once as <code>max_observe_subscriptions</code> says. It comes with the <code>home-automation</code> feature.</p></div>
 <a href="#top" class="back-to-top">Back to top</a></article>
 
 <article class="concept-card" id="concept-231" data-num="231" data-title="Custom IoT Device Registry" data-category="Tools">
 <div class="card-header"><h3><span class="concept-num">231</span>Custom IoT Device Registry</h3>
 <div class="card-badges"><span class="badge badge-cat">Tools</span></div></div>
 <div class="card-body"><p>A device that no integration knows can be described: where its state comes from, where its commands go and when to raise an alert.</p>
-<p><strong>In this crate</strong>: the tool checks the description and answers that it was registered, and nothing keeps it. The alerts are not evaluated.</p></div>
+<p><strong>In this crate</strong>: a device with a REST URL is registered and read every so often, and its changes appear with the others. One of MQTT or a webhook, with alerts or with a command target is an error, because nothing would act on it.</p></div>
 <a href="#top" class="back-to-top">Back to top</a></article>
 
 <article class="concept-card" id="concept-232" data-num="232" data-title="mDNS Auto-Discovery" data-category="Tools">
 <div class="card-header"><h3><span class="concept-num">232</span>mDNS Auto-Discovery</h3>
 <div class="card-badges"><span class="badge badge-cat">Tools</span></div></div>
-<div class="card-body"><p>Scans LAN for Home Assistant, OpenHAB, and MQTT brokers via mDNS/Zeroconf. Discovery-only: never auto-connects (mDNS spoofing defense). User must validate before connecting.</p><p><strong>In this crate</strong>: not implemented. <code>discover_services</code> returns an empty list whatever is on the network.</p>
+<div class="card-body"><p>Scans LAN for Home Assistant, OpenHAB, and MQTT brokers via mDNS/Zeroconf. Discovery-only: never auto-connects (mDNS spoofing defense). User must validate before connecting.</p><p><strong>In this crate</strong>: <code>discover_services</code> asks during the seconds you give it and returns who answers; that the network could not be asked is an error. The same client looks for the peers of the <code>p2p</code> feature in the local network, which are greeted and have to know the key of the network.</p>
 </div>
 <a href="#top" class="back-to-top">Back to top</a></article>
 
@@ -5218,13 +5219,13 @@ let nfa = NfaRuleBuilder::new()
 <article class="concept-card" id="concept-269" data-num="269" data-title="Anti-Hallucination Pipeline" data-category="Quality &amp; Safety">
 <div class="card-header"><h3><span class="concept-num">269</span>Anti-Hallucination Pipeline: Strategy-Based Claim Processing</h3>
 <div class="card-badges"><span class="badge badge-cat">Quality &amp; Safety</span><span class="badge badge-ver">V77</span></div></div>
-<div class="card-body"><p>Splits a response your program gives it into claims, looks for their support in the context and applies one of 7 strategies to the ones without it (Omit, Mark, Warn, Footnote, VerifyThenMark, VerifyThenOmit, Ask). It calls no model: verifying first, or asking the user, is up to your program.</p></div>
+<div class="card-body"><p>Splits a response your program gives it into claims, looks for their support in the context and applies one of 7 strategies to the ones without it (Omit, Mark, Warn, Footnote, VerifyThenMark, VerifyThenOmit, Ask). By itself it calls no model. <code>AiAssistant</code> applies it to each answer if <code>anti_hallucination_config</code> is set, and the two strategies that verify first then ask the model that answered.</p></div>
 <a href="#top" class="back-to-top">Back to top</a></article>
 
 <article class="concept-card" id="concept-270" data-num="270" data-title="Calibrated Abstention" data-category="Quality &amp; Safety">
 <div class="card-header"><h3><span class="concept-num">270</span>Calibrated Abstention</h3>
 <div class="card-badges"><span class="badge badge-cat">Quality &amp; Safety</span><span class="badge badge-ver">V77</span></div></div>
-<div class="card-body"><p>With <code>abstention_enabled</code>, an answer whose confidence is below the threshold (0.3 by default) is replaced with a message that says so. It is off by default. <code>AbstentionGuard</code> does something similar in a guardrail pipeline you add it to, counting phrases of doubt. For factual questions, <code>suggest_temperature</code> gives a low temperature for you to use.</p></div>
+<div class="card-body"><p>With <code>abstention_enabled</code>, an answer whose confidence is below the threshold (0.3 by default) is replaced with a message that says so. It is off by default. <code>AbstentionGuard</code> does something similar in a guardrail pipeline you add it to, counting phrases of doubt. For factual questions, <code>suggest_temperature</code> gives a low temperature; <code>AiAssistant</code> uses it if its configuration has <code>auto_temperature_enabled</code>.</p></div>
 <a href="#top" class="back-to-top">Back to top</a></article>
 
 <article class="concept-card" id="concept-271" data-num="271" data-title="Faithfulness Scoring" data-category="Quality &amp; Safety">
@@ -5242,7 +5243,7 @@ let nfa = NfaRuleBuilder::new()
 <article class="concept-card" id="concept-273" data-num="273" data-title="Quality Gates" data-category="Quality &amp; Safety">
 <div class="card-header"><h3><span class="concept-num">273</span>Quality Gates</h3>
 <div class="card-badges"><span class="badge badge-cat">Quality &amp; Safety</span><span class="badge badge-ver">V77</span></div></div>
-<div class="card-body"><p>Configurable thresholds on 5 metrics (Faithfulness, Confidence, GroundingRatio, ConsistencyScore, CitationCoverage) with Fail/Warn/Log actions.</p></div>
+<div class="card-body"><p>Configurable thresholds on 5 metrics (Faithfulness, Confidence, GroundingRatio, ConsistencyScore, CitationCoverage) with Fail/Warn/Log actions. <code>AiAssistant</code> applies the ones of its <code>quality_gate_runner</code> to each answer: with Fail, one that does not get there is an error.</p></div>
 <a href="#top" class="back-to-top">Back to top</a></article>
 
 <article class="concept-card" id="concept-274" data-num="274" data-title="Academic Search" data-category="RAG">
